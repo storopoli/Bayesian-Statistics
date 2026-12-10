@@ -22,7 +22,7 @@
 #title-slide(
   title: [Bayesian Statistics],
   // subtitle: [TODO],
-  authors: [Jose Storopoli#footnote[Universidade Nove de Julho, Pumas-AI \ #v(0.5em)]],
+  authors: [Jose Storopoli],
 )
 
 #focus-slide(background: julia-purple)[
