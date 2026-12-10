@@ -704,15 +704,20 @@ gelfand1992model:
     publisher: Oxford University Press
 
 gelfand1996model:
-  type: article
+  type: anthos
   title: Model determination using sampling-based methods
   author: Gelfand, Alan E
   date: 1996
+  editor:
+    - Gilks, W. R.
+    - Richardson, S.
+    - Spiegelhalter, D. J.
   page-range: 145–161
   parent:
-    type: periodical
-    title: Markov chain Monte Carlo in practice
-    publisher: London
+    type: anthology
+    title: Markov Chain Monte Carlo in Practice
+    publisher: "Chapman & Hall"
+    location: London
 
 gelman2013bayesian:
   type: book
@@ -1826,6 +1831,24 @@ vanravenzwaaijSimpleIntroductionMarkov2018:
     issue: 1
     volume: 25
 
+vehtari2024pareto:
+  type: article
+  title: Pareto Smoothed Importance Sampling
+  author:
+    - Vehtari, Aki
+    - Simpson, Daniel
+    - Gelman, Andrew
+    - Yao, Yuling
+    - Gabry, Jonah
+  date: 2024
+  page-range: 1–58
+  url: https://jmlr.org/papers/v25/19-556.html
+  parent:
+    type: periodical
+    title: Journal of Machine Learning Research
+    volume: 25
+    issue: 72
+
 vehtariPracticalBayesianModel2015:
   type: web
   title: Practical {Bayesian} Model Evaluation Using Leave-One-out Cross-Validation and {WAIC}
@@ -1913,12 +1936,12 @@ watanabe2010asymptotic:
   title: Asymptotic equivalence of Bayes cross validation and widely applicable information criterion in singular learning theory.
   author:
     - Watanabe, Sumio
-    - Opper, Manfred
   date: 2010
+  page-range: 3571–3594
   parent:
     type: periodical
     title: Journal of machine learning research
-    issue: 12
+    issue: 116
     volume: 11
 
 wickhamGgplot2ElegantGraphics2016:
@@ -2038,14 +2061,23 @@ carvalho2009handling:
     organization: PMLR
 
 bhadra2015horseshoe:
-  type: misc
+  type: article
   title: The Horseshoe+ Estimator of Ultra-Sparse Signals
   author:
     - Bhadra, Anindya
     - Datta, Jyotishka
     - Polson, Nicholas G.
     - Willard, Brandon
-  date: 2015
+  date: 2017
+  page-range: 1105–1131
+  url: https://doi.org/10.1214/16-BA1028
+  serial-number:
+    doi: 10.1214/16-BA1028
+  parent:
+    type: periodical
+    title: Bayesian Analysis
+    issue: 4
+    volume: 12
 
 piironen2017horseshoe:
   type: article

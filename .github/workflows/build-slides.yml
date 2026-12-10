@@ -8,13 +8,19 @@ on:
     branches:
       - master
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-release:
+  build-slides:
     name: Build Slides
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -37,3 +43,19 @@ jobs:
           name: output
           path: ./slides.pdf
           if-no-files-found: error
+
+  check:
+    name: Check Formatting and Spelling
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Cache Nix artifacts
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Run flake checks (treefmt, typos)
+        run: nix flake check -L

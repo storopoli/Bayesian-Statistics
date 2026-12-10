@@ -1,9 +1,13 @@
+# NOTE: the wells data is binary (one trial per observation, n = 1).
+# With n = 1, BetaBinomial(1, p * ϕ, (1 - p) * ϕ) is exactly Bernoulli(p),
+# whatever the value of ϕ. Hence ϕ is NOT identified by this data and its
+# posterior is just its Exponential(1) prior; the coefficients match the
+# logistic regression (03). This example is only informative with grouped
+# binomial data (n_i > 1 trials per observation).
 using Turing
 using CSV
 using DataFrames
 using StatsBase
-using LinearAlgebra
-# using LazyArrays  # removed to avoid Any-typed lazy broadcast issues with BetaBinomial + AD
 
 # logistic function
 using StatsFuns: logistic
@@ -24,13 +28,15 @@ X = standardize(ZScoreTransform, X; dims=1)
 y = wells[:, :switch]
 
 # define alternate parameterizations
-function BetaBinomial2(n, μ, ϕ)
-    α = μ * ϕ
-    β = (1 - μ) * ϕ
-    α = α > 0 ? α : 1e-4 # numerical stability
-    β = β > 0 ? β : 1e-4 # numerical stability
-
-    return BetaBinomial(n, α, β)
+# mean μ = logistic(η) and precision ϕ: BetaBinomial(n, μ ϕ, (1 - μ) ϕ).
+# 1 - μ is computed as logistic(-η) to stay accurate when μ is close to 1.
+function BetaBinomial2(n, η, ϕ)
+    α = logistic(η) * ϕ
+    β = logistic(-η) * ϕ
+    # `check_args=false`: during NUTS warm-up ϕ = exp(unconstrained) can underflow
+    # to exactly 0 (a ForwardDiff Dual on the boundary), which fails the α, β > 0
+    # check; the resulting non-finite log density is simply rejected by NUTS
+    return BetaBinomial(n, α, β; check_args=false)
 end
 
 # define the model
@@ -41,13 +47,12 @@ end
     ϕ ~ Exponential(1)
 
     # likelihood
-    p̂ = logistic.(α .+ X * β)
-    # Explicit loop avoids LazyArray + arraydist producing Any-typed broadcast that breaks AD.
+    η = α .+ X * β
     for i in eachindex(y)
-        y[i] ~ BetaBinomial2(1, p̂[i], ϕ)
+        y[i] ~ BetaBinomial2(1, η[i], ϕ)
     end
-    # you could also do BetaBinomial2.(n, p̂, ϕ) if you can group the successes
-    return (; y, α, β, p̂, ϕ)
+    # you could also do BetaBinomial2.(n, η, ϕ) if you can group the successes
+    return (; y, α, β, ϕ)
 end
 
 # instantiate the model
@@ -58,11 +63,16 @@ chn = sample(model, NUTS(1_000, 0.8), MCMCThreads(), 1_000, 4)
 println(DataFrame(summarystats(chn)))
 
 # results:
-#   parameters      mean       std   naive_se      mcse         ess      rhat   ess_per_sec
-#       Symbol   Float64   Float64    Float64   Float64     Float64   Float64       Float64
-#            α    0.3373    0.0394     0.0006    0.0006   5610.8988    0.9992       75.4224
-#         β[1]    0.5203    0.0458     0.0007    0.0006   5412.8138    0.9994       72.7597
-#         β[2]   -0.3456    0.0398     0.0006    0.0005   5275.5706    0.9997       70.9149
-#         β[3]   -0.0614    0.0388     0.0006    0.0005   4602.2511    0.9993       61.8640
-#         β[4]    0.1709    0.0386     0.0006    0.0006   5515.4004    1.0010       74.1387
-#            ϕ    0.9983    1.0268     0.0162    0.0143   4096.5605    0.9998       55.0665
+# 6×10 DataFrame
+#  Row │ param    mean        std        mcse         ess_bulk  ess_tail  rhat     q5          q50         q95
+#      │ VarName  Float64     Float64    Float64      Float64   Float64   Float64  Float64     Float64     Float64
+# ─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+#    1 │ α         0.337002   0.0379724  0.000521957   5334.77   2749.55  1.00048   0.274053    0.337101    0.399687
+#    2 │ β[1]      0.518409   0.0453139  0.000628566   5207.66   2856.12  1.00067   0.446134    0.518809    0.592412
+#    3 │ β[2]     -0.346023   0.0393237  0.000555849   5014.19   2768.12  1.00246  -0.411919   -0.345849   -0.280646
+#    4 │ β[3]     -0.0625269  0.037705   0.000497746   5722.04   3049.43  1.00033  -0.125557   -0.0627812  -1.51363e-5
+#    5 │ β[4]      0.170633   0.0380289  0.000510694   5528.49   2982.43  1.00132   0.109325    0.170609    0.234131
+#    6 │ ϕ         0.988207   0.952768   0.0123205     4617.15   2410.27  1.00011   0.0574256   0.696299    2.91465
+#
+# wall time: 158 s (whole script, including compilation and all sampling)
+# divergent transitions (all 4 chains): 0

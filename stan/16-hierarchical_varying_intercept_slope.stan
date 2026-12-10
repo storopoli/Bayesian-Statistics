@@ -1,4 +1,4 @@
-// run with 4 chains and 2k iters.
+// run with 4 chains, 2k iters and adapt delta=0.99.
 // all data should be scaled to mean 0 and std 1:
 // cheese$y <- as.numeric(scale(cheese$y))
 // cheese$cheese_A <- ifelse(cheese$cheese == "A", 1, 0)
@@ -17,6 +17,20 @@
 // beta [K, J] columns are:
 // 1. urban
 // 2. rural
+// data file: cheese_intercept.data.json (K = 5: column of 1s + 4 cheese dummies;
+// cheese.data.json, with K = 4 and no intercept column, is for the 15-* models).
+// Model (non-centered multivariate normal):
+//   beta[, j] ~ MultiNormal(gamma, diag(tau) * Omega * diag(tau)), j = 1..J
+//   beta = rep_matrix(gamma, J) + diag(tau) * L_Omega * Z,  Z ~ Normal(0, 1)
+// gamma is the population-level mean shared by all groups (partial pooling).
+// Note: the intercept column plus all 4 cheese dummies are collinear
+// (cheese_A + cheese_B + cheese_C + cheese_D = 1), so the intercept and the
+// cheese coefficients are only identified through their priors; the group
+// predictions (and sigma) are well identified. This collinearity (plus only J = 2
+// groups to estimate a 5x5 covariance) makes sampling hard: adapt delta=0.8 gives
+// ~1% divergent transitions; adapt delta=0.99 leaves ~0-2 divergences, but about half
+// of the transitions hit the maximum treedepth (an efficiency, not a validity issue:
+// R-hat and ESS are fine). Dropping one cheese dummy would remove the collinearity.
 data {
   int<lower=1> N;                        // number of observations
   int<lower=1> K;                        // number of independent variables + column of 1s as intercept
@@ -30,94 +44,72 @@ parameters {
   vector<lower=0>[K] tau;                // group SDs
   matrix[K, J] Z;                        // group coeffs non-centered
   cholesky_factor_corr[K] L_Omega;       // Cholesky decomposition
-  matrix[K, J] gamma;                    // group coeffs
+  vector[K] gamma;                       // population-level (mean) coeffs
 }
 transformed parameters {
-  matrix[K, J] beta = gamma + diag_pre_multiply(tau, L_Omega) * Z; // coefficients for independent variables
+  matrix[K, J] beta = rep_matrix(gamma, J) + diag_pre_multiply(tau, L_Omega) * Z; // group coefficients
 }
 model {
   // priors
   sigma ~ exponential(1);
   tau ~ cauchy(0, 2);
-  to_vector(Z) ~ normal(0, 1);
+  to_vector(Z) ~ std_normal();
   L_Omega ~ lkj_corr_cholesky(2);
-  to_vector(gamma) ~ normal(0, 5);
+  gamma ~ normal(0, 5);
 
   // likelihood
-  vector[N] mu;
-  for(n in 1:N) {
-    mu[n] = X[n, ] * beta[, idx[n]];
-  }
-  y ~ normal(mu, sigma);
+  y ~ normal(rows_dot_product(X, beta[, idx]'), sigma);
 }
-// results:
-//All 4 chains finished successfully.
-//Mean chain execution time: 8.3 seconds.
-//Total execution time: 8.8 seconds.
+// results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.99):
+// (table truncated to the key parameters: sigma, tau, gamma, beta)
+// Inference for Stan model: _16_hierarchical_varying_intercept_slope_model
+// 4 chains: each with iter=1000; warmup=1000; thin=1; 1000 iterations saved.
 //
-//Warning: 119 of 4000 (3.0%) transitions ended with a divergence.
-//See https://mc-stan.org/misc/warnings for details.
+// Warmup took (36, 32, 34, 30) seconds, 2.2 minutes total
+// Sampling took (19, 33, 37, 32) seconds, 2.0 minutes total
 //
-//     variable   mean median   sd  mad     q5   q95 rhat ess_bulk ess_tail
-// lp__         -15.47 -15.13 4.49 4.60 -23.47 -8.57 1.00     1500     2374
-// sigma          0.61   0.61 0.04 0.03   0.55  0.67 1.00     6148     2869
-// tau[1]         1.96   1.37 1.95 1.33   0.13  5.86 1.00     2927     1846
-// tau[2]         2.06   1.36 2.32 1.33   0.12  6.47 1.00     3038     2078
-// tau[3]         2.13   1.40 2.42 1.41   0.10  6.85 1.00     2962     2173
-// tau[4]         2.07   1.33 2.39 1.35   0.10  6.37 1.00     3235     1898
-// tau[5]         2.09   1.38 2.26 1.35   0.12  6.66 1.00     3346     2732
-// Z[1,1]         0.02   0.01 0.92 0.93  -1.46  1.53 1.00     4303     2983
-// Z[2,1]         0.01   0.03 0.94 0.92  -1.55  1.52 1.00     4115     2846
-// Z[3,1]        -0.06  -0.07 0.95 0.92  -1.65  1.55 1.00     4290     2269
-// Z[4,1]         0.04   0.07 0.96 0.96  -1.58  1.62 1.00     4821     2664
-// Z[5,1]         0.00   0.01 0.98 0.97  -1.62  1.59 1.00     4859     2768
-// Z[1,2]        -0.03  -0.03 0.92 0.94  -1.52  1.48 1.00     4354     3026
-// Z[2,2]         0.02   0.04 0.92 0.91  -1.47  1.52 1.00     4457     2900
-// Z[3,2]        -0.05  -0.05 0.94 0.90  -1.53  1.52 1.00     4701     2976
-// Z[4,2]         0.03   0.02 0.94 0.93  -1.53  1.59 1.00     5563     2925
-// Z[5,2]         0.01   0.01 0.92 0.89  -1.53  1.52 1.00     5602     2735
-// L_Omega[1,1]   1.00   1.00 0.00 0.00   1.00  1.00   NA       NA       NA
-// L_Omega[2,1]  -0.01  -0.01 0.34 0.38  -0.55  0.55 1.00     6669     2505
-// L_Omega[3,1]  -0.01  -0.01 0.36 0.39  -0.61  0.59 1.00     6523     2571
-// L_Omega[4,1]   0.00   0.00 0.35 0.38  -0.60  0.59 1.00     6067     2592
-// L_Omega[5,1]   0.00   0.00 0.36 0.38  -0.59  0.58 1.00     5889     2827
-// L_Omega[1,2]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[2,2]   0.94   0.97 0.08 0.05   0.76  1.00 1.00     1663     1653
-// L_Omega[3,2]   0.01   0.01 0.35 0.38  -0.59  0.58 1.00     6140     2776
-// L_Omega[4,2]   0.01   0.01 0.36 0.38  -0.57  0.59 1.00     6373     2793
-// L_Omega[5,2]   0.00   0.00 0.35 0.38  -0.57  0.58 1.00     5869     2308
-// L_Omega[1,3]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[2,3]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[3,3]   0.85   0.89 0.13 0.11   0.60  0.99 1.00     1617     1814
-// L_Omega[4,3]   0.01   0.01 0.35 0.37  -0.58  0.60 1.00     5806     2592
-// L_Omega[5,3]   0.01   0.01 0.35 0.38  -0.57  0.59 1.00     6119     2728
-// L_Omega[1,4]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[2,4]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[3,4]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[4,4]   0.77   0.81 0.16 0.16   0.47  0.97 1.00     1466     1678
-// L_Omega[5,4]   0.01   0.01 0.35 0.38  -0.59  0.58 1.01     6310     2672
-// L_Omega[1,5]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[2,5]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[3,5]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[4,5]   0.00   0.00 0.00 0.00   0.00  0.00   NA       NA       NA
-// L_Omega[5,5]   0.68   0.71 0.18 0.18   0.35  0.93 1.00     1521     1885
-// gamma[1,1]     0.15   0.16 2.86 2.73  -4.57  4.82 1.00     2232     2372
-// gamma[2,1]     0.41   0.44 2.92 2.74  -4.32  5.08 1.00     2175     2500
-// gamma[3,1]    -0.89  -0.91 3.01 2.82  -5.73  4.00 1.00     2013     2184
-// gamma[4,1]     0.81   0.88 2.86 2.81  -3.96  5.46 1.00     2210     2735
-// gamma[5,1]     0.19   0.20 2.93 2.75  -4.51  4.98 1.00     1808     1795
-// gamma[1,2]    -0.31  -0.32 2.79 2.75  -4.86  4.26 1.00     2435     2545
-// gamma[2,2]     0.23   0.23 2.88 2.72  -4.49  4.91 1.00     2378     2577
-// gamma[3,2]    -0.94  -0.95 2.88 2.78  -5.49  3.86 1.00     2382     2466
-// gamma[4,2]     0.64   0.62 2.86 2.71  -3.99  5.22 1.00     2280     2514
-// gamma[5,2]     0.15   0.17 2.85 2.80  -4.48  4.79 1.00     2458     2630
-// beta[1,1]      0.18   0.19 2.51 2.49  -3.90  4.33 1.00     1930     2326
-// beta[2,1]      0.51   0.49 2.51 2.51  -3.67  4.60 1.00     1944     2362
-// beta[3,1]     -1.15  -1.15 2.51 2.49  -5.29  2.95 1.00     1921     2386
-// beta[4,1]      0.94   0.94 2.52 2.50  -3.21  5.02 1.00     1934     2305
-// beta[5,1]      0.22   0.21 2.52 2.51  -3.97  4.29 1.00     1922     2291
-// beta[1,2]     -0.35  -0.27 2.43 2.42  -4.36  3.64 1.00     1998     2650
-// beta[2,2]      0.33   0.27 2.43 2.44  -3.62  4.37 1.00     2009     2651
-// beta[3,2]     -1.12  -1.18 2.43 2.42  -5.10  2.93 1.00     2025     2652
-// beta[4,2]      0.73   0.64 2.43 2.42  -3.21  4.75 1.00     2019     2631
-// beta[5,2]      0.21   0.13 2.43 2.41  -3.80  4.22 1.00     2032     2614
+//                      Mean      MCSE    StdDev       MAD         5%        50%       95%  ESS_bulk  ESS_tail  ESS_bulk/s  R_hat
+//
+// lp__            -1.54e+01  1.23e-01  4.56e+00  4.60e+00  -2.33e+01  -1.51e+01     -8.45      1374      2284        11.4   1.00
+// accept_stat__    9.88e-01  2.03e-03  3.04e-02  5.96e-03   9.56e-01   9.95e-01  1.00e+00       154      2191    1.27e+00   1.02
+// stepsize__       5.64e-03       nan  7.91e-04  5.20e-04   4.88e-03   5.36e-03  6.93e-03       nan       nan         nan    nan
+// treedepth__      9.52e+00  2.37e-01  5.04e-01  0.00e+00   9.00e+00   1.00e+01  1.00e+01      9.88      9.85    8.16e-02   1.32
+// n_leapfrog__     8.40e+02  1.23e+02  2.46e+02  0.00e+00   5.11e+02   1.02e+03  1.02e+03      8.77      8.72    7.25e-02   1.38
+// divergent__      5.00e-04       nan  2.24e-02  0.00e+00   0.00e+00   0.00e+00  0.00e+00       nan       nan         nan    nan
+// energy__         3.09e+01  1.71e-01  6.03e+00  5.89e+00   2.16e+01   3.06e+01  4.15e+01      1251      2278    1.03e+01   1.00
+//
+// sigma            6.07e-01  4.91e-04  3.47e-02  3.46e-02   5.54e-01   6.06e-01     0.666      5075      3033        41.9   1.00
+// tau[1]           1.46e+00  3.17e-02  1.71e+00  7.97e-01   1.73e-01   9.80e-01      4.22      2741      2209        22.6   1.00
+// tau[2]           1.03e+00  2.90e-02  1.52e+00  6.08e-01   4.58e-02   5.70e-01      3.50      2419      2222        20.0   1.00
+// tau[3]           1.00e+00  2.91e-02  1.48e+00  5.81e-01   4.48e-02   5.43e-01      3.45      2305      2256        19.0   1.00
+// tau[4]           1.05e+00  2.67e-02  1.43e+00  6.40e-01   4.55e-02   6.22e-01      3.43      2415      2205        19.9   1.00
+// tau[5]           9.82e-01  2.31e-02  1.31e+00  6.00e-01   4.32e-02   5.64e-01      3.39      2441      2341        20.2   1.00
+// gamma[1]         7.62e-04  6.42e-02  2.52e+00  2.51e+00  -4.16e+00  -1.97e-02      4.03      1540      2018        12.7   1.00
+// gamma[2]         3.31e-01  6.25e-02  2.44e+00  2.47e+00  -3.59e+00   3.26e-01      4.34      1525      2045        12.6   1.00
+// gamma[3]        -1.15e+00  6.44e-02  2.50e+00  2.53e+00  -5.16e+00  -1.16e+00      2.95      1510      1838        12.5   1.00
+// gamma[4]         7.21e-01  6.19e-02  2.48e+00  2.45e+00  -3.21e+00   7.19e-01      4.79      1618      2135        13.4   1.00
+// gamma[5]         1.66e-01  6.33e-02  2.48e+00  2.48e+00  -3.74e+00   1.44e-01      4.23      1534      1987        12.7   1.00
+// beta[1,1]        2.40e-01  6.14e-02  2.34e+00  2.42e+00  -3.64e+00   2.31e-01      4.00      1459      1997        12.1   1.00
+// beta[2,1]        4.46e-01  6.14e-02  2.35e+00  2.43e+00  -3.28e+00   4.61e-01      4.33      1458      1874        12.0   1.00
+// beta[3,1]       -1.20e+00  6.14e-02  2.35e+00  2.39e+00  -4.96e+00  -1.19e+00      2.66      1464      1958        12.1   1.00
+// beta[4,1]        8.72e-01  6.17e-02  2.34e+00  2.44e+00  -2.90e+00   8.68e-01      4.72      1443      1969        11.9   1.00
+// beta[5,1]        1.67e-01  6.13e-02  2.34e+00  2.41e+00  -3.58e+00   1.70e-01      4.05      1466      1998        12.1   1.00
+// beta[1,2]       -2.97e-01  6.23e-02  2.34e+00  2.38e+00  -4.16e+00  -3.16e-01      3.49      1417      2098        11.7   1.00
+// beta[2,2]        2.90e-01  6.20e-02  2.34e+00  2.38e+00  -3.47e+00   3.01e-01      4.17      1429      2057        11.8   1.00
+// beta[3,2]       -1.17e+00  6.24e-02  2.35e+00  2.38e+00  -4.98e+00  -1.18e+00      2.68      1411      2066        11.7   1.00
+// beta[4,2]        6.88e-01  6.23e-02  2.34e+00  2.38e+00  -3.10e+00   6.80e-01      4.57      1413      2043        11.7   1.00
+// beta[5,2]        1.47e-01  6.22e-02  2.35e+00  2.39e+00  -3.62e+00   1.61e-01      4.04      1422      2196        11.7   1.00
+//
+// Samples were drawn using hmc with nuts.
+// diagnostics: 2 of 4000 divergent transitions; 2075 of 4000 transitions hit max treedepth (10).
+// diagnose: 2075 of 4000 (51.88%) transitions hit the maximum treedepth limit of 10, or 2^10 leapfrog steps.
+// diagnose: Trajectories that are prematurely terminated due to this limit will result in slow exploration.
+// diagnose: For optimal performance, increase this limit.
+// diagnose: 2 of 4000 (0.05%) transitions ended with a divergence.
+// diagnose: These divergent transitions indicate that HMC is not fully able to explore the posterior distribution.
+// diagnose: Try increasing adapt delta closer to 1.
+// diagnose: If this doesn't remove all divergences, try to reparameterize the model.
+// diagnose: E-BFMI satisfactory.
+// diagnose: Rank-normalized split effective sample size satisfactory for all parameters.
+// diagnose: Rank-normalized split R-hat values satisfactory for all parameters.
+// diagnose: Processing complete.

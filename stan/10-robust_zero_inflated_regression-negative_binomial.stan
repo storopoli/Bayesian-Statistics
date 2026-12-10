@@ -16,18 +16,15 @@ data {
 parameters {
   real alpha;                   // intercept
   vector[K] beta;               // coefficients for independent variables
-  real<lower=0, upper=1> gamma; // overdispersion parameter for zero-inflated
-  real phi_inv;              // overdispersion parameter of the negative binomial distribution
-}
-transformed parameters {
-  real phi = 1/phi_inv;
+  real<lower=0, upper=1> gamma; // zero-inflation probability (P of a structural zero)
+  real<lower=0> phi;            // reciprocal dispersion (precision) of the negative binomial
 }
 model {
   // priors
   alpha ~ student_t(3, 0, 2.5);
   beta ~ student_t(3, 0, 2.5);
   gamma ~ beta(1, 1);
-  phi_inv ~ gamma(0.01, 0.01);
+  phi ~ gamma(0.01, 0.01);     // shape = rate = 0.01, heavy-tailed positive prior on phi
 
   // likelihood
   for (n in 1:N) {
@@ -41,18 +38,36 @@ model {
     }
   }
 }
-// results:
-//All 4 chains finished successfully.
-//Mean chain execution time: 1.1 seconds.
-//Total execution time: 1.2 seconds.
+// results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.8):
+// Inference for Stan model: _10_robust_zero_inflated_regression_negative_binomial_model
+// 4 chains: each with iter=1000; warmup=1000; thin=1; 1000 iterations saved.
 //
-// variable    mean  median   sd  mad      q5     q95 rhat ess_bulk ess_tail
-//  lp__    -899.31 -898.94 1.94 1.72 -903.01 -896.81 1.00     1567     1989
-//  alpha      2.90    2.90 0.13 0.13    2.69    3.12 1.00     2298     1719
-//  beta[1]    0.93    0.92 0.19 0.18    0.64    1.26 1.00     2785     2628
-//  beta[2]   -0.37   -0.37 0.12 0.12   -0.57   -0.17 1.00     3044     2438
-//  beta[3]   -0.14   -0.14 0.12 0.12   -0.34    0.07 1.00     3276     1801
-//  beta[4]    0.18    0.16 0.20 0.19   -0.11    0.52 1.00     3399     2014
-//  gamma      0.06    0.05 0.05 0.05    0.01    0.16 1.00     1692     1959
-//  phi_inv    3.39    3.39 0.46 0.45    2.63    4.13 1.00     1927     1409
-//  phi        0.30    0.29 0.04 0.04    0.24    0.38 1.00     1927     1417
+// Warmup took (3.1, 3.1, 3.0, 2.9) seconds, 12 seconds total
+// Sampling took (3.8, 4.4, 3.0, 3.7) seconds, 15 seconds total
+//
+//                      Mean      MCSE    StdDev       MAD         5%        50%        95%  ESS_bulk  ESS_tail  ESS_bulk/s  R_hat
+//
+// lp__            -8.98e+02  4.87e-02  1.94e+00  1.75e+00  -9.02e+02  -8.98e+02  -8.96e+02      1653      2359         111   1.00
+// accept_stat__       0.893  1.59e-02  1.87e-01  4.45e-02      0.430      0.965       1.00       406      1591        27.4   1.02
+// stepsize__          0.351       nan  4.17e-02  5.70e-02      0.302      0.350      0.404       nan       nan         nan    nan
+// treedepth__          3.33  1.14e-01  5.29e-01  0.00e+00       3.00       3.00       4.00      51.9      43.5        3.50   1.06
+// n_leapfrog__         11.3  9.52e-01  4.13e+00  0.00e+00       7.00       15.0       15.0      48.3      41.3        3.25   1.06
+// divergent__         0.000       nan  0.00e+00  0.00e+00      0.000      0.000      0.000       nan       nan         nan    nan
+// energy__              902  7.09e-02  2.69e+00  2.64e+00        898        901        906      1467      2257        98.9   1.00
+//
+// alpha            2.90e+00  2.59e-03  1.29e-01  1.30e-01   2.70e+00   2.90e+00   3.12e+00      2462      2395         166   1.00
+// beta[1]          9.32e-01  3.48e-03  1.88e-01  1.89e-01   6.38e-01   9.23e-01   1.26e+00      2988      2469         201   1.00
+// beta[2]         -3.68e-01  2.09e-03  1.22e-01  1.17e-01  -5.73e-01  -3.69e-01  -1.65e-01      3445      2419         232   1.00
+// beta[3]         -1.40e-01  2.05e-03  1.22e-01  1.17e-01  -3.41e-01  -1.39e-01   6.04e-02      3613      2791         243   1.00
+// beta[4]          1.84e-01  3.62e-03  1.95e-01  1.92e-01  -1.10e-01   1.70e-01   5.25e-01      3092      2500         208   1.00
+// gamma            6.23e-02  1.17e-03  4.97e-02  4.84e-02   4.21e-03   5.07e-02   1.62e-01      1760      1638         119   1.00
+// phi              3.01e-01  1.12e-03  4.42e-02  3.82e-02   2.41e-01   2.94e-01   3.81e-01      1957      1381         132   1.00
+//
+// Samples were drawn using hmc with nuts.
+// diagnostics: 0 of 4000 divergent transitions; 0 of 4000 transitions hit max treedepth (10).
+// diagnose: Treedepth satisfactory for all transitions.
+// diagnose: No divergent transitions found.
+// diagnose: E-BFMI satisfactory.
+// diagnose: Rank-normalized split effective sample size satisfactory for all parameters.
+// diagnose: Rank-normalized split R-hat values satisfactory for all parameters.
+// diagnose: Processing complete, no problems detected.

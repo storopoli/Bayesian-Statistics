@@ -1,7 +1,7 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
-#import "@preview/cetz:0.1.2"
+#import "@preview/cetz:0.5.2"
 
 #new-section-slide("Bayesian Workflow")
 
@@ -24,43 +24,43 @@
 #slide(title: "All Models Are Wrong")[
   #side-by-side(columns: (4fr, 1fr))[
     #align(center + horizon)[#quote(
-        block: true,
-        attribution: [George Box @boxScienceStatistics1976],
-      )[
-        All models are wrong but some are useful
-      ]]
+      block: true,
+      attribution: [George Box @boxScienceStatistics1976],
+    )[
+      All models are wrong but some are useful
+    ]]
   ][
     #image("images/persons/george_box.jpg")
   ]
 ]
 
 #slide(title: [Bayesian Workflow #footnote[
-      based on #cite(<gelmanBayesianWorkflow2020>, form: "prose")
-    ]])[
+    based on #cite(<gelmanBayesianWorkflow2020>, form: "prose")
+  ]])[
   #v(2em)
   #align(center)[#cetz.canvas({
-      import cetz.draw: *
-      set-style(
-        mark: (start: ">", end: ">", fill: black, size: 0.3),
-        stroke: (thickness: 2pt),
-        radius: 3,
-      )
-      circle((0, 0))
-      content((0, 0), [#align(center)[Prior \ Elicitation]])
-      line((3, 0), (7, 0))
-      content((5, 2), [#align(center)[Prior \ Predictive \ Check]])
-      circle((10, 0))
-      content((10, 0), [#align(center)[Model \ Specification]])
-      line((13, 0), (17, 0))
-      content((15, 2), [#align(center)[Posterior \ Predictive \ Check]])
-      circle((20, 0))
-      content((20, 0), [#align(center)[Posterior \ Inference]])
-    })]
+    import cetz.draw: *
+    set-style(
+      mark: (start: ">", end: ">", fill: black, length: 0.28, angle: 45deg),
+      stroke: (thickness: 2pt),
+      radius: 3,
+    )
+    circle((0, 0))
+    content((0, 0), [#align(center)[Prior \ Elicitation]])
+    line((3, 0), (7, 0))
+    content((5, 2), [#align(center)[Prior \ Predictive \ Check]])
+    circle((10, 0))
+    content((10, 0), [#align(center)[Model \ Specification]])
+    line((13, 0), (17, 0))
+    content((15, 2), [#align(center)[Posterior \ Predictive \ Check]])
+    circle((20, 0))
+    content((20, 0), [#align(center)[Posterior \ Inference]])
+  })]
 ]
 
 #slide(title: [Bayesian Workflow #footnote[
-      adapted from #link("https://github.com/elizavetasemenova")[Elizaveta Semenova].
-    ]])[
+    adapted from #link("https://github.com/elizavetasemenova")[Elizaveta Semenova].
+  ]])[
   - Understand the domain and problem.
   - Formulate the model mathematically.
   - Implement model, test, and debug.
@@ -94,9 +94,9 @@
 
   #v(1em)
 
-  In a very simple way, it consists in simulate parameter values based on prior
-  distribution without conditioning on any data or employing any likelihood
-  function.
+  In a very simple way, it consists in simulating parameter values from the prior
+  distribution and then simulating data from the likelihood given those values,
+  without conditioning on any observed data.
 
   #v(1em)
 
@@ -107,7 +107,7 @@
 
 #slide(title: "Posterior Predictive Check")[
   #text(size: 18pt)[
-    We need to make sure that the posterior distribution of $bold(y)$, namely $bold(tilde(y))$,
+    We need to make sure that the posterior predictive distribution of $bold(y)$, namely $bold(y)_"rep"$,
     can capture all the nuances of the real distribution density/mass of $bold(y)$.
 
     This procedure is called *posterior predictive check*, and it is generally
@@ -122,7 +122,7 @@
     by the model after parameter inference.
 
     The idea is that the real and simulated histograms blend together and we do not
-    observer any divergences.
+    observe any systematic discrepancies.
   ]
 ]
 

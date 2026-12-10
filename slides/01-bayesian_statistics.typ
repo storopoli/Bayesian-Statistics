@@ -1,7 +1,7 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
-#import "@preview/cetz:0.1.2": *
+#import "@preview/cetz:0.5.2": *; #import "@preview/cetz-plot:0.1.4": plot
 
 #new-section-slide("Bayesian Statistics")
 
@@ -35,7 +35,7 @@
 #focus-slide(background: julia-purple)[
   #quote(
     block: true,
-    attribution: [Denis Lindley],
+    attribution: [Dennis Lindley],
   )[Inside every nonBayesian there is a Bayesian struggling to get out]
 
 ]
@@ -49,7 +49,7 @@
 
   Bayesian statistics is a *data analysis approach based on Bayes' theorem* where
   available knowledge about the parameters of a statistical model is updated with
-  the information of observed data. @gelman2013bayesian.
+  the information of observed data @gelman2013bayesian.
 
   #v(2em)
 
@@ -76,8 +76,8 @@
 
     - No *$p$-values*:
       - All statistical intuitions makes *sense*
-      - 95\% certainty that $θ$'s parameter value is between $x$ and $y$
-      - Almost *impossible* to perform $p$-hacking
+      - 95\% certainty that $θ$'s parameter value is between $a$ and $b$
+      - No $p$-values to hack
   ]
 ]
 
@@ -103,7 +103,9 @@
   $θ$ or unobserved data $tilde(y)$*. @gelman2013bayesian
 ]
 
-#slide(title: [PROBABILITY DOES NOT EXIST! #footnote[#cite(<definettiTheoryProbability1974>, form: "prose")]])[
+#slide(
+  title: [PROBABILITY DOES NOT EXIST! #footnote[#cite(<definettiTheoryProbability1974>, form: "prose")]],
+)[
   #side-by-side(columns: (4fr, 1fr))[
     #v(3em)
 
@@ -112,7 +114,7 @@
     - Or even better, probability as a physical quantity, objective chance, *does NOT
       exist*
 
-    - if we disregard objetive chance _nothing is lost_
+    - if we disregard objective chance _nothing is lost_
 
     - The math of inductive rationality remains *exactly the same*
   ][
@@ -120,11 +122,13 @@
   ]
 ]
 
-#slide(title: [PROBABILITY DOES NOT EXIST! #footnote[#cite(<definettiTheoryProbability1974>, form: "prose")]])[
+#slide(
+  title: [PROBABILITY DOES NOT EXIST! #footnote[#cite(<definettiTheoryProbability1974>, form: "prose")]],
+)[
   #side-by-side(columns: (3fr, 2fr))[
-    - Consider flipping a biased coin
-    - The trials are considered independent and, as a result, have an important
-      property: *the order does not matter*
+    - Consider flipping a coin
+    - The trials are considered *exchangeable*: their joint probability has an
+      important property: *the order does not matter*
     - The frequency is considered a *sufficient statistic*
     - Saying that order does not matter or saying that the only thing that matters is
       frequency are two ways of saying the same thing
@@ -137,7 +141,7 @@
         {
           import draw: *
           set-style(
-            mark: (fill: black, size: 0.3),
+            mark: (fill: black, length: 0.28, angle: 45deg),
             stroke: (thickness: 2pt),
             radius: 1,
           )
@@ -232,27 +236,32 @@
   probability of $A$ happening.
 
   $
-    P(A) &∈ RR \
-    P(A) &∈ [0,1] \
-    0 <= &P(A) <= 1
+    P(A) & ∈ RR \
+    P(A) & ∈ [0,1] \
+    0 <= & P(A) <= 1
   $
 ]
 
-#slide(title: [Probability Axioms #footnote[#cite(<kolmogorovFoundationsTheoryProbability1933>, form: "prose")]])[
+#slide(
+  title: [Probability Axioms #footnote[#cite(<kolmogorovFoundationsTheoryProbability1933>, form: "prose")]],
+)[
   #side-by-side(columns: (4fr, 1fr))[
-    - *Non-negativity*: For every $A$:
-      $P(A) >= 0$
+    #text(size: 18pt)[
+      - *Non-negativity*: For every $A$:
+        $P(A) >= 0$
 
-    #v(2em)
+      #v(1em)
 
-    - *Additivity*: For every two _mutually exclusive_ $A$ and $B$:
-      $P(A) = 1 - P(B) "and" P(B) = 1 - P(A)$
+      - *Countable additivity*: For any countable sequence of _pairwise mutually exclusive_ events $A_1, A_2, dots$:
+        $P(union.big_(n = 1)^oo A_n) = sum_(n = 1)^oo P(A_n)$
+        (in particular, $P(A union B) = P(A) + P(B)$ for disjoint $A, B$)
 
-    #v(2em)
+      #v(1em)
 
-    - *Normalization*: The probability of all possible events $A_1, A_2, dots$
-      must sum up to $1$:
-      $sum_(n ∈ NN) A_n = 1$
+      - *Normalization*: The probability of the whole sample space is $1$:
+        $P(Ω) = 1$; hence, for pairwise mutually exclusive and exhaustive events
+        $A_1, A_2, dots$: $sum_(n = 1)^oo P(A_n) = 1$
+    ]
   ][
     #image("images/persons/kolmogorov.jpg")
   ]
@@ -265,7 +274,7 @@
 
     #v(3em)
 
-  - Continuous: $Θ ∈ (-oo, oo)$
+  - Continuous: $Θ = (-oo, oo)$
 ]
 
 #slide(title: [Discrete Sample Space])[
@@ -289,27 +298,27 @@
         {
           import draw: *
           set-style(
-            mark: (fill: black, size: 0.3),
+            mark: (fill: black, length: 0.28, angle: 45deg),
             stroke: (thickness: 2pt),
             radius: 1,
           )
 
           content((0, 0))[#text(size: 18pt, fill: white)[placeholder]]
           content((0, -2))[#text(size: 18pt)[
-              The planet has a magnetic field
-            ]]
+            The planet has a magnetic field
+          ]]
           content((0, -6))[#text(size: 18pt)[
-              The planet has moon(s)
-            ]]
+            The planet has moon(s)
+          ]]
           content((0, -10))[#text(size: 18pt)[
-              The planet has a magnetic field _and_ moon(s)
-            ]]
+            The planet has a magnetic field _and_ moon(s)
+          ]]
           content((0, -14))[#text(size: 18pt)[
-              The planet has a magnetic field _or_ moon(s)
-            ]]
+            The planet has a magnetic field _or_ moon(s)
+          ]]
           content((0, -18))[#text(size: 18pt)[
-              The planet does _not_ have a magnetic field
-            ]]
+            The planet does _not_ have a magnetic field
+          ]]
         },
       )
     ]
@@ -320,16 +329,16 @@
         {
           import draw: *
           set-style(
-            mark: (fill: black, size: 0.3),
+            mark: (fill: black, length: 0.28, angle: 45deg),
             stroke: (thickness: 2pt),
             radius: 1,
           )
 
           content((0, 0))[#text(size: 18pt)[$θ ∈ E_1$]]
-          circle((-7, -2))
-          content((-7, -2))[#text(size: 18pt)[☿]]
-          circle((-5, -2), fill: julia-purple)
-          content((-5, -2))[#text(size: 18pt, fill: white)[♀]]
+          circle((-7, -2), fill: julia-purple)
+          content((-7, -2))[#text(size: 18pt, fill: white)[☿]]
+          circle((-5, -2))
+          content((-5, -2))[#text(size: 18pt)[♀]]
           circle((-3, -2), fill: julia-purple)
           content((-3, -2))[#text(size: 18pt, fill: white)[♁]]
           circle((-1, -2))
@@ -361,7 +370,7 @@
           circle((7, -6), fill: julia-purple)
           content((7, -6))[#text(size: 18pt, fill: white)[♆]]
 
-          content((0, -8))[#text(size: 18pt)[$θ ∈ E_1 sect E_2$]]
+          content((0, -8))[#text(size: 18pt)[$θ ∈ E_1 inter E_2$]]
           circle((-7, -10))
           content((-7, -10))[#text(size: 18pt)[☿]]
           circle((-5, -10))
@@ -380,10 +389,10 @@
           content((7, -10))[#text(size: 18pt, fill: white)[♆]]
 
           content((0, -12))[#text(size: 18pt)[$θ ∈ E_1 union E_2$]]
-          circle((-7, -14))
-          content((-7, -14))[#text(size: 18pt)[☿]]
-          circle((-5, -14), fill: julia-purple)
-          content((-5, -14))[#text(size: 18pt, fill: white)[♀]]
+          circle((-7, -14), fill: julia-purple)
+          content((-7, -14))[#text(size: 18pt, fill: white)[☿]]
+          circle((-5, -14))
+          content((-5, -14))[#text(size: 18pt)[♀]]
           circle((-3, -14), fill: julia-purple)
           content((-3, -14))[#text(size: 18pt, fill: white)[♁]]
           circle((-1, -14), fill: julia-purple)
@@ -398,10 +407,10 @@
           content((7, -14))[#text(size: 18pt, fill: white)[♆]]
 
           content((0, -16))[#text(size: 18pt)[$θ ∈ not E_1$]]
-          circle((-7, -18), fill: julia-purple)
-          content((-7, -18))[#text(size: 18pt, fill: white)[☿]]
-          circle((-5, -18))
-          content((-5, -18))[#text(size: 18pt)[♀]]
+          circle((-7, -18))
+          content((-7, -18))[#text(size: 18pt)[☿]]
+          circle((-5, -18), fill: julia-purple)
+          content((-5, -18))[#text(size: 18pt, fill: white)[♀]]
           circle((-3, -18))
           content((-3, -18))[#text(size: 18pt)[♁]]
           circle((-1, -18), fill: julia-purple)
@@ -427,26 +436,29 @@
         length: 0.5cm,
         {
           import draw: *
-          set-style(mark: (fill: black, size: 0.3), stroke: (thickness: 2pt))
+          set-style(
+            mark: (fill: black, length: 0.28, angle: 45deg),
+            stroke: (thickness: 2pt),
+          )
 
           content((0, 0))[#text(size: 18pt, fill: white)[placeholder]]
           content((0, -2))[#text(size: 18pt)[
-              The distance is less than five centimeters
-            ]]
+            The distance is less than five centimeters
+          ]]
           content((0, -6))[#text(size: 18pt)[
-              The distance is between three and seven centimeters
-            ]]
+            The distance is between three and seven centimeters
+          ]]
           content((0, -10))[#text(size: 18pt)[
-              The distance is less than five centimeters \
-              _and_ between three and seven centimeters
-            ]]
+            The distance is less than five centimeters \
+            _and_ between three and seven centimeters
+          ]]
           content((0, -14))[#text(size: 18pt)[
-              The distance is less than five centimeters \
-              _or_ between three and seven centimeters
-            ]]
+            The distance is less than five centimeters \
+            _or_ between three and seven centimeters
+          ]]
           content((0, -18))[#text(size: 18pt)[
-              The distance is _not_ less than five centimeters
-            ]]
+            The distance is _not_ less than five centimeters
+          ]]
         },
       )
     ]
@@ -457,7 +469,7 @@
         {
           import draw: *
           set-style(
-            mark: (start: "|", end: "|", fill: black, size: 1),
+            mark: (start: "|", end: "|", fill: black, width: 1),
             stroke: (thickness: 4pt),
           )
 
@@ -469,7 +481,7 @@
           line((-7, -6), (7, -6))
           line((-3, -6), (1, -6), stroke: julia-purple + 6pt)
 
-          content((0, -8))[#text(size: 18pt)[$θ ∈ E_1 sect E_2$]]
+          content((0, -8))[#text(size: 18pt)[$θ ∈ E_1 inter E_2$]]
           line((-7, -10), (7, -10))
           line((-3, -10), (-1, -10), stroke: julia-purple + 6pt)
 
@@ -488,8 +500,7 @@
 
 #slide(title: [Discrete versus Continuous Parameters])[
   #text(size: 18pt)[
-    Everything that has been exposed here was under the assumption that the
-    parameters are discrete.
+    Everything that has been exposed here was in the discrete case.
 
     This was done with the intent to provide an intuition what is probability.
 
@@ -499,7 +510,7 @@
     despair! All probability rules and axioms are valid also for continuous
     parameters.
 
-    The only thing we have to do is to change all s $sum$ for integrals $∫$. For
+    The only thing we have to do is to change all sums $sum$ for integrals $∫$. For
     example, the third axiom of *Normalization* for _continuous_
     random variables becomes:
 
@@ -510,17 +521,17 @@
 ]
 
 #slide(title: [Conditional Probability])[
-  Probability of an event occurring in case another has occurred or not.
+  Probability of an event occurring given that another event has occurred.
 
   The notation we use is $P(A | B)$, that read as "the probability of observing $A$ given
   that we already observed $B$".
 
   $
     P(A | B) & = "number of elements in A and B" / "number of elements in B" \
-    P(A | B) &= P(A sect B) / P(B)
+    P(A | B) & = P(A inter B) / P(B)
   $
 
-  assuming that $P(B) > 0$}.
+  assuming that $P(B) > 0$.
 ]
 
 #slide(title: [Example of Conditional Probability -- Poker Texas Hold'em])[
@@ -541,7 +552,7 @@
 #slide(title: [Caution! Not always $P(A | B) = P(B | A)$])[
   In the previous example we have the symmetry $P(A | K) = P(K | A)$, *but not
   always this is true* #footnote[
-    More specific, if the basal rates $P(A)$ and $P(B)$ aren't equal, the symmetry
+    More specific, if the base rates $P(A)$ and $P(B)$ aren't equal, the symmetry
     is broken $P(A | B) ≠ P(B | A)$
   ]
 
@@ -561,7 +572,9 @@
       $(1 / (1.34 dot 10^9) dot 0.999 ≈ 7.46 dot 10^(-10))$
   ]
 
-  - #text(size: 22pt)[*Hence*: $P("catholic" | "pope") ≠ P("pope" | "catholic")$]
+  - #text(
+      size: 22pt,
+    )[*Hence*: $P("catholic" | "pope") ≠ P("pope" | "catholic")$]
 ]
 
 #slide(title: [Joint Probability])[
@@ -571,9 +584,9 @@
   "the probability of observing $A$ and also observing $B$".
 
   $
-    P(A, B) &= "number of elements in A or B" \
-    P(A, B) &= P(A union B) \
-    P(A, B) &= P(B, A)
+    P(A, B) & = "number of elements in A and B" / "total number of elements" \
+    P(A, B) & = P(A inter B) \
+    P(A, B) & = P(B, A)
   $
 ]
 
@@ -587,27 +600,32 @@
       King $(4 / 51 ≈ 0.078)$
     - $P(K | A)$: Probability of being dealt a King, given that you have already an
       Ace $(4 / 51 ≈ 0.078)$
-    - $P(A, K)$: Probability of being dealt an Ace _and_ being dealt a King
+    - $P(A, K)$: Probability of being dealt first card an Ace _and_ second card a
+      King
       $
-        P(A, K) &= P(K, A) \
-        P(A) dot P(K | A) &= P(K) dot P(A | K) \
-        1 / 13 dot 4 / 51 &= 1 / 13 dot 4 / 51 \
-        &≈ 0.006
+                  P(A, K) & = P(K, A) \
+        P(A) dot P(K | A) & = P(K) dot P(A | K) \
+        1 / 13 dot 4 / 51 & = 1 / 13 dot 4 / 51 \
+                          & ≈ 0.006
       $
   ]
 ]
 
-#slide(title: [Visualization of Joint Probability versus Conditional Probability])[
+#slide(
+  title: [Visualization of Joint Probability versus Conditional Probability],
+)[
   #figure(
     image(
       "images/probability/joint_vs_conditional_probability.svg",
       height: 80%,
     ),
-    caption: [$P(X,Y)$ versus $P(X | Y=-0.75)$],
+    caption: [$P(X,Y)$ versus $P(X, Y = -0.75) ∝ P(X | Y = -0.75)$],
   )
 ]
 
-#slide(title: [Product Rule of Probability #footnote[also called the Product Rule of Probability.]])[
+#slide(
+  title: [Chain Rule of Probability #footnote[also called the Product Rule of Probability.]],
+)[
   #v(2em)
 
   We can decompose a joint probability $P(A,B)$ into the product of two
@@ -616,8 +634,8 @@
   #v(2em)
 
   $
-    P(A,B) &= P(B,A) \
-    P(A) dot P(B | A) &= P(B) dot P(A | B)
+               P(A,B) & = P(B,A) \
+    P(A) dot P(B | A) & = P(B) dot P(A | B)
   $
 ]
 
@@ -631,12 +649,11 @@
       - Bayes never published what would become his most famous accomplishment; his
         notes were edited and published posthumously by his friend *Richard Price*.
 
-      - The theorem official name is *Bayes-Price-Laplace*, because *Bayes* was the
-        first to discover, *Price* got his notes, transcribed into mathematical
+      - Some authors call it the *Bayes-Price-Laplace* theorem, because *Bayes* was
+        the first to discover, *Price* got his notes, transcribed into mathematical
         notation, and read to the Royal Society of London, and *Laplace* independently
-        rediscovered the theorem without having previous contact in the end of the XVIII
-        century in France while using probability for statistical inference with census
-        data in the Napoleonic era.
+        rediscovered the theorem in 1774 in France, later using probability for
+        statistical inference with census data.
     ]
   ][
     #image("images/persons/thomas_bayes.png")
@@ -657,40 +674,41 @@
   #text(size: 18pt)[
 
     $
-      P(A,B) &= P(B,A) \
-      P(A) dot P(B | A) &= P(B) dot P(A | B)
+                 P(A,B) & = P(B,A) \
+      P(A) dot P(B | A) & = P(B) dot P(A | B)
     $
 
     OK, now divide everything by $P(B)$:
 
     $
-      (P(A) dot P(B | A)) / P(B) &= (P(B) dot P(A | B)) / P(B) \
-      (P(A) dot P(B | A)) / P(B) &= P(A | B) \
-      P(A | B) &= (P(A) dot P(B | A)) / P(B)
+      (P(A) dot P(B | A)) / P(B) & = (P(B) dot P(A | B)) / P(B) \
+      (P(A) dot P(B | A)) / P(B) & = P(A | B) \
+                        P(A | B) & = (P(A) dot P(B | A)) / P(B)
     $
   ]
 ]
 
-#slide(title: [A Probability Textbook Classic #footnote[Adapted from: #link(
-        "https://www.yudkowsky.net/rational/bayes",
-      )[Yudkowski - _An Intuitive Explanation of Bayes' Theorem_]]])[
+#slide(
+  title: [A Probability Textbook Classic #footnote[Adapted from: #link("https://www.yudkowsky.net/rational/bayes")[Yudkowsky - _An Intuitive Explanation of Bayes' Theorem_]]],
+)[
   #text(size: 15pt)[
     How accurate is a *breast cancer* test?
 
     - 1% of women have *breast cancer* (Prevalence)
 
-    - 80% of mammograms detect *breast cancer* (True Positive)
+    - 80% of women with *breast cancer* get a positive mammogram (True Positive
+      rate)
 
-    - 9.6% of mammograms detect *breast cancer* when there is no incidence (False
-      Positive)
+    - 9.6% of women without *breast cancer* get a positive mammogram (False
+      Positive rate)
 
       $
-        P(C | +) &= (P(+ | C) dot P(C)) / P(+) \
-        P(C | +) &= (P(+ | C) dot P(C)) / (P(+ | C) dot P(C) + P(
-          + | not C
-        ) dot P(not C)) \
-        P(C | +) &= (0.8 dot 0.01) / (0.8 dot 0.01 + 0.096 dot 0.99) \
-        P(C | +) &≈ 0.0776
+        P(C | +) & = (P(+ | C) dot P(C)) / P(+) \
+        P(C | +) & = (P(+ | C) dot P(C)) / (P(+ | C) dot P(C) + P(
+                     + | not C
+                   ) dot P(not C)) \
+        P(C | +) & = (0.8 dot 0.01) / (0.8 dot 0.01 + 0.096 dot 0.99) \
+        P(C | +) & ≈ 0.0776
       $
   ]
 ]
@@ -719,7 +737,12 @@
 
   #v(2em)
 
-  $ P(D | H_0) $
+  $ P(D_(>="obs") | H_0) $
+
+  #v(1em)
+
+  where $D_(>="obs")$ denotes data at least as extreme as the observed data $D$
+  (a tail probability, not the likelihood $P(D | H_0)$).
 ]
 
 #slide(title: [What $p$-value is *not*!])[
@@ -730,33 +753,33 @@
   #text(size: 18pt)[
     - *$p$-value is not the probability of the null hypothesis*
       - #text(fill: julia-red)[No!]
-      - Infamous confusion between $P(D | H_0)$ and $P(H_0 | D)$.
+      - Infamous confusion between $P(D_(>="obs") | H_0)$ and $P(H_0 | D)$.
       - To get $P(H_0 | D)$ you need Bayesian statistics.
 
     - *$p$-value is not the probability of data being generated at random*
       - #text(fill: julia-red)[No again!]
-      - We haven't stated nothing about randomness.
+      - We haven't stated anything about randomness.
 
     - *$p$-value measures the effect size of a statistical test*
       - Also #text(fill: julia-red)[no]... $p$-value does not say anything about effect
         sizes.
-      - Just about if the observed data diverge of the expected under the null
+      - Just about if the observed data diverge from what is expected under the null
         hypothesis.
       - Besides, $p$-values can be hacked in several ways @head2015extent.
   ]
 ]
 
 #slide(title: [The relationship between $p$-value and $H_0$])[
-  To find out about any $p$-value, *find out what $H_0$ is behind it*. It's
-  definition will never change, since it is always $P(D | H_0)$:
+  To find out about any $p$-value, *find out what $H_0$ is behind it*. Its
+  definition will never change, since it is always $P(D_(>="obs") | H_0)$:
 
-  - *$t$-test*: $P(D | "the difference between the groups is zero")$
+  - *$t$-test*: $P(D_(>="obs") | "the difference between the groups is zero")$
 
-  - *ANOVA*: $P(D | "there is no difference between groups")$
+  - *ANOVA*: $P(D_(>="obs") | "there is no difference between groups")$
 
-  - *Regression*: $P(D | "coefficient has a null value")$
+  - *Regression*: $P(D_(>="obs") | "coefficient has a null value")$
 
-  - *Shapiro-Wilk*: $P(D | "population is distributed as a Normal distribution")$
+  - *Shapiro-Wilk*: $P(D_(>="obs") | "population is distributed as a Normal distribution")$
 ]
 
 #slide(title: [What are Confidence Intervals?])[
@@ -784,17 +807,16 @@
     groups. You can express this difference as a confidence interval. Often we
     choose 95% confidence.
 
-    In other words, 95% is _not_ the probability of obtaining data such that the
-    estimate of the true parameter is contained in the interval that we obtained, it
-    is the *probability of obtaining data such that, if we compute another
-    confidence
-    interval in the same way, it contains the true parameter*.
+    In other words, 95% is _not_ the probability that the true parameter lies inside
+    the particular interval we obtained; it is the *probability, over repeated
+    sampling of data, that an interval computed by this procedure contains the true
+    parameter*.
 
     The interval that we got in this particular instance is irrelevant and might as
     well be thrown away.
 
     #text(fill: julia-red)[
-      Doesn't say anything about you *target population*, but about you *sample* in an
+      Doesn't say anything about your *target population*, but about your *sample* in an
       insane process of *infinite sampling* ...
     ]
   ]
@@ -809,7 +831,7 @@
           size: (16, 9),
           x-label: $θ$,
           y-label: none,
-          x-tick-step: 5,
+          x-tick-step: 1,
           y-tick-step: 0.25,
           x-min: -0.1,
           x-max: 4,
@@ -818,13 +840,19 @@
           {
             plot.add(domain: (0.02, 4), samples: 200, x => lognormal(x, 0, 2))
             plot.add(
-              domain: (0.25950495026507125, 3.8534910373715427), samples: 200, style: plot.palette.blue, hypograph: true,
+              domain: (0.25950495026507125, 3.8534910373715427),
+              samples: 200,
+              style: plot.palette.blue,
+              hypograph: true,
               // label: "50% Posterior", // FIXME: depends on unreleased cetz 2.0.0
               x => lognormal(x, 0, 2),
             )
             plot.add(
-              domain: (0.001, 0.09), samples: 50, style: (
-                stroke: julia-red + 2pt, mark: (start: "|", end: "|", fill: julia-red, size: 0.05),
+              domain: (0.001, 0.09),
+              samples: 50,
+              style: (
+                stroke: julia-red + 2pt,
+                mark: (start: "|", end: "|", fill: julia-red, width: 0.05),
               ),
               // mark: "o",
               // mark-size: 0.4,
@@ -845,17 +873,11 @@
 #slide(title: [But why I never see stats without $p$-values?])[
   #side-by-side(columns: (4fr, 1fr))[
     #text(size: 17pt)[
-      We cannot understand $p$-values if we do no not comprehend its origins and
-      historical trajectory. The first mention of $p$-values was made by the
-      statistician Ronald Fischer in 1925:
-      #quote(
-        block: true,
-        attribution: [
-          #cite(<fisher1925statistical>, form: "prose")
-        ],
-      )[
-        $p$-value is a measure of evidence against the null hypothesis
-      ]
+      We cannot understand $p$-values if we do not comprehend its origins and
+      historical trajectory. $p$-values were popularized by the statistician Ronald
+      Fisher in 1925: for him, the $p$-value is a measure of evidence against the
+      null hypothesis @fisher1925statistical.
+
       - To quantify the strength of the evidence against the null hypothesis, Fisher
         defended "$p<0.05$ as the standard level to conclude that there is evidence
         against the tested hypothesis"
@@ -877,15 +899,15 @@
 
   #v(2em)
 
-  - Robert Rosenthal, a psychologist said "surely, God loves the $.06$ nearly as
-    much as the $.05$" @rosnow1989statistical.
+  - Rosnow and Rosenthal, two psychologists, wrote "surely, God loves the $.06$
+    nearly as much as the $.05$" @rosnow1989statistical.
 ]
 
 #slide(title: [
   But why I never heard about Bayesian statistics? #footnote[
-      _inverse probability_
-      was how Bayes' theorem was called in the beginning of the 20th century.
-    ]
+    _inverse probability_
+    was how Bayes' theorem was called in the beginning of the 20th century.
+  ]
 ])[
   #side-by-side(columns: (4fr, 1fr))[
     #v(3em)
@@ -941,7 +963,7 @@
 
     - $y$ -- observed data
 
-    - *Priori*: prior probability of the parameter(s) value(s)
+    - *Prior*: prior probability of the parameter(s) value(s)
 
     - *Likelihood*: probability of the observed data given the parameter(s) value(s)
 
@@ -949,10 +971,9 @@
       observed data $y$
 
     - *Normalizing Constant* #footnote[sometimes also called _evidence_.]:
-      $P(y)$ does not make any intuitive sense. This probability is transformed and
-      can be interpreted as something that only exists so that the result $P(y | θ) P(θ)$ be
-      constrained between $0$ and $1$
-      -- a valid probability.
+      $P(y)$, the marginal likelihood, ensures that the posterior
+      $P(y | θ) P(θ) \/ P(y)$ integrates (or sums) to $1$ -- a valid probability
+      distribution.
   ]
 ]
 
@@ -1019,19 +1040,19 @@
   #text(size: 18pt)[
     - Know that you are in a very special moment in history of great changes in statistics
 
-    - I believe that frequentist statistics, specially the way we qualify evidence and hypotheses with
+    - I believe that frequentist statistics, especially the way we qualify evidence and hypotheses with
       $p$-values will transform in a "significant" #footnote[pun intended ...] way.
 
-    - 8 years ago, the _American Statistical Association_ (ASA) published a declaration about
+    - In 2016, the _American Statistical Association_ (ASA) published a declaration about
       $p$-values @Wasserstein2016.
       It states exactly what we exposed here:
-      The main concepts of the null hypothesis significant testing and,
+      The main concepts of the null hypothesis significance testing and,
       in particular $p$-values, cannot provide what researchers demand of them.
-      Despite what says several textbooks, learning materials and published content,
-      $p$-values below $0.05$ doesn't "prove" anything.
-      Not, on the other way around, $p$-values higher than $0.05$ refute anything.
+      Despite what several textbooks, learning materials and published content say,
+      $p$-values below $0.05$ don't "prove" anything.
+      Nor do $p$-values higher than $0.05$ refute anything.
 
-    - ASA statement has more than 4.700 citations with relevant impact.
+    - ASA statement has thousands of citations with relevant impact.
   ]
 ]
 
@@ -1042,19 +1063,19 @@
       practical ways to abandon $p < 0.05$ @wassersteinMovingWorld052019.
 
     - Soon there were more attempts and claims.
-      In September 2017, _Nature Human Behaviour_ published an editorial proposing
+      In September 2017, _Nature Human Behaviour_ published a Comment by 72 authors proposing
       that the $p$-value's significance level be decreased from $0.05$ to $0.005$
       @benjaminRedefineStatisticalSignificance2018.
       Several authors,
       including highly important and influential statisticians argued that this
       simple step would help to tackle the replication crisis problem in science,
-      that many believe be the main consequence of the abusive use of $p$-values
+      that many believe is the main consequence of the abusive use of $p$-values
       @Ioannidis2019.
 
     - Furthermore,
       many went a step ahead and suggested that science banish
-      once for all $p$-values
-      @ItTimeTalk2019 @lakensJustifyYourAlpha2018.
+      once and for all $p$-values
+      @amrheinScientistsRiseStatistical2019 @ItTimeTalk2019.
       Many suggest (including myself) that the main tool of statistical inference
       be Bayesian statistics @amrheinScientistsRiseStatistical2019 @Goodman1180
       @vandeschootBayesianStatisticsModelling2021.

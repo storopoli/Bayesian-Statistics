@@ -1,19 +1,16 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
   # Used to find the project root
   projectRootFile = "flake.nix";
 
   # Enable formatters
-  programs.nixpkgs-fmt.enable = true;
+  programs.nixfmt.enable = true;
   programs.prettier.enable = true;
+  programs.typstyle.enable = true;
 
-  # Custom typstyle
-  settings.formatter.typstyle = {
-    command = "${pkgs.typstyle}/bin/typstyle";
-    options = [
-      "--check"
-    ];
-    includes = [ "*.typ" "*.typst" ];
-  };
+  # Vendored third-party code (lock files are excluded by default)
+  settings.excludes = [
+    "slides/vendor/**"
+  ];
 }

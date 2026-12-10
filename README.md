@@ -1,6 +1,8 @@
 # Bayesian Statistics
 
 [![CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](http://creativecommons.org/licenses/by-sa/4.0/)
+[![Build Slides](https://github.com/storopoli/Bayesian-Statistics/actions/workflows/build-slides.yml/badge.svg)](https://github.com/storopoli/Bayesian-Statistics/actions/workflows/build-slides.yml)
+[![Test Models](https://github.com/storopoli/Bayesian-Statistics/actions/workflows/models.yml/badge.svg)](https://github.com/storopoli/Bayesian-Statistics/actions/workflows/models.yml)
 
 <div class="figure" style="text-align: center">
 
@@ -19,43 +21,44 @@ The background knowledge is expressed as a prior distribution and combined with 
 The posterior can also be used for making predictions about future events.
 
 **Bayesian statistics** is a departure from classical inferential statistics that prohibits probability statements about parameters and is based on asymptotically sampling infinite samples from a theoretical population and finding parameter values that maximize the likelihood function.
-Mostly notorious is null-hypothesis significance testing (NHST) based on _p_-values.
+Most notorious is null-hypothesis significance testing (NHST) based on _p_-values.
 Bayesian statistics **incorporate uncertainty** (and prior knowledge) by allowing probability statements about parameters,
 and the process of parameter value inference is a direct result of the **Bayes' theorem**.
 
 ## Content
 
-The whole content is a set of several slides found at [`the latest release`](https://github.com/storopoli/Bayesian-Statistics/releases/latest/download/slides.pdf) (382 slides).
+The whole content is a set of several slides found at [`the latest release`](https://github.com/storopoli/Bayesian-Statistics/releases/latest/download/slides.pdf) (about 380 slides).
 Here is a brief table of contents:
 
-1. **What is Bayesian Statistics?**
-1. **Common Probability Distributions**
+1. **Tools**
+1. **Bayesian Statistics**
+1. **Statistical Distributions**
 1. **Priors**
 1. **Bayesian Workflow**
-1. **Bayesian Linear Regression**
-1. **Bayesian Logistic Regression**
-1. **Bayesian Ordinal Regression**
-1. **Bayesian Regression with Count Data: Poisson Regression**
-1. **Robust Bayesian Regression**
-1. **Bayesian Sparse Regression**
+1. **Linear Regression**
+1. **Logistic Regression**
+1. **Ordinal Regression**
+1. **Poisson Regression**
+1. **Robust Regression**
+1. **Sparse Regression**
 1. **Hierarchical Models**
 1. **Markov Chain Monte Carlo (MCMC) and Model Metrics**
-1. **Model Comparison: Cross-Validation and Other Metrics**
+1. **Model Comparison**
 
 ## Probabilistic Programming Languages (PPLs)
 
 Along with slides for the content, this repository also holds Stan code and also Turing code for all models.
-Stan and Turing represents, respectively, the present and future of [probabilistic programming](https://en.wikipedia.org/wiki/Probabilistic_programming) languages.
+Stan and Turing represent, respectively, the present and future of [probabilistic programming](https://en.wikipedia.org/wiki/Probabilistic_programming) languages.
 
 All model files are tested in [GitHub Actions](https://github.com/storopoli/Bayesian-Statistics/actions/workflows/models.yml)
 against the latest Stan and Julia/Turing versions.
 
 ### Stan
 
-[**Stan**](https://mc-stan.org) (Carpenter et al., 2017) Stan is a state-of-the-art platform for statistical modeling and high-performance statistical computation.
+[**Stan**](https://mc-stan.org) (Carpenter et al., 2017) is a state-of-the-art platform for statistical modeling and high-performance statistical computation.
 Thousands of users rely on Stan for statistical modeling, data analysis, and prediction in the social, biological, and physical sciences, engineering, and business.
 
-Stan models are specified in its own language (similar to C++) and compiled into an executable binary that can generate Bayesian statistical inferences using a high-performance Markov Chain Montecarlo (MCMC).
+Stan models are specified in its own language (similar to C++) and compiled into an executable binary that can generate Bayesian statistical inferences using a high-performance Markov Chain Monte Carlo (MCMC).
 
 You can find Stan models for all the content discussed in the slides at [`stan/`](stan/) folder.
 
@@ -72,7 +75,7 @@ You can find Turing models for all the content discussed in the slides at [`turi
 - `kidiq` (linear regression): data from a survey of adult American women and their children
   (a subsample from the National Longitudinal Survey of Youth).
   Source: Gelman and Hill (2007).
-- `wells` (logistic regression): a survey of 3200 residents in a small area of Bangladesh suffering
+- `wells` (logistic regression): a survey of 3020 residents in a small area of Bangladesh suffering
   from arsenic contamination of groundwater.
   Respondents with elevated arsenic levels in their wells had been encouraged to switch their water source
   to a safe public or private well in the nearby area
@@ -93,11 +96,11 @@ You can find Turing models for all the content discussed in the slides at [`turi
 
 ## Author
 
-Jose Storopoli, PhD - [ORCID](https://orcid.org/0000-0002-0559-5176) - <https://storopoli.io>
+Jose Storopoli, PhD - [ORCID](https://orcid.org/0000-0002-0559-5176) - <https://github.com/storopoli>
 
 ## How to use the content?
 
-The content is licensed under a very permissive Creative Commons license (CC BY-SA).
+The content is licensed under an open Creative Commons license (CC BY-SA 4.0).
 You are mostly welcome to contribute with [issues](https://www.github.com/storopoli/Bayesian-Statistics/issues)
 and [pull requests](https://github.com/storopoli/Bayesian-Statistics/pulls).
 My hope is to have **more people into Bayesian statistics**.
@@ -106,11 +109,32 @@ I chose to provide an **intuitive approach** along with some rigorous mathematic
 I've made it to be how I would have liked to be introduced to Bayesian statistics.
 
 If you want to build the slides locally without having to worry with [Typst](https://typst.app)
-packages, [install Nix](https://nixos.org/download.html) and run:
+packages and fonts, [install Nix](https://nixos.org/download/) (with flakes enabled) and run:
 
 ```shell
 nix build github:storopoli/Bayesian-Statistics
 ```
+
+The PDF will be at `result/slides.pdf`.
+From a local clone, `nix build` does the same.
+
+For development, `nix develop` drops you into a shell with
+[Typst](https://typst.app) (plus `typstyle`, `tinymist`, `typst-live` and `hayagriva`),
+[CmdStan](https://mc-stan.org/users/interfaces/cmdstan) and
+[Julia](https://julialang.org) (with `JULIA_PROJECT` set to [`turing/`](turing/)),
+and the fonts used by the slides.
+Inside it you can, for example, run:
+
+```shell
+typst watch slides/slides.typ  # rebuild the slides on every change
+julia -e 'using Pkg; Pkg.instantiate()'  # install the Turing dependencies
+julia turing/02-linear_regression-kidiq.jl  # run a Turing model
+```
+
+`nix fmt` formats all files (Nix, Typst, Markdown, YAML, JSON)
+and `nix flake check` checks that they are formatted and runs [`typos`](https://github.com/crate-ci/typos).
+The lighter `nix develop .#stan` and `nix develop .#turing` shells (used in CI)
+provide only CmdStan or only Julia.
 
 ## References
 
@@ -149,7 +173,7 @@ The papers section of the references are divided into **required** and **complem
   389–402.
   https://doi.org/[10.1111/rssa.12378](https://doi.org/10.1111/rssa.12378)
 - Gelman, A., Vehtari, A., Simpson, D., Margossian, C. C., Carpenter,
-  B., Yao, Y., Kennedy, L., Gabry, J., Bürkner, P.-C., & Modr’ak, M.
+  B., Yao, Y., Kennedy, L., Gabry, J., Bürkner, P.-C., & Modrák, M.
   (2020, November 3). _Bayesian Workflow_.
   <http://arxiv.org/abs/2011.01808>
 - Benjamin, D. J., Berger, J. O., Johannesson, M., Nosek, B. A.,
@@ -193,20 +217,13 @@ The papers section of the references are divided into **required** and **complem
   Bayesian Analysis: Applications to Developmental Research. _Child
   Development_, _85_(3), 842–860.
   https://doi.org/[10.1111/cdev.12169](https://doi.org/10.1111/cdev.12169)
-  <span class="csl-block">\_eprint:
-  https://srcd.onlinelibrary.wiley.com/doi/pdf/10.1111/cdev.12169</span>
 - Wagenmakers, E.-J. (2007). A practical solution to the pervasive
   problems of p values. _Psychonomic Bulletin & Review_, _14_(5),
   779–804.
   https://doi.org/[10.3758/BF03194105](https://doi.org/10.3758/BF03194105)
-- Vandekerckhove, J., Matzke, D., Wagenmakers, E.-J., & others. (2015).
-  Model comparison and the principle of parsimony.
-  In J. R. Busemeyer, Z. Wang, J. T. Townsend, & A. Eidels (Eds.),
-  Oxford handbook of computational and mathematical psychology (pp. 300–319).
-  Oxford University Press Oxford.
-- Vehtari, A., Gelman, A., & Gabry, J. (2015). Practical Bayesian model evaluation
-  using leave-one-out cross-validation and WAIC.
-  https://doi.org/10.1007/s11222-016-9696-4
+- Vehtari, A., Gelman, A., & Gabry, J. (2017). Practical Bayesian model evaluation
+  using leave-one-out cross-validation and WAIC. _Statistics and Computing_, _27_(5),
+  1413–1432. https://doi.org/10.1007/s11222-016-9696-4
 
 #### Complementary
 
@@ -221,7 +238,7 @@ The papers section of the references are divided into **required** and **complem
   Inference for Psychology. _Psychonomic Bulletin & Review_, _25_(1),
   5–34.
   https://doi.org/[10.3758/s13423-017-1262-3](https://doi.org/10.3758/s13423-017-1262-3)
-- J’unior, C. A. M. (2020). Quanto vale o valor-p? _Arquivos de
+- Júnior, C. A. M. (2020). Quanto vale o valor-p? _Arquivos de
   Ciências Do Esporte_, _7_(2).
 - Kerr, N. L. (1998). HARKing: Hypothesizing after the results are
   known. _Personality and Social Psychology Review_, _2_(3), 196–217.

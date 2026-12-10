@@ -1,13 +1,13 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
-#import "@preview/plotst:0.2.0": plot as pplot, axis, bar_chart, scatter_plot
+#import "vendor/plotst/lib.typ": axis, bar_chart, plot as pplot, scatter_plot
 
 #new-section-slide("Ordinal Regression")
 
 #slide(title: "Recommended References")[
   - #cite(<gelman2013bayesian>, form: "prose") - Chapter 16: Generalized linear
-    models, Section 16.2: Models for multivariate and multinomial responses
+    models, Section 16.6: Models for multivariate and multinomial responses
 
   - #cite(<mcelreath2020statistical>, form: "prose") - Chapter 12, Section 12.3:
     Ordered categorical outcomes
@@ -39,14 +39,14 @@
 
 #slide(title: [Why not just use Linear Regression?])[
   The main reason to not simply use linear regression with ordinal discrete
-  outcomes is that the categories of the dependent variable could not be
+  outcomes is that the categories of the dependent variable might not be
   *equidistant*.
 
   #v(2em)
 
   This is an assumption in linear regression (and in almost all models that use "metric"
-  dependent variables): the distance between, for example, $2$ and $3$ is not the
-  same distance between $1$ and $2$.
+  dependent variables): the distance between, for example, $2$ and $3$ is the
+  same as the distance between $1$ and $2$.
 
   #v(2em)
 
@@ -74,7 +74,7 @@
   $ P(Y <= y) = sum^y_(i=y_"min") P(Y = i) $
 
   CDF is a *monotonically increasing function* that represents the *probability of
-  a random variable* $Y$ *taking values less than a certain value*
+  a random variable* $Y$ *taking values less than or equal to a certain value*
   $y$
 ]
 
@@ -88,7 +88,7 @@
 
     The logit function is the inverse of the logistic function: it takes as input
     any value between $0$ and $1$ (e.g. a probability) and outputs an unconstrained
-    real number which we call *logodds* #footnote[we already seen it in logistic regression.].
+    real number which we call *logodds* #footnote[we have already seen it in logistic regression.].
 
     As the transformation is performed onto the CDF, we call the result as the CDF
     logodds or *log-cumulative-odds*.
@@ -99,14 +99,14 @@
   What do we do with this *log-cumulative-odds*?
 
   It allows us to construct *different intercepts for all possible values of the
-  ordinal dependent variable*. We create an *unique intercept for* $k ∈ K$.
+  ordinal dependent variable*. We create a *unique intercept for* $k ∈ {1, dots, K}$.
 
   #v(1em)
 
-  Actually is $k ∈ K-1$. Notice that the maximum value of the CDF of $Y$ will
+  Actually it is $k ∈ {1, dots, K-1}$. Notice that the maximum value of the CDF of $Y$ will
   always be $1$. Which translates to a log-cumulative-odds of $oo$, since $p = 1$:
 
-  $ ln(p / (1-p)) = ln(1 / (1-1)) = ln(0) = oo $
+  $ ln(p / (1-p)) = ln(1 / (1-1)) = ln(1 / 0) = +oo $
 
   Hence, we need only $K-1$ *intercepts for all* $K$ *possible values that*
   $Y$ *can take*.
@@ -115,13 +115,13 @@
 #slide(title: [Violation of the Equidistant Assumption])[
   #v(3em)
 
-  Since each intercept implies a different CDF value for each $k ∈ K$, we can
+  Since each intercept implies a different CDF value for each $k ∈ {1, dots, K-1}$, we can
   safely *violate the equidistant assumption* which is not valid in almost all
   ordinal variables.
 ]
 
 #slide(title: [Cut Points])[
-  Each intercept implies in a log-cumulative-odds for each $k ∈ K$; We need also
+  Each intercept implies in a log-cumulative-odds for each $k ∈ {1, dots, K-1}$; We need also
   to *undo the cumulative nature of the $K - 1$ intercepts*. Firstly, we *convert
   the log-cumulative-odds back to a valid probability with the logistic
   function*:
@@ -161,7 +161,7 @@
       show_markings: true,
       helper_lines: true,
       value_formatter: "{:.1}",
-      title: "PDF",
+      title: "PMF",
     )
     #let pl = pplot(data: data, axes: (x_axis, y_axis))
     #bar_chart(pl, 80%, bar_width: 70%, caption: none)
@@ -230,6 +230,7 @@
       )
       #let pl = pplot(data: data, axes: (x_axis, y_axis))
       #scatter_plot(pl, 80%, stroke: 4pt, caption: none)
+      #text(size: 14pt)[(the last value is $+oo$)]
     ]
   ]
 ]
@@ -247,12 +248,13 @@
   effects as weighted sums of the independent variables to our basal rates
   (intercepts).
 
-  For every $k ∈ K - 1$, we calculate:
+  For every $k ∈ {1, dots, K-1}$, we calculate:
 
-  $ φ = α_k + β_i x_i $
+  $ φ_k = α_k - sum_i β_i x_i $
 
-  where $α_k$ is the log-cumulative-odds for the $k ∈ K - 1$ intercepts,
-  $β_i$ is the coefficient for the $i$th independent variable $x_i$.
+  where $α_k$ is the log-cumulative-odds for the $k ∈ {1, dots, K-1}$ intercepts,
+  $β_i$ is the coefficient for the $i$th independent variable $x_i$ (the minus
+  sign makes a positive $β_i$ shift probability towards higher categories).
 
   Lastly, $φ_k$ represents the linear predictor for the $k$th intercept.
 ]
@@ -261,41 +263,40 @@
   This can become more elegant and computationally efficient if we use
   matrix/vector notation:
 
-  $ bold(φ) = bold(α) + bold(X) \cdot bold(β) $
+  $ bold(φ)_k = α_k - bold(X) dot bold(β) $
 
   #v(2em)
 
-  where $bold(φ)$, $bold(α)$ e
-  $bold(β)$ #footnote[
-    note that both the coefficients and intercepts will have to be interpret as
-    odds, like we did in logistic regression.
+  where $bold(φ)_k$ is an $N$-vector (broadcasting the scalar cutpoint $α_k$),
+  $bold(α)$ and $bold(β)$ #footnote[
+    $e^(α_k)$ is the baseline cumulative odds of $y <= k$ (when $bold(X) = 0$);
+    because of the minus sign, $e^(β_j)$ is the cumulative odds ratio for $y > k$
+    (equivalently, $e^(-β_j)$ for $y <= k$), assumed equal for all $k$ (proportional odds).
   ]
-  are vectors and $bold(X)$ is the data matrix, in which every line is an
+  are vectors and $bold(X)$ is the data matrix, in which every row is an
   observation and every column an independent variable.
 ]
 
 #slide(title: [Ordinal Regression Specification])[
   #text(size: 13pt)[
     $
-      bold(y) &tilde "Categorical"(bold(p)) \
-      bold(p) &= "logistic"(bold(φ)) \
-      bold(φ) &= bold(α) + bold(c) + bold(X) \cdot bold(β) \
-      c_1 &= "logit"("CDF"(y_1)) \
-      c_k &= "logit"("CDF"(y_k) - "CDF"(y_(k-1))) "for" 2 <= k <= K-1 \
-      c_K &= "logit"(1 - "CDF"(y_(K-1))) \
-      bold(α) &tilde "Normal"(μ_α, σ_α) \
-      bold(β) &tilde "Normal"(μ_(bold(β)), σ_{bold(β)})
+      y_i &tilde "Categorical"(bold(p)_i) \
+      p_(i 1) &= 1 - "logistic"(η_i - c_1) \
+      p_(i k) &= "logistic"(η_i - c_(k-1)) - "logistic"(η_i - c_k) quad "for" 2 <= k <= K-1 \
+      p_(i K) &= "logistic"(η_i - c_(K-1)) \
+      η_i &= bold(X)_i dot bold(β) \
+      c_k &tilde "Normal"(μ_c, σ_c), quad c_1 < c_2 < dots < c_(K-1) \
+      bold(β) &tilde "Normal"(μ_bold(β), σ_bold(β))
     $
   ]
   #text(size: 12pt)[
-    - $bold(y)$ -- ordinal discrete dependent variable.
-    - $bold(p)$ -- probability vector of size $K$.
-    - $K$: number of possible values that $bold(y)$ can take, i.e. number of ordered
+    - $y_i$ -- ordinal discrete dependent variable.
+    - $bold(p)_i$ -- probability vector of size $K$.
+    - $K$: number of possible values that $y_i$ can take, i.e. number of ordered
       discrete values.
-    - $bold(φ)$: log-cumulative-odds, i.e. the cut points considering the intercepts
-      and the weighted sum of the independent variables.
-    - $c_k$: cutpoint in log-cumulative-odds for every $k ∈ K-1$.
-    - $α_k$: intercept in log-cumulative-odds for every $k ∈ K-1$.
+    - $c_k$: cutpoints (the $K-1$ intercepts) in log-cumulative-odds,
+      $"logit" P(y_i <= k) = c_k - η_i$.
+    - $η_i$: linear predictor (no separate intercept; it is absorbed by the cutpoints).
     - $bold(X)$: data matrix of the independent variables.
     - $bold(β)$: coefficient vector with size the same as the number of columns of $bold(X)$.
   ]

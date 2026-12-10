@@ -1,3 +1,7 @@
+[files]
+# vendored third-party code
+extend-exclude = ["slides/vendor/"]
+
 [default]
 extend-ignore-re = [
     # citation keys
@@ -10,6 +14,7 @@ extend-ignore-re = [
 lik = "lik"
 # surnames
 Yau = "Yau"
+Colling = "Colling"
 
 [type.sty]
 extend-glob = ["*.sty"]

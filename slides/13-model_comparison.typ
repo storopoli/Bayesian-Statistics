@@ -1,5 +1,5 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
 
 #new-section-slide("Model Comparison")
@@ -16,7 +16,6 @@
   - #cite(<van2005dic>, form: "prose")
   - #cite(<watanabe2010asymptotic>, form: "prose")
   - #cite(<gelfand1996model>, form: "prose")
-  - #cite(<watanabe2010asymptotic>, form: "prose")
   - #cite(<geisser1979predictive>, form: "prose")
 ]
 
@@ -55,47 +54,46 @@
 
   - Deviance Information Criterion (DIC) @spiegelhalter2002bayesian, but it is known
     to have some issues, due to not being full-Bayesian, because it is only based on
-    point estimates @van2005dic,
+    point estimates @van2005dic
 
-  - Widely Applicable Information Criteria (WAIC) @watanabe2010asymptotic,
+  - Widely Applicable Information Criterion (WAIC) @watanabe2010asymptotic,
     full-Bayesian, in the sense that uses the full posterior distribution density,
     and it is asymptotically equal to LOO @vehtariPracticalBayesianModel2015.
 ]
 
 #slide(title: [Historical Interlude])[
-  #text(size: 16pt)[
+  #text(size: 14pt)[
     In the past, we did not have computational power and data abundance. Model
     comparison was done based on a theoretical divergence metric originated from
     information theory's entropy:
 
     $
-      H(p) = - op("E") log(p_i) = -sum^N_(i = 1) p_i log(p_i)
+      H(p) = - op("E")[log p(X)] = -sum^M_(m = 1) p_m log(p_m)
     $
 
-    We compute the divergence by multiplying entropy by $-2$ #footnote[historical reasons.],
-    so lower values are preferable:
+    We compute the *log pointwise predictive density* ($hat("lppd")$) from $S$
+    posterior draws (multiplying by $-2$ puts it on the *deviance* scale #footnote[historical reasons.],
+    so lower values are preferable):
 
     $
-      D(
-        y, bold(θ)
-      ) = -2 dot underbrace(
-        sum^N_(i = 1) log 1 / S sum^S_(s = 1) P(y_i | bold(θ)^s), "log pointwise predictive density - lppd",
-
+      -2 dot underbrace(
+        sum^N_(i = 1) log (1 / S sum^S_(s = 1) P(y_i | bold(θ)^s)), "computed lppd" (hat("lppd"))
       )
     $
 
-    where $n$ is the sample size and $S$ is the number of posterior draws.
+    where $N$ is the sample size and $S$ is the number of posterior draws.
+    For a single point estimate $bold(θ)$, the classical deviance is
+    $D(y, bold(θ)) = -2 log P(y | bold(θ))$.
   ]
 ]
 
 #slide(title: [Historical Interlude -- AIC @akaike1998information])[
   $
-    "AIC" = D(y, bold(θ)) + 2k = -2 "lppd"_("mle") + 2k
+    "AIC" = D(y, hat(bold(θ))_("mle")) + 2k = -2 log P(y | hat(bold(θ))_("mle")) + 2k
   $
 
   where $k$ is the number of the model's free parameters and
-  $"lppd"_("mle")$ is the maximum likelihood estimate of the log pointwise
-  predictive density.
+  $hat(bold(θ))_("mle")$ is the maximum likelihood estimate.
 
   #v(1em)
 
@@ -104,7 +102,7 @@
   - The priors are uniform (flat priors) or totally dominated by the likelihood
     function.
 
-  - The posterior is approximate a multivariate normal distribution.
+  - The posterior is approximately multivariate normal distribution.
 
   - The sample size $N$ is much larger than the number of the model's free
     parameters $k$: $N >> k$
@@ -115,12 +113,11 @@
   for the posterior mean and $k$ by a data-based bias correction:
 
   $
-    "DIC" = D(y, bold(θ)) + k_("DIC") = -2 "lppd"_("Bayes")
-    +2 underbrace(
-      ("lppd"_("Bayes") - 1 / S sum^S_(s=1) log P(y | bold(θ)^s)), text("bias-corrected") k,
-
-    )
+    "DIC" = -2 log P(y | hat(bold(θ))_("Bayes")) + 2 p_("DIC"), quad
+    p_("DIC") = 2 (log P(y | hat(bold(θ))_("Bayes")) - 1 / S sum^S_(s=1) log P(y | bold(θ)^s))
   $
+
+  where $hat(bold(θ))_("Bayes")$ is the posterior mean.
 
   DIC removes the restriction on uniform AIC priors, but still keeps the
   assumptions of the posterior being a multivariate Gaussian/normal distribution
@@ -145,12 +142,12 @@
   distribution:
 
   $
-    p(tilde(y) | y) = ∫ p(tilde(y)_i | θ) p(θ | y) dif θ
+    p(tilde(y)_i | y) = ∫ p(tilde(y)_i | θ) p(θ | y) dif θ
   $
 
   Where $p(θ | y)$ is the model's posterior distribution. The above equation means
-  that we evaluate the integral with respect to the whole joint probability of the
-  model's predictive posterior distribution and posterior distribution.
+  that we average the likelihood of new data over the posterior distribution of
+  $θ$.
 
   #v(1em)
 
@@ -165,7 +162,7 @@
   $
     op("elpd") = sum_(i=1)^N ∫ p_t(tilde(y)_i) log p(
       tilde(y)_i | y
-    ) dif tilde(y)
+    ) dif tilde(y)_i
   $
 
   where $op("elpd")$ is the expected log pointwise predictive density, and $p_t(tilde(y)_i)$ is
@@ -196,7 +193,7 @@
   ]
 ]
 
-#slide(title: [Widely Applicable Information Criteria (WAIC)])[
+#slide(title: [Widely Applicable Information Criterion (WAIC)])[
   #text(size: 12pt)[
     WAIC @watanabe2010asymptotic, like LOO, is also an alternative approach to
     compute the $op("elpd")$,
@@ -229,9 +226,8 @@
 ]
 
 #slide(title: [$K$-fold Cross-Validation ($K$-fold CV)])[
-  In the same manner that we can compute the $op("elpd")$
-  using LOO with $N-1$ sample partitions, we can also compute it with any desired
-  partition number.
+  In the same manner that LOO computes the $op("elpd")$ using $N$ partitions (each
+  leaving one observation out), we can use any number $K$ of partitions.
 
   #v(1em)
 
@@ -239,14 +235,14 @@
 
   #v(1em)
 
-  Contrary to LOO, we cannot approximate the actual $op("elpd")$
-  using $K$-fold CV, and we need to compute the actual $op("elpd")$ over $K$ partitions,
-  which almost involves a *high computational cost*.
+  Contrary to LOO, there is no cheap importance-sampling approximation for
+  $K$-fold CV: we must refit the model $K$ times, which almost always involves a
+  *high computational cost*.
 ]
 
 #slide(title: [Pareto Smoothed Importance Sampling LOO (PSIS-LOO)])[
-  PSIS uses *importance sampling* #footnote[another class of MCMC algorithm that we did not cover yet.],
-  which means a importance weighting scheme approach.
+  PSIS uses *importance sampling* #footnote[a Monte Carlo method (not MCMC) that we did not cover yet.],
+  which means an importance weighting scheme approach.
 
   #v(3em)
 
@@ -259,7 +255,7 @@
     that is, they are independent if conditioned on the model's parameters, which is
     a basic assumption in any Bayesian (and frequentist) model
   ]
-  @gelfand1992model, we can compute LOO with $bold(θ)^s$ posterior' samples
+  @gelfand1992model, we can compute LOO with $bold(θ)^s$ posterior samples
   $P(θ | y)$ using *importance weights*:
 
   $
@@ -276,8 +272,8 @@
 ]
 
 #slide(title: [Importance Sampling])[
-  However, the posterior $P(θ | y$ often has low variance and shorter tails than
-  the LOO distributions $P(θ | y_(-1))$. Hence, if we use:
+  However, the posterior $P(θ | y)$ often has lower variance and thinner tails
+  than the LOO distributions $P(θ | y_(-i))$. Hence, if we use:
   $
     P(tilde(y)_i | y_(-i)) ≈ (sum_(s=1)^S r_i^s P(
       tilde(y)_i|θ^s
@@ -297,7 +293,7 @@
   #v(2em)
 
   When the tails of the importance weights' distribution are long, a direct usage
-  of the importance is sensible to one or more large value. By *fitting a
+  of the importance weights is sensitive to one or more large values. By *fitting a
   generalized Pareto distribution to the importance weights' upper-tail*, we
   smooth out these values.
 ]
@@ -307,13 +303,13 @@
 
   $
     hat(op("elpd"))_("psis-loo") =
-    sum_(i=1)^n log
+    sum_(i=1)^N log
     ((sum_(s=1)^S w_i^s P(y_i|θ^s)) / (sum_(s=1)^S w_i^s))
   $
 
   #v(1em)
 
-  where $w$ is the truncated weights.
+  where $w_i^s$ are the Pareto-smoothed (and truncated) importance weights.
 ]
 
 #slide(title: [Pareto Smoothed Importance Sampling LOO (PSIS-LOO)])[
@@ -321,20 +317,20 @@
     We use the importance weights Pareto distribution's estimated shape parameter
     $hat(k)$ to assess its reliability:
 
-    - $k < 1 / 2$: the importance weights variance is finite, the central limit
+    - $hat(k) < 1 / 2$: the importance weights variance is finite, the central limit
       theorem holds, and the estimate rapidly converges.
 
-    - $1 / 2 < k < 1$ the importance weights variance is infinite, but the mean exists
-      (is finite), the generalized central limit theorem for stable distributions
-      holds, and the estimate converges, but slower. The PSIS variance estimate is
-      finite, but could be large.
+    - $1 / 2 <= hat(k) < 1$: the raw importance weights have infinite variance but
+      finite mean; PSIS still has finite variance and is reliable up to
+      $hat(k) < 0.7$.
 
-    - $k > 1$ both the importance weights variance and mean do not exist (they are
-      infinite). The PSIS variance estimate is finite, but could be large.
+    - $hat(k) >= 1$: the mean of the raw importance weights does not exist and
+      PSIS-LOO is not usable.
 
     #v(1em)
 
-    Any $hat(k) > 0.5$ is a warning sign, but empirically there is still a good
-    performance up to $hat(k) < 0.7$.
+    In practice, $hat(k) < min(1 - 1 / log_(10) S, 0.7)$ is good;
+    $0.7 <= hat(k) < 1$ is unreliable and $hat(k) >= 1$ very bad
+    @vehtari2024pareto.
   ]
 ]

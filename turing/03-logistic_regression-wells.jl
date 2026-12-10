@@ -2,7 +2,6 @@ using Turing
 using CSV
 using DataFrames
 using StatsBase
-using LinearAlgebra
 using LazyArrays
 
 # reproducibility
@@ -40,10 +39,15 @@ chn = sample(model, NUTS(1_000, 0.8), MCMCThreads(), 1_000, 4)
 println(DataFrame(summarystats(chn)))
 
 # results:
-#   parameters      mean       std   naive_se      mcse         ess      rhat   ess_per_sec 
-#       Symbol   Float64   Float64    Float64   Float64     Float64   Float64       Float64
-#            α    0.3363    0.0382     0.0006    0.0006   4832.5931    1.0005      225.3903
-#         β[1]    0.5178    0.0460     0.0007    0.0007   3946.2992    0.9999      184.0539
-#         β[2]   -0.3458    0.0406     0.0006    0.0006   4342.0380    0.9993      202.5110
-#         β[3]   -0.0607    0.0381     0.0006    0.0005   5132.8763    0.9993      239.3954
-#         β[4]    0.1693    0.0384     0.0006    0.0005   4088.2092    0.9992      190.6725
+# 5×10 DataFrame
+#  Row │ param    mean        std        mcse         ess_bulk  ess_tail  rhat     q5         q50         q95
+#      │ VarName  Float64     Float64    Float64      Float64   Float64   Float64  Float64    Float64     Float64
+# ─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+#    1 │ α         0.33663    0.0386028  0.000554234   4860.14   3415.49  1.00128   0.27343    0.336052    0.399575
+#    2 │ β[1]      0.518967   0.0469473  0.000688626   4639.77   3446.4   1.00038   0.443127   0.51828     0.596625
+#    3 │ β[2]     -0.34562    0.0401356  0.00057971    4803.28   3387.03  1.00191  -0.412228  -0.345022   -0.280922
+#    4 │ β[3]     -0.0604734  0.0371219  0.000557714   4414.45   3009.47  1.00121  -0.123648  -0.0607686   0.000303675
+#    5 │ β[4]      0.170898   0.0387659  0.000546192   5038.43   3094.19  1.00065   0.106877   0.171123    0.233108
+#
+# wall time: 83 s (whole script, including compilation and all sampling)
+# divergent transitions (all 4 chains): 0

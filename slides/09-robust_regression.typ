@@ -1,7 +1,7 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
-#import "@preview/cetz:0.1.2": canvas, plot
+#import "@preview/cetz:0.5.2": canvas; #import "@preview/cetz-plot:0.1.4": plot
 
 #new-section-slide("Robust Regression")
 
@@ -27,7 +27,7 @@
   #v(1em)
 
   For the sake of convenience, we use simple models. But always ask yourself. How
-  many ways might the posterior inference depends on the following:
+  many ways might the posterior inference depend on the following:
 
   #v(1em)
 
@@ -40,20 +40,20 @@
 
   Models based on the *normal distribution are notoriously "non-robust" against
   outliers*, in the sense that a *single observation can greatly affect the
-  inference of all model's parameters*, even those that has a shallow relationship
+  inference of all model's parameters*, even those that have a shallow relationship
   with it.
 ]
 
 #slide(title: [Overdispersion])[
-  Superdispersion and underdispersion #footnote[
+  Overdispersion and underdispersion #footnote[
     rarer to find in the real world.
   ]
-  refer to data that have more or fewer variation than expected under a
+  refer to data that have more or less variation than expected under a
   probability model @gelman2020regression.
 
   #v(2em)
 
-  For each one of the models we covered, there is a *natural extension* in which
+  For each of the GLMs we covered (binomial, Poisson), there is a *natural extension* in which
   *a single parameter* is added to allow for overdispersion @gelman2013bayesian.
 ]
 
@@ -107,12 +107,14 @@
           y-max: 0.42,
           {
             plot.add(
-              domain: (-4, 4), samples: 200,
+              domain: (-4, 4),
+              samples: 200,
               // label: "Normal", // FIXME: depends on unreleased cetz 2.0.0
               x => gaussian(x, 0, 1),
             )
             plot.add(
-              domain: (-4, 4), samples: 200,
+              domain: (-4, 4),
+              samples: 200,
               // label: [Student's $t$ with $ν = 3$], // FIXME: depends on unreleased cetz 2.0.0
               x => student(x, 3),
             )
@@ -126,15 +128,15 @@
 #slide(title: [Student's $t$ instead of Normal])[
   #text(size: 16pt)[
     By using a Student's $t$ distribution instead of the Normal distribution as
-    likelihood functions, the model's error $σ$ does _not_ follow a Normal
+    likelihood functions, the model's errors $ε$ do _not_ follow a Normal
     distribution, but a Student's $t$ distribution:
 
     $
-      bold(y) &tilde "Student"(ν, α + bold(X) bold(β), σ) \
-      α &tilde "Normal"(μ_α, σ_α) \
-      bold(β) &tilde "Normal"(μ_bold(β), σ_bold(β)) \
-      ν &tilde "Log-Normal"(2, 1) \
-      σ &tilde "Exponential"(λ_σ)
+      bold(y) & tilde "Student"(ν, α + bold(X) bold(β), σ) \
+            α & tilde "Normal"(μ_α, σ_α) \
+      bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β)) \
+            ν & tilde "Log-Normal"(2, 1) \
+            σ & tilde "Exponential"(λ_σ)
     $
 
     Note that we are including an extra parameter $ν$, which represents the
@@ -149,14 +151,14 @@
 #slide(title: [Beta-Binomial instead of the Binomial])[
   The binomial distribution has a practical limitation that we only have one free
   parameter to estimate #footnote[since $n$ already comes from data.] ($p$). This
-  implies in the *variance to determined by the mean*. Hence, the binomial
+  implies that the *variance is determined by the mean*. Hence, the binomial
   distribution *cannot* tolerate overdispersion.
 
   #v(1em)
 
   A robust alternative is the *beta-binomial distribution*, which, as the name
-  suggests, is a *beta mixture of binomials distributions*. Most important, it
-  *allows that the variance to be independent of the mean*, making it *robust
+  suggests, is a *beta mixture of binomial distributions*. Most importantly, it
+  *decouples the variance from being fixed by the mean*, making it *robust
   against overdispersion*.
 ]
 
@@ -166,19 +168,22 @@
 
   #v(1em)
 
-  Generally, we use $α$ as the binomial's probability of the success $p$, and $β$ #footnote[sometimes specified as $φ$] is
-  the additional parameter to control and allow for overdispersion.
+  Generally, we reparameterize it with the mean $p$ and a precision $φ$:
+  $"Beta"(p φ, (1 - p) φ)$, so that $p$ is the binomial's probability of success
+  and $φ$ controls the overdispersion:
+  $"Var"(y) = n p (1 - p) (1 + (n - 1) / (φ + 1))$.
 
   #v(1em)
 
-  Values of $β >= 1$ make the beta-binomial behave the same as a binomial.
+  As $φ -> oo$ the beta-binomial converges to the binomial; small values of $φ$
+  mean strong overdispersion.
 ]
 
 #slide(title: [Beta-Binomial instead of Binomial])[
-  #text(size: 18pt)[
+  #text(size: 16pt)[
     $
       bold(y) & tilde "Beta-Binomial"(n, p, φ) \
-      p & tilde "Logistic/Probit"(α + bold(X) bold(β)) \
+      p & = "logistic"(α + bold(X) bold(β)) quad "or" quad Φ(α + bold(X) bold(β)) \
       α & tilde "Normal"(μ_α, σ_α) \
       bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β)) \
       φ & tilde "Exponential"(1)
@@ -186,14 +191,18 @@
 
     #v(1em)
 
-    It is also proper to include the overdispersion $β$ parameter as an additional
+    It is also proper to include the overdispersion parameter $φ$ as an additional
     parameter to be estimated by the model @gelman2013bayesian
-    @mcelreath2020statistical. A heavy-tailed, positive-only prior is advised.
+    @mcelreath2020statistical. A positive-only prior is advised.
+
+    Note: with binary data ($n = 1$) the beta-binomial reduces exactly to a
+    Bernoulli, so $φ$ is not identified (its posterior equals its prior); the model
+    only pays off with grouped binomial data ($n_i > 1$).
   ]
 ]
 
-#slide(title: [Student's $t$ instead Binomial])[
-  #text(size: 15pt)[
+#slide(title: [Student's $t$ instead of Logistic (Robit)])[
+  #text(size: 14pt)[
     Also known as Robit #footnote[there is a great discussion between Gelman, Vehtari and Kurz at
       #link("https://discourse.mc-stan.org/t/robit-regression-not-robust/21245/")[
         Stan's Discourse
@@ -203,15 +212,16 @@
     $z$'s errors, $ε$, are distributed as a Student's $t$ distribution:
 
     $
-      y_i &= cases(0 "if" z_i < 0, 1 "if" z_i > 0) \
-      z_i &= X_i bold(β) + ε_i \
+      y_i &= cases(0 & "if" z_i < 0, 1 & "if" z_i >= 0) \
+      z_i &= α + bold(X)_i bold(β) + ε_i \
       ε_i &tilde "Student"(ν, 0, sqrt((ν - 2) / ν)) \
-      ν &tilde "Gamma"(2, 0.1) ∈ [2, oo)
+      α &tilde "Normal"(μ_α, σ_α), quad bold(β) tilde "Normal"(μ_bold(β), σ_bold(β)) \
+      ν &tilde "Gamma"(2, 0.1) "truncated to" (2, oo)
     $
-
-    Here we are using the gamma distribution as a truncated Student's $t$
-    distribution for the degrees of freedom parameter $ν >= 2$. Another option would
-    be to fix $ν = 4$.
+    Equivalently $P(y_i = 1) = F_ν (α + bold(X)_i bold(β))$, the CDF of that
+    unit-variance Student's $t$. Here we use a gamma (shape $2$, rate $0.1$) prior
+    truncated at $ν > 2$ for the degrees of freedom. Another option would be to
+    fix $ν = 4$.
   ]
 ]
 
@@ -222,66 +232,72 @@
   #v(1em)
 
   Hence, if you find overdispersion, probably you'll need a robust alternative to
-  Poisson. This is where the *negative binomial*, with an extra parameter $φ$,
-  that makes it *robust to overdispersion*.
+  Poisson. This is where the *negative binomial* comes in: its extra parameter
+  $φ$ makes it *robust to overdispersion*.
 
   #v(1em)
 
-  $φ$ controls the probability of success $p$, and we generally use a gamma
-  distribution as its prior.
-  $φ$ is also known as a "reciprocal dispersion" parameter.
+  With mean $μ$, $"Var"(y) = μ + μ^2 / φ$; as $φ -> oo$ it converges to the
+  Poisson. $φ$ is also known as a "reciprocal dispersion" parameter, and we
+  generally use a gamma distribution as its prior.
 ]
 
 #slide(title: [Negative Binomial instead of Poisson])[
   $
-    bold(y) &tilde "Negative Binomial"(e^((α + bold(X) bold(β))), φ) \
-    φ &tilde "Gamma"(0.01, 0.01) \
-    α &tilde "Normal"(μ_α, σ_α) \
-    bold(β) &tilde "Normal"(μ_bold(β), σ_bold(β))
+    bold(y) & tilde "Negative Binomial"(e^((α + bold(X) bold(β))), φ) \
+          φ & tilde "Gamma"(0.01, 0.01) \
+          α & tilde "Normal"(μ_α, σ_α) \
+    bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β))
   $
 
   #v(2em)
 
-  Here we also give a heavy-tailed, positive-only prior to $φ$. Something like the $"Gamma"(0.01, 0.01)$ works.
+  Here we also give a diffuse, positive-only prior to $φ$. Something like the
+  $"Gamma"(0.01, 0.01)$ #footnote[
+    shape and rate parameterization; note that Julia's Distributions.jl uses
+    shape and scale, so this is $"Gamma"(0.01, 100)$ there.
+  ] works.
 ]
 
-#slide(title: [Negative Binomial Mixture instead of Poisson])[
+#slide(title: [Zero-Inflated Negative Binomial instead of Poisson])[
   Even using a negative binomial likelihood, if you encounter acute
-  overdispersion, specially when there is a lot of zeros in your data
+  overdispersion, especially when there are a lot of zeros in your data
   (zero-inflated), your model can still perform a bad fit to the data.
 
   #v(1em)
 
-  Another suggestion is to use a mixture of negative binomial
-  @mcelreath2020statistical.
+  Another suggestion is to use a zero-inflated negative binomial, i.e. a mixture
+  of a point mass at zero and a negative binomial @mcelreath2020statistical.
 ]
 
-#slide(title: [Negative Binomial Mixture instead of Poisson])[
-  Here, $S_i$ is a dummy variable, taking value $1$ if the $i$th observation has a
-  value $≠ 0$.
-  $S_i$ can be modeled using logistic regression:
-  $
-    bold(y) &cases(
-      = 0 "if" S_i = 0, tilde "Negative Binomial"(e^((α + bold(X) bold(β))), φ ) "if" S_i = 1,
-
-    ) \
-    P(S_i = 1) &= "Logistic/Probit"(bold(X) bold(γ)) \
-    γ &tilde "Beta"(1, 1)
-  $
-
-  #v(1em)
-
-  $γ$ is a new coefficients which we give uniform prior of $"Beta"(1, 1)$.
+#slide(title: [Zero-Inflated Negative Binomial instead of Poisson])[
+  #text(size: 16pt)[
+    Here, $S_i$ is a latent indicator taking value $1$ if the $i$th observation is a
+    "structural zero" and $0$ if it comes from the negative binomial (which can
+    also generate zeros):
+    $
+      y_i &cases(
+        = 0 & "if" S_i = 1,
+        tilde "Negative Binomial"(e^((α + bold(X)_i bold(β))), φ) & "if" S_i = 0,
+      ) \
+      S_i &tilde "Bernoulli"(γ) \
+      α &tilde "Normal"(μ_α, σ_α), quad bold(β) tilde "Normal"(μ_bold(β), σ_bold(β)) \
+      φ &tilde "Gamma"(0.01, 0.01), quad γ tilde "Beta"(1, 1)
+    $
+    $γ$ is the zero-inflation probability, a single scalar, to which we give a uniform
+    $"Beta"(1, 1)$ prior. It could also depend on covariates through a logistic
+    regression, $γ_i = "logistic"(bold(X)_i bold(δ))$ with $bold(δ) tilde "Normal"(μ_bold(δ), σ_bold(δ))$.
+  ]
 ]
 
 #slide(title: [Why Use Non-Robust Models?])[
   The *central limit theorem* tells us that the *normal distribution* is an
   appropriate model for data that arises as a *sum of independent components*.
 
-  Even when they are naturally not implicit in a phenomena structure, *simpler
-  non-robust models are computational efficient*.
+  Even when they don't fully match the data-generating process, *simpler
+  non-robust models are computationally efficient*.
 
-  Finally, there's *occam's razor*, also known as the *principle of parsimony*,
+  Finally, there's *Occam's razor*, also known as the *principle of parsimony*,
   which states the preference for simplicity in the scientific method.
 
   Of course, you must always guide the model choice in a *principled manner*,

@@ -5,5 +5,11 @@ Manifest.toml
 *.pdf
 
 ### Nix ###
-.envrc
 .direnv/
+result
+result-*
+
+### Stan ###
+# CmdStan translation units and sampler output (binaries are ignored in stan/.gitignore)
+stan/*.hpp
+output_*.csv

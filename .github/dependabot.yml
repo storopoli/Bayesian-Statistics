@@ -1,8 +1,14 @@
-# Set update schedule for GitHub Actions
 version: 2
 updates:
+  # Check for updates to GitHub Actions every week
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      # Check for updates to GitHub Actions every week
+      interval: "weekly"
+
+  # Keep the [compat] entries of the Turing.jl environment up to date
+  # (replaces CompatHelper.jl, which is in maintenance mode)
+  - package-ecosystem: "julia"
+    directory: "/turing"
+    schedule:
       interval: "weekly"
