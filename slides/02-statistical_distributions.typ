@@ -2,9 +2,6 @@
 #import "theme.typ": *
 #import "utils.typ": *
 #import "@preview/cetz:0.5.2": *; #import "@preview/cetz-plot:0.1.4": plot
-#import "vendor/plotst/lib.typ": (
-  axis, bar_chart, graph_plot, overlay, plot as pplot,
-)
 
 #new-section-slide("Statistical Distributions")
 
@@ -176,25 +173,30 @@
   #align(center)[
     #figure(
       {
-        let data = for i in range(1, 7) {
-          ((discreteuniform(1, 6), i),)
-        }
-        let x_axis = axis(
-          min: 0,
-          max: 7,
-          step: 1,
-          location: "bottom",
-          title: none,
+        let data = for i in range(1, 7) { ((i, discreteuniform(1, 6)),) }
+        canvas(
+          length: 0.9cm,
+          {
+            plot.plot(
+              size: (16, 9),
+              x-label: none,
+              y-label: "PMF",
+              x-tick-step: 1,
+              y-tick-step: 0.1,
+              x-min: 0,
+              x-max: 7,
+              y-min: 0,
+              y-max: 0.21,
+              {
+                plot.add-bar(
+                  data,
+                  bar-width: 0.7,
+                  style: (fill: julia-purple, stroke: black + 0.5pt),
+                )
+              },
+            )
+          },
         )
-        let y_axis = axis(
-          min: 0,
-          max: 0.21,
-          step: 0.1,
-          location: "left",
-          title: $"PMF"$,
-        )
-        let pl = pplot(data: data, axes: (x_axis, y_axis))
-        bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
       },
       caption: [$a = 1, b = 6$],
       numbering: none,
@@ -230,22 +232,30 @@
   #align(center)[
     #figure(
       {
-        let data = ((0.666, "0"), (0.333, "1"))
-        let x_axis = axis(
-          values: ("", "0", "1"),
-          location: "bottom",
-          title: none,
+        let data = ((0, 0.666), (1, 0.333))
+        canvas(
+          length: 0.9cm,
+          {
+            plot.plot(
+              size: (16, 9),
+              x-label: none,
+              y-label: "PMF",
+              x-tick-step: 1,
+              y-tick-step: 0.2,
+              x-min: -0.75,
+              x-max: 1.75,
+              y-min: 0,
+              y-max: 0.7,
+              {
+                plot.add-bar(
+                  data,
+                  bar-width: 0.7,
+                  style: (fill: julia-purple, stroke: black + 0.5pt),
+                )
+              },
+            )
+          },
         )
-        let y_axis = axis(
-          min: 0,
-          max: 0.7,
-          step: 0.2,
-          value_formatter: "{:.1}",
-          location: "left",
-          title: $"PMF"$,
-        )
-        let pl = pplot(data: data, axes: (x_axis, y_axis))
-        bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
       },
       caption: [$p = 1 / 3$],
       numbering: none,
@@ -287,23 +297,30 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 11) {
-            ((binomial(i, 10, 1 / 5), str(i)),)
-          }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 11).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          let data = for i in range(0, 11) { ((i, binomial(i, 10, 1 / 5)),) }
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 10.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: (x_axis, y_axis))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$n = 10, p = 1 / 5$],
         numbering: none,
@@ -313,23 +330,30 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 11) {
-            ((binomial(i, 10, 1 / 2), str(i)),)
-          }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 11).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          let data = for i in range(0, 11) { ((i, binomial(i, 10, 1 / 2)),) }
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 10.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: (x_axis, y_axis))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$n = 10, p = 1 / 2$],
         numbering: none,
@@ -369,23 +393,30 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 9) {
-            ((poisson(i, 2), str(i)),)
-          }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 9).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          let data = for i in range(0, 9) { ((i, poisson(i, 2)),) }
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 8.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: (x_axis, y_axis))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$λ = 2$],
         numbering: none,
@@ -395,23 +426,30 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 9) {
-            ((poisson(i, 3), str(i)),)
-          }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 9).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          let data = for i in range(0, 9) { ((i, poisson(i, 3)),) }
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 8.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: (x_axis, y_axis))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$λ = 3$],
         numbering: none,
@@ -464,22 +502,31 @@
       #figure(
         {
           let data = for i in range(0, 9) {
-            ((negativebinomial(i, 1, 0.5), str(i)),)
+            ((i, negativebinomial(i, 1, 0.5)),)
           }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 9).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 8.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: (x_axis, y_axis))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$k = 1, p = 1 / 2$],
         numbering: none,
@@ -490,22 +537,31 @@
       #figure(
         {
           let data = for i in range(0, 9) {
-            ((negativebinomial(i, 5, 0.5), str(i)),)
+            ((i, negativebinomial(i, 5, 0.5)),)
           }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 9).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 8.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: (x_axis, y_axis))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$k = 5, p = 1 / 2$],
         numbering: none,
