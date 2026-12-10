@@ -19,7 +19,7 @@ jobs:
         uses: DeterminateSystems/nix-installer-action@v20
 
       - name: Cache Nix artifacts
-        uses: DeterminateSystems/magic-nix-cache-action@v13
+        uses: DeterminateSystems/magic-nix-cache-action@v15
 
       - name: Build Slides
         run: nix build -L
