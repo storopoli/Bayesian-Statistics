@@ -5,12 +5,13 @@ on:
     tags:
       - "*"
 
+permissions:
+  contents: write
+
 jobs:
   build-release:
     name: Build and Release Slides
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -32,3 +33,4 @@ jobs:
         id: release
         with:
           artifacts: ./slides.pdf
+          artifactErrorsFailBuild: true

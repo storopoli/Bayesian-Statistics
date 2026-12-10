@@ -1,5 +1,5 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
 
 #show: clean-theme.with(
@@ -35,13 +35,13 @@
   #align(center)[
     The text and images from these slides have a
 
-    #link("https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en")[
-      Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+    #link("https://creativecommons.org/licenses/by-sa/4.0/deed.en")[
+      Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
     ]
 
     #v(1.5em)
 
-    #image("images/badges/cc-by-nc-sa.svg", width: 20%)
+    #image("images/badges/cc-by-sa.svg", width: 20%)
 
     #v(1.5em)
 
@@ -51,7 +51,7 @@
 
 #slide(title: [Outline])[
   #text(size: 14pt)[
-    #utils.polylux-outline()
+    #polylux-outline()
   ]
 ]
 

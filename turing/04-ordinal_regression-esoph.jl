@@ -1,10 +1,10 @@
 using Turing
 using CSV
 using DataFrames
+using StatsBase: summarystats
 using LinearAlgebra
 using CategoricalArrays
-using Bijectors: transformed, OrderedBijector
-using DataFrames: transform!
+using Bijectors: ordered
 
 # reproducibility
 using Random: seed!
@@ -37,7 +37,9 @@ y = esoph[:, :tobgp]
 # define the model
 @model function ordered_regression(X, y; predictors=size(X, 2), ncateg=maximum(y))
     # priors
-    cutpoints ~ transformed(filldist(TDist(3) * 5, ncateg - 1), OrderedBijector())
+    # `ordered` restricts the support to increasing vectors while keeping the
+    # Student-t density on each cutpoint (like Stan's `ordered[K - 1] cutpoints`)
+    cutpoints ~ ordered(filldist(TDist(3) * 5, ncateg - 1))
     β ~ filldist(TDist(3) * 2.5, predictors)
 
     # likelihood
@@ -53,10 +55,15 @@ chn = sample(model, NUTS(1_000, 0.8), MCMCThreads(), 1_000, 4)
 println(DataFrame(summarystats(chn)))
 
 # results:
-#     parameters      mean       std   naive_se      mcse         ess      rhat   ess_per_sec 
-#         Symbol   Float64   Float64    Float64   Float64     Float64   Float64       Float64
-#   cutpoints[1]   -1.4154    0.6353     0.0100    0.0135   1799.8496    1.0021       78.8820
-#   cutpoints[2]   -0.2437    0.6054     0.0096    0.0127   1949.7758    1.0025       85.4528
-#   cutpoints[3]    0.8066    0.6168     0.0098    0.0122   2152.8488    1.0018       94.3528
-#           β[1]   -0.0733    0.1151     0.0018    0.0022   2636.8129    1.0012      115.5635
-#           β[2]   -0.0735    0.1719     0.0027    0.0029   2440.2544    1.0007      106.9490
+# 5×10 DataFrame
+#  Row │ param         mean        std       mcse        ess_bulk  ess_tail  rhat     q5         q50         q95
+#      │ VarName…      Float64     Float64   Float64     Float64   Float64   Float64  Float64    Float64     Float64
+# ─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+#    1 │ cutpoints[1]  -1.4595     0.61104   0.0132068    2135.42   2308.47  1.00165  -2.445     -1.45583    -0.455241
+#    2 │ cutpoints[2]  -0.250266   0.594919  0.012634     2211.83   2430.12  1.00162  -1.23535   -0.268237    0.745299
+#    3 │ cutpoints[3]   0.837548   0.606959  0.0125187    2369.23   2715.71  1.00165  -0.129249   0.809901    1.8596
+#    4 │ β[1]          -0.0746129  0.115642  0.00204213   3209.42   2753.1   1.00172  -0.263769  -0.0751813   0.113403
+#    5 │ β[2]          -0.0752369  0.170366  0.00323788   2767.5    2609.57  1.00058  -0.353576  -0.0768438   0.204693
+#
+# wall time: 92 s (whole script, including compilation and all sampling)
+# divergent transitions (all 4 chains): 0

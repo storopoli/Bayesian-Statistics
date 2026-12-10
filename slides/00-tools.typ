@@ -1,5 +1,5 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
 
 #new-section-slide("Tools")
@@ -41,24 +41,17 @@
 
   - #link("https://mcmc-jags.sourceforge.io/")[JAGS] (GPL License)
 
-  - #link("https://www.mrc-bsu.cam.ac.uk/software/bugs/")[BUGS] (GPL License)
+  - #link("https://www.openbugs.net/")[OpenBUGS] (GPL License)
 ]
 
-#slide(title: [Stan #footnote[#cite(<carpenterStanProbabilisticProgramming2017>, form: "prose")]])[
+#slide(
+  title: [Stan #footnote[#cite(<carpenterStanProbabilisticProgramming2017>, form: "prose")]],
+)[
   #side-by-side(columns: (4fr, 1fr))[
     #text(size: 16pt)[
       - High-performance platform for statistical modeling and statistical computation
-      - Financial support from
-        #link("https://numfocus.org/")[NUMFocus]:
-        - AWS Amazon
-        - Bloomberg
-        - Microsoft
-        - IBM
-        - RStudio
-        - Facebook
-        - NVIDIA
-        - Netflix
-      - Open-source language, similar to C++
+      - Fiscally sponsored by #link("https://numfocus.org/")[NUMFocus]
+      - Open-source domain-specific language that compiles to C++
       - Markov Chain Monte Carlo (MCMC) parallel sampler
     ]
   ][
@@ -88,18 +81,20 @@
   ]
 ]
 
-#slide(title: [Turing #footnote[#cite(<geTuringLanguageFlexible2018>, form: "prose")]])[
+#slide(
+  title: [Turing #footnote[#cite(<geTuringLanguageFlexible2018>, form: "prose")]],
+)[
   #side-by-side(columns: (4fr, 1fr))[
     #text(size: 18pt)[
       - Ecosystem of Julia packages for Bayesian Inference using probabilistic
         programming
 
-      - #link("https://www.julialang.org")[Julia] is a fast dynamic-typed language that
+      - #link("https://www.julialang.org")[Julia] is a fast dynamically-typed language that
         just-in-time (JIT) compiles into native code using LLVM:
         #link("https://www.nature.com/articles/d41586-019-02310-3")[
           #quote[runs like C but reads like Python]
         ]\;
-        meaning that is _blazing_ fast, easy to prototype and read/write code
+        meaning that it is _blazing_ fast, easy to prototype and read/write code
 
       - Julia has Financial support from
         #link("https://numfocus.org/")[NUMFocus]
@@ -123,9 +118,11 @@
       use to *interface with all the Turing ecosystem* of packages and the backbone of
       everything
 
-    - #link("https://github.com/TuringLang/MCMCChains.jl")[MCMCChains]: interface to
-      *summarizing MCMC simulations* and has several utility functions for
-      *diagnostics* and *visualizations*
+    - #link("https://github.com/JuliaBayes/FlexiChains.jl")[FlexiChains]: the default
+      container for *MCMC simulations* since Turing 0.45, with utility functions for
+      *summaries* and *diagnostics*
+      (#link("https://github.com/TuringLang/MCMCChains.jl")[MCMCChains] is still
+      available as an alternative chain type)
 
     - #link("https://github.com/TuringLang/DynamicPPL.jl")[DynamicPPL]: specifies a
       domain-specific language for Turing, entirely written in Julia, and it is
@@ -134,10 +131,8 @@
     - #link("https://github.com/TuringLang/AdvancedHMC.jl")[AdvancedHMC]: modular and
       efficient implementation of advanced Hamiltonian Monte Carlo (HMC) algorithms
 
-    - #link("https://github.com/TuringLang/DistributionsAD.jl")[DistributionsAD]:
-      defines the necessary functions to enable automatic differentiation (AD) of the
-      log PDF functions from
-      #link("https://github.com/JuliaStats/Distributions.jl")[Distributions]
+    - #link("https://github.com/TuringLang/AdvancedVI.jl")[AdvancedVI]:
+      implementation of *variational inference* algorithms
 
     - #link("https://github.com/TuringLang/Bijectors.jl")[Bijectors]: implements a set
       of functions for transforming constrained random variables (e.g. simplexes,
@@ -160,7 +155,9 @@
             β ~ Normal(0, 2)
             σ ~ truncated(Cauchy(0, 2.5); lower=0)
 
-            y .~ Normal(α .+ β * x, σ)
+            for i in eachindex(y)
+                y[i] ~ Normal(α + β * x[i], σ)
+            end
         end
   ```
 ]
@@ -172,13 +169,12 @@
 
     - Financial support from #link("https://numfocus.org/")[NUMFocus]
 
-    - Backend was based on Theano
+    - Backend was originally Theano
 
-    - Theano *died*, but PyMC developers create a fork named Aesara
+    - Theano *died*; PyMC developers forked it (first Aesara, now PyTensor)
 
-    - We have no idea what will be the backend in the future. PyMC developers are
-      still experimenting with other backends: TensorFlow Probability, NumPyro,
-      BlackJAX, and so on ...
+    - PyMC ≥ 5 uses PyTensor, which compiles to C, Numba and JAX; NUTS can also
+      run via NumPyro, BlackJAX or nutpie
   ][
     #v(2em)
     #image("images/logos/pymc.png")
@@ -223,7 +219,7 @@
 ]
 
 #slide(title: [Why _Not_ Turing])[
-  - *Not as fast*, but pretty close behind, as Stan.
+  - *Not as fast* as Stan, but pretty close behind.
 
   - *Not enough learning materials*, example models, tutorials. Also documentation
     is somewhat lacking in certain areas, e.g. Bijectors.jl.
@@ -236,7 +232,7 @@
 #slide(title: [Why Stan])[
   - API for R, Python and Julia.
 
-  - Faster than Turing.jl in 95% of models.
+  - Usually faster than Turing.jl.
 
   - *Well-known in the academic community*.
 
@@ -246,16 +242,15 @@
 ]
 
 #slide(title: [Why _Not_ Stan])[
-  - If you want to try *something new*, you'll have to do in *C++*.
+  - If you want to try *something new*, you'll have to do it in *C++*.
 
-  - Constrained *only to HMC-NUTS* as MCMC algorithm.
+  - Constrained *only to HMC-NUTS* as MCMC algorithm (plus ADVI/Pathfinder
+    variational methods).
 
   - *Cannot decouple model DSL from data* (and also from inference algorithm).
 
   - *Does not compose well with other packages*. For anything you want to do, it has
     to "exist" in the Stan world, e.g. bayesplot.
-
-  - A *not so easy and intuitive ODE interface*.
 
   - *GPU interface depends on OpenCL*. Also not easy to interoperate.
 ]

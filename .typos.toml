@@ -10,6 +10,7 @@ extend-ignore-re = [
 lik = "lik"
 # surnames
 Yau = "Yau"
+Colling = "Colling"
 
 [type.sty]
 extend-glob = ["*.sty"]

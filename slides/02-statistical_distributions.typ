@@ -1,8 +1,7 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
-#import "@preview/cetz:0.1.2": *
-#import "@preview/plotst:0.2.0": plot as pplot, axis, bar_chart, graph_plot, overlay
+#import "@preview/cetz:0.5.2": *; #import "@preview/cetz-plot:0.1.4": plot
 
 #new-section-slide("Statistical Distributions")
 
@@ -43,7 +42,7 @@
   description of a random phenomena in terms of its sample space and the event
   probabilities (subsets of the sample space).
 
-  $ P(X): X → RR ∈ [0, 1] $
+  $ p: X → [0, 1] "(mass)" quad f: X → [0, oo) "(density)" $
 
   For discrete random variables, we define as "mass", and for continuous random
   variables, we define as "density".
@@ -93,10 +92,10 @@
 
 #slide(title: [Cumulative Distribution Function])[
   The cumulative distribution function (CDF) of a random variable
-  $X$ evaluated at $x$ is the probability that $X$ will take values less or qual
-  than $x$:
+  $X$ evaluated at $x$ is the probability that $X$ will take values less than or equal
+  to $x$:
 
-  $ "CDF" = P(X <= x) $
+  $ F_X (x) = P(X <= x) $
 ]
 
 #slide(title: [Cumulative Distribution Function])[
@@ -107,7 +106,7 @@
         plot.plot(
           size: (16, 9),
           x-label: $X$,
-          y-label: "PDF",
+          y-label: "CDF",
           x-tick-step: 1,
           y-tick-step: 0.25,
           y-min: -0.01,
@@ -129,7 +128,7 @@
 #slide(title: [Discrete Distributions])[
   Discrete probability distributions are distributions which the results are a
   discrete number:
-  $-N, dots, -2, 1, 0, 1, 2, dots, N$ and $N ∈ ZZ$.
+  a countable set of values (e.g. integers $dots, -2, -1, 0, 1, 2, dots ∈ ZZ$, or non-negative integers ${0, 1, 2, dots}$).
 
   #v(2em)
 
@@ -174,25 +173,30 @@
   #align(center)[
     #figure(
       {
-        let data = for i in range(1, 7) {
-          ((discreteuniform(1, 6), i),)
-        }
-        let x_axis = axis(
-          min: 0,
-          max: 7,
-          step: 1,
-          location: "bottom",
-          title: none,
+        let data = for i in range(1, 7) { ((i, discreteuniform(1, 6)),) }
+        canvas(
+          length: 0.9cm,
+          {
+            plot.plot(
+              size: (16, 9),
+              x-label: none,
+              y-label: "PMF",
+              x-tick-step: 1,
+              y-tick-step: 0.1,
+              x-min: 0,
+              x-max: 7,
+              y-min: 0,
+              y-max: 0.21,
+              {
+                plot.add-bar(
+                  data,
+                  bar-width: 0.7,
+                  style: (fill: julia-purple, stroke: black + 0.5pt),
+                )
+              },
+            )
+          },
         )
-        let y_axis = axis(
-          min: 0,
-          max: 0.21,
-          step: 0.1,
-          location: "left",
-          title: $"PMF"$,
-        )
-        let pl = pplot(data: data, axes: ((x_axis, y_axis)))
-        bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
       },
       caption: [$a = 1, b = 6$],
       numbering: none,
@@ -228,22 +232,30 @@
   #align(center)[
     #figure(
       {
-        let data = ((0.666, "0"), (0.333, "1"))
-        let x_axis = axis(
-          values: ("", "0", "1"),
-          location: "bottom",
-          title: none,
+        let data = ((0, 0.666), (1, 0.333))
+        canvas(
+          length: 0.9cm,
+          {
+            plot.plot(
+              size: (16, 9),
+              x-label: none,
+              y-label: "PMF",
+              x-tick-step: 1,
+              y-tick-step: 0.2,
+              x-min: -0.75,
+              x-max: 1.75,
+              y-min: 0,
+              y-max: 0.7,
+              {
+                plot.add-bar(
+                  data,
+                  bar-width: 0.7,
+                  style: (fill: julia-purple, stroke: black + 0.5pt),
+                )
+              },
+            )
+          },
         )
-        let y_axis = axis(
-          min: 0,
-          max: 0.7,
-          step: 0.2,
-          value_formatter: "{:.1}",
-          location: "left",
-          title: $"PMF"$,
-        )
-        let pl = pplot(data: data, axes: ((x_axis, y_axis)))
-        bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
       },
       caption: [$p = 1 / 3$],
       numbering: none,
@@ -285,23 +297,30 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 11) {
-            ((binomial(i, 10, 1 / 5), str(i)),)
-          }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 11).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          let data = for i in range(0, 11) { ((i, binomial(i, 10, 1 / 5)),) }
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 10.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: ((x_axis, y_axis)))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$n = 10, p = 1 / 5$],
         numbering: none,
@@ -311,23 +330,30 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 11) {
-            ((binomial(i, 10, 1 / 2), str(i)),)
-          }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 11).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          let data = for i in range(0, 11) { ((i, binomial(i, 10, 1 / 2)),) }
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 10.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: ((x_axis, y_axis)))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$n = 10, p = 1 / 2$],
         numbering: none,
@@ -357,7 +383,9 @@
 
 #slide(title: [Poisson])[
   #v(4em)
-  $ "Poisson"(λ) = f(x, λ) = (λ^x e^(-λ)) / (x!) "for" λ > 0 $
+  $
+    "Poisson"(λ) = f(x, λ) = (λ^x e^(-λ)) / (x!) "for" λ > 0 "and" x ∈ {0, 1, 2, dots}
+  $
 ]
 
 #slide(title: [Poisson])[
@@ -365,23 +393,30 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 9) {
-            ((poisson(i, 2), str(i)),)
-          }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 9).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          let data = for i in range(0, 9) { ((i, poisson(i, 2)),) }
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 8.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: ((x_axis, y_axis)))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$λ = 2$],
         numbering: none,
@@ -391,23 +426,30 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 9) {
-            ((poisson(i, 3), str(i)),)
-          }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 9).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          let data = for i in range(0, 9) { ((i, poisson(i, 3)),) }
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 8.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: ((x_axis, y_axis)))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$λ = 3$],
         numbering: none,
@@ -418,17 +460,17 @@
 
 #slide(title: [
   Negative Binomial #footnote[
-      any phenomena that can be modeles as a Poisson distribution can be modeled also
-      as negative binomial distribution @gelman2013bayesian, @gelman2020regression.
-    ]
+    any phenomena that can be modeled as a Poisson distribution can be modeled also
+    as negative binomial distribution @gelman2013bayesian, @gelman2020regression.
+  ]
 ])[
   #text(size: 16pt)[
-    The binomial distribution describes an event in which the number of successes in
-    a sequence $n$ independent experiments, each one making a yes--no question with
-    probability of success $p$
-    until $k$ successes.
+    The negative binomial distribution describes the number of failures $x$ in a
+    sequence of independent Bernoulli trials, each with probability of success $p$,
+    before the $k$-th success.
 
-    Notice that it becomes the Poisson distribution in the limit as $k → oo$. This
+    Notice that it converges to the Poisson distribution as $k → oo$ and $p → 1$
+    with mean $k(1-p)/p = λ$ held fixed. This
     makes it a robust option to replace a Poisson distribution to model phenomena
     with overdispersion (presence of greater variability in data than would be
     expected).
@@ -446,11 +488,11 @@
 #slide(title: [Negative Binomial])[
   #v(4em)
   $
-    "Negative Binomial"(k, p) &= f(x, k, p) &= binom(x + k - 1, k - 1)p^(x)(
-      1-p
-    )^(k) \
-    \
-    & &"for" x ∈ {0, 1, dots, n}
+    "Negative Binomial"(k, p) & = f(x, k, p) & = binom(x + k - 1, k - 1) p^(k) (
+                                                 1 - p
+                                               )^(x) \
+                              \
+                              &              & "for" x ∈ {0, 1, 2, dots}
   $
 ]
 
@@ -460,22 +502,31 @@
       #figure(
         {
           let data = for i in range(0, 9) {
-            ((negativebinomial(i, 1, 0.5), str(i)),)
+            ((i, negativebinomial(i, 1, 0.5)),)
           }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 9).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 8.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: ((x_axis, y_axis)))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$k = 1, p = 1 / 2$],
         numbering: none,
@@ -486,22 +537,31 @@
       #figure(
         {
           let data = for i in range(0, 9) {
-            ((negativebinomial(i, 5, 0.5), str(i)),)
+            ((i, negativebinomial(i, 5, 0.5)),)
           }
-          data.insert(0, (0, ""))
-          let x_ticks = range(0, 9).map(str)
-          x_ticks.insert(0, "")
-          let x_axis = axis(values: x_ticks, location: "bottom", title: none)
-          let y_axis = axis(
-            min: 0,
-            max: 0.5,
-            step: 0.1,
-            value_formatter: "{:.1}",
-            location: "left",
-            title: $"PMF"$,
+          canvas(
+            length: 0.75cm,
+            {
+              plot.plot(
+                size: (16, 9),
+                x-label: none,
+                y-label: "PMF",
+                x-tick-step: 1,
+                y-tick-step: 0.1,
+                x-min: -0.75,
+                x-max: 8.75,
+                y-min: 0,
+                y-max: 0.5,
+                {
+                  plot.add-bar(
+                    data,
+                    bar-width: 0.7,
+                    style: (fill: julia-purple, stroke: black + 0.5pt),
+                  )
+                },
+              )
+            },
           )
-          let pl = pplot(data: data, axes: ((x_axis, y_axis)))
-          bar_chart(pl, (350pt, 275pt), bar_width: 70%, caption: none)
         },
         caption: [$k = 5, p = 1 / 2$],
         numbering: none,
@@ -514,7 +574,7 @@
   #text(size: 16pt)[
     Continuous probability distributions are distributions which the results are
     values in a continuous real number line:
-    $(-oo, +oo) ∈ RR$.
+    $x ∈ (-oo, +oo) = RR$.
 
     In continuous probability distributions we call the probability of a
     distribution taking values as "density".
@@ -526,16 +586,17 @@
     in the real number line, hence, we need to specify the probability of $X$ taking
     values in an interval $[a,b]$.
 
-    The probability density function (PDF) is defined as:
+    The probability of $X$ taking values in $[a, b]$ is:
 
-    $ "PDF"(x) = P(a <= X <= b) = ∫_a^b f(x) dif x $
+    $ P(a <= X <= b) = ∫_a^b f(x) dif x $
+
+    where $f(x)$ is the probability density function (PDF).
   ]
 ]
 
 #slide(title: [Continuous Uniform])[
   The continuous uniform distribution is a symmetric probability distribution in
-  which an infinite number of value intervals are equally likely of being
-  observable. Each one of the infinite $n$ intervals have probability $1 / n$.
+  which intervals of equal length within $[a, b]$ are equally likely.
 
   #v(1em)
 
@@ -592,11 +653,10 @@
 
   #v(1em)
 
-  This assumption is due to the central limit theorem (CLT) that, under precise
-  conditions, the mean of many samples (observations) of a random variable with
-  finite mean and variance is itself a random variable which the underlying
-  distribution converges to a normal distribution as the number of samples
-  increases (as $n → oo$).
+  This assumption is due to the central limit theorem (CLT): the standardized
+  mean of $n$ i.i.d. observations of a random variable with finite mean and
+  variance converges in distribution to a standard normal distribution as
+  $n → oo$.
 
   #v(1em)
 
@@ -619,9 +679,9 @@
 ]
 
 #slide(title: [Normal #footnote[
-      see how the normal distribution was derived from the binomial distribution in
-      the backup slides.
-    ]
+    see how the normal distribution was derived from the binomial distribution in
+    the backup slides.
+  ]
 ])[
   #v(4em)
 
@@ -704,14 +764,12 @@
 #slide(title: [Log-Normal])[
   The log-normal distribution is a continuous probability distribution of a random
   variable which its natural logarithm is distributed as a normal distribution.
-  Thus, if the natural logarithm a random variable $X$, $ln(X)$, is distributed as
-  a normal distribution, then $Y = ln(X)$ is normally distributed and
-  $X$ is log-normally distributed.
+  Thus, if $ln(X)$ is normally distributed, then $X$ is log-normally distributed.
 
   A log-normal random variable only takes positive real values. It is a convenient
   and useful model for measurements in exact and engineering sciences, as well as
   in biomedical, economical and other sciences. For example, energy,
-  concentrations, length, financial returns and other measurements.
+  concentrations, length, asset prices and other measurements.
 
   A log-normal process is the statistical realization of a multiplicative product
   of many independent positive random variables.
@@ -719,7 +777,7 @@
 
 #slide(title: [Log-Normal])[
   The log-normal distribution has two parameters and its notation is
-  $"Log-Normal"(μ, σ^2)$:
+  $"Log-Normal"(μ, σ)$:
 
   #v(2em)
 
@@ -731,9 +789,9 @@
   #v(4em)
 
   $
-    "Log-Normal"(μ,σ) = f(x, μ, σ) = 1 / (x σ sqrt(2π))e^((
-      -ln(x) - μ
-    )^2 / (2 σ^2)) "for" σ > 0
+    "Log-Normal"(μ,σ) = f(x, μ, σ) = 1 / (x σ sqrt(2π)) e^(-(
+      ln(x) - μ
+    )^2 / (2 σ^2)) "for" x, σ > 0
   $
 ]
 
@@ -828,7 +886,7 @@
 #slide(title: [Exponential])[
   #v(4em)
 
-  $ "Exponential"(λ) = f(x, λ) = λ e^(-λ x) "for" λ > 0 $
+  $ "Exponential"(λ) = f(x, λ) = λ e^(-λ x) "for" λ > 0 "and" x >= 0 $
 ]
 
 #slide(title: [Exponential])[
@@ -847,7 +905,7 @@
                 y-tick-step: 0.25,
                 x-min: 0,
                 x-max: 5,
-                y-max: 0.95,
+                y-max: 1.05,
                 y-min: 0,
                 {
                   plot.add(
@@ -880,7 +938,7 @@
                 y-tick-step: 0.25,
                 x-min: 0,
                 x-max: 5,
-                y-max: 0.95,
+                y-max: 1.05,
                 y-min: 0,
                 {
                   plot.add(
@@ -902,7 +960,7 @@
 ]
 
 #slide(title: [Gamma])[
-  The gamma distribution is a long-tailed distribution with support only for
+  The gamma distribution is a right-skewed distribution with support only for
   positive real numbers.
 
   #v(1em)
@@ -911,11 +969,11 @@
   $"Gamma"(α, θ)$:
 
   - $α$ -- shape parameter
-  - $θ$ -- rate parameter
+  - $θ$ -- scale parameter (the rate is $β = 1 / θ$)
 
   #v(1em)
 
-  Example: Any waiting time can be modelled with a gamma distribution.
+  Example: Waiting time until the $α$-th event of a Poisson process.
 ]
 
 #slide(title: [Gamma])[
@@ -944,7 +1002,7 @@
                 y-tick-step: 0.2,
                 x-min: 0,
                 x-max: 6,
-                y-max: 0.95,
+                y-max: 1.05,
                 y-min: 0,
                 {
                   plot.add(
@@ -977,7 +1035,7 @@
                 y-tick-step: 0.2,
                 x-min: 0,
                 x-max: 6,
-                y-max: 0.95,
+                y-max: 1.05,
                 y-min: 0,
                 {
                   plot.add(
@@ -1002,7 +1060,7 @@
   #text(size: 18pt)[
     Student's $t$ distribution arises by estimating the mean of a
     normally-distributed population in situations where the sample size is small and
-    the standard deviation is known #footnote[this is where the ubiquitous Student's $t$ test.].
+    the standard deviation is unknown #footnote[this is where the ubiquitous Student's $t$ test comes from.].
 
     #v(1em)
 
@@ -1015,7 +1073,7 @@
     #v(1em)
 
     Student's $t$ distribution is symmetric and in a bell-shape, like the normal
-    distribution, but with long tails, which means that has more chance to produce
+    distribution, but with heavier tails, which means that has more chance to produce
     values far away from its mean.
   ]
 ]
@@ -1037,7 +1095,7 @@
   $
     "Student"(ν) = f(x, ν) = (Γ ((ν + 1) / 2) ) / (sqrt(ν π) Γ (ν / 2)) (
       1+ x^2 / ν
-    )^(-(ν+1) / 2) "for" ν >= 1
+    )^(-(ν+1) / 2) "for" ν > 0
   $
 ]
 
@@ -1132,7 +1190,7 @@
 #slide(title: [Cauchy])[
   #v(4em)
 
-  $ "Cauchy"(μ, σ) = 1 / (π σ (1 + ((x - μ) / σ)^2)) "for" σ >= 0 $
+  $ "Cauchy"(μ, σ) = f(x, μ, σ) = 1 / (π σ (1 + ((x - μ) / σ)^2)) "for" σ > 0 $
 ]
 
 #slide(title: [Cauchy])[
@@ -1206,31 +1264,35 @@
 ]
 
 #slide(title: [Beta])[
-  The beta distribution is a natural choice to model anything that is restricted
-  to values between $0$ e $1$. Hence, it is a good candidate to model
-  probabilities and proportions.
+  #text(size: 18pt)[
+    The beta distribution is a natural choice to model anything that is restricted
+    to values between $0$ and $1$. Hence, it is a good candidate to model
+    probabilities and proportions.
 
-  #v(1em)
+    #v(1em)
 
-  The beta distribution has two parameters and its notations is
-  $"Beta" (α, β)$:
+    The beta distribution has two parameters and its notation is
+    $"Beta" (α, β)$:
 
-  - $α$ (or sometimes $a$) -- shape parameter, controls how much the shape is
-    shifted towards $1$
-  - $β$ (or sometimes $b$) -- shape parameter, controls how much the shape is
-    shifted towards $0$
+    - $α$ (or sometimes $a$) -- shape parameter, controls how much the shape is
+      shifted towards $1$
+    - $β$ (or sometimes $b$) -- shape parameter, controls how much the shape is
+      shifted towards $0$
 
-  #v(1em)
+    #v(1em)
 
-  Example: A basketball player that has already scored 5 free throws and missed 3
-  in a total of 8 attempts -- $"Beta"(3, 5)$
+    Example: Starting from a uniform $"Beta"(1, 1)$ prior, a basketball player who
+    scores 5 free throws and misses 3 has posterior $"Beta"(6, 4)$ (or
+    $"Beta"(5, 3)$ as a prior representing 5 prior pseudo-successes and 3
+    pseudo-misses).
+  ]
 ]
 
 #slide(title: [Beta])[
   #v(4em)
 
   $
-    "Beta"(α, β) = f(x, α, β) (x^(α - 1)(1 - x)^(β - 1)) / ((Γ(α)Γ(β)) / (Γ(
+    "Beta"(α, β) = f(x, α, β) = (x^(α - 1)(1 - x)^(β - 1)) / ((Γ(α)Γ(β)) / (Γ(
       α +β
     ))) "for" α, β > 0 "and" x ∈ [0, 1]
   $
@@ -1248,11 +1310,11 @@
                 size: (16, 9),
                 x-label: none,
                 y-label: "PDF",
-                x-tick-step: 1,
-                y-tick-step: 0.1,
+                x-tick-step: 0.25,
+                y-tick-step: 0.5,
                 x-min: 0,
                 x-max: 1,
-                y-max: 0.3,
+                y-max: 2,
                 y-min: 0,
                 {
                   plot.add(
@@ -1281,11 +1343,11 @@
                 size: (16, 9),
                 x-label: none,
                 y-label: "PDF",
-                x-tick-step: 1,
-                y-tick-step: 0.1,
+                x-tick-step: 0.25,
+                y-tick-step: 0.5,
                 x-min: 0,
                 x-max: 1,
-                y-max: 0.3,
+                y-max: 2,
                 y-min: 0,
                 {
                   plot.add(

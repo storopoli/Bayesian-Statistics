@@ -1,8 +1,8 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
-#import "@preview/cetz:0.1.2": *
-#import "@preview/algo:0.3.3": algo, i, d, comment, code
+#import "@preview/cetz:0.5.2": *; #import "@preview/cetz-plot:0.1.4": plot
+#import "@preview/algo:0.3.6": algo, code, comment, d, i
 
 #new-section-slide("Markov Chain Monte Carlo (MCMC) and Model Metrics")
 
@@ -41,23 +41,24 @@
       the neutron diffusion process for the hydrogen bomb ended up creating a whole
       class of methods called *Monte Carlo* @eckhardtStanUlamJohn1987.
 
-    - Monte Carlo methods employ randomness to solve problems in principle are
-      deterministic in nature. They are frequently used in physics and mathematical
+    - Monte Carlo methods employ randomness to solve problems that in principle
+      are deterministic in nature. They are frequently used in physics and mathematical
       problems, and very useful when it is difficult or impossible to use other
-      approaches.][
+      approaches.
+  ][
     #image("images/persons/stanislaw.jpg")
   ]
 ]
 
 #slide(title: [
   History Behind the Monte Carlo Methods
-  #footnote[those who are interested, should read #cite(<eckhardtStanUlamJohn1987>, form: "prose").]
+  #footnote[those who are interested should read #cite(<eckhardtStanUlamJohn1987>, form: "prose").]
 ])[
   #side-by-side(columns: (4fr, 1fr))[
     #text(size: 17pt)[
       - The idea came when Ulam was playing Solitaire while recovering from surgery.
         Ulam was trying to calculate the deterministic, i.e. analytical solution, of the
-        probability of being dealt an already-won game. The calculations where almost
+        probability of being dealt an already-won game. The calculations were almost
         impossible. So, he thought that he could play hundreds of games to statistically
         estimate, i.e. numerical solution, the probability of this result.
 
@@ -82,11 +83,11 @@
       P(θ | "data") = (P(θ) dot P("data" | θ)) / P("data")
     $
 
-    In discrete cases, we can turn the denominator into a sum over all parameters
-    using the *chain rule* of probability:
+    In discrete cases, we can turn the denominator into a sum over all possible
+    parameter values using the *product rule* of probability:
 
     $
-      P(A,B | C) = P(A | B,C) dot P(B | C)
+      P("data", θ) = P("data" | θ) dot P(θ)
     $
 
     This is also known as *marginalization*:
@@ -105,14 +106,14 @@
     P("data") = ∫_θ P("data" | θ) dot P(θ) dif θ
   $
 
-  In many cases the integral is intractable (not possible of being deterministic
-  evaluated) and, thus, we must find other ways to compute the posterior
+  In many cases the integral is intractable (cannot be evaluated
+  analytically) and, thus, we must find other ways to compute the posterior
   $P(θ | "data")$ without using the denominator
   $P("data")$.
 
   #v(2em)
 
-  *This is where Monte Carlo methods comes into play!*
+  *This is where Monte Carlo methods come into play!*
 ]
 
 #slide(title: [Why Do We Need the Denominator $P("data")$?])[
@@ -131,7 +132,7 @@
 ]
 
 #slide(title: [What If We Remove the Denominator $P("data")$?])[
-  By removing the denominator $("data")$, we conclude that the posterior
+  By removing the denominator $P("data")$, we conclude that the posterior
   $P(θ | "data")$ is *proportional* to the product of the prior and the likelihood
   $P(θ) dot P("data" | θ)$:
 
@@ -154,7 +155,7 @@
 
   Instead, we collect samples in an iterative manner, where every step of the
   process we expect that the distribution which we are sampling from
-  $P^*(bold(θ)^((*)) | "data")$
+  $P^((t))(bold(θ) | "data")$
   becomes more similar in every iteration to the posterior
   $P(bold(θ) | "data")$.
 
@@ -170,14 +171,15 @@
     #v(2em)
 
     - We proceed by defining an *ergodic Markov chain* #footnote[
-        meaning that there is an *unique stationary distribution*.
+        meaning that it has a *unique stationary distribution* and converges to it
+        from any initial state.
       ]
-      in which the set of possible states is the sample size and the stationary
+      in which the set of possible states is the parameter space and the stationary
       distribution is the distribution to be _approximated_ (or _sampled_).
 
     - Let $X_0, X_1, dots, X_n$ be a simulation of the chain. The Markov chain
       *converges to the stationary distribution from any initial state*
-      $X_0$ after a *sufficient large number of iterations* $r$. The distribution of
+      $X_0$ after a *sufficiently large number of iterations* $r$. The distribution of
       the state $X_r$ will be similar to the stationary distribution, hence we can use
       it as a sample.
   ][
@@ -191,18 +193,19 @@
   #side-by-side(columns: (4fr, 1fr))[
 
     - Markov chains have a property that the probability distribution of the next
-      state *depends only on the current state and not in the sequence of events that
+      state *depends only on the current state and not on the sequence of events that
       preceded*:
 
       $
         P(X_(n + 1) = x | X_0, X_1, X_2, dots, X_n) = P(X_(n + 1)=x | X_n)
       $
 
-      This property is called *Markovian*
+      This is called the *Markov property*.
 
     - Similarly, using this argument with $X_r$ as the initial state, we can use $X_(2r)$ as
       a sample, and so on. We can use the sequence of states $X_r, X_(2r), X_(3r), dots$
-      as almost (independent samples) of Markov chain stationary distribution.][
+      as almost independent samples from the Markov chain's stationary distribution.
+  ][
     #image("images/persons/andrei_markov.jpg")
   ]
 ]
@@ -216,7 +219,7 @@
       {
         import draw: *
         set-style(
-          mark: (end: ">", fill: black),
+          mark: (end: ">", fill: black, length: 0.14, angle: 45deg),
           stroke: (thickness: 2pt),
           radius: 2,
         )
@@ -248,11 +251,13 @@
 
     - *computational power* required for every Markov chain iteration.
 
-    Besides, it is custom to discard the first iterations of the algorithm because
+    Besides, it is customary to discard the first iterations of the algorithm because
     they are usually non-representative of the underlying stationary distribution to
-    be approximate. In the initial iterations of MCMC algorithms, often the Markov
+    be approximated. In the initial iterations of MCMC algorithms, often the Markov
     chain is in a "warm-up"
-    #footnote[some references call this "burnin".] process, and its state is very
+    #footnote[some references call this "burn-in". In Stan and Turing, the warm-up
+      also adapts the step-size $ε$ and the mass matrix $bold(M)$ of HMC/NUTS, so it is
+      more than a discarded burn-in.] process, and its state is very
     far away from an ideal one to begin a trustworthy sampling.
 
     Generally, it is recommended to *discard the first half iterations*
@@ -263,9 +268,7 @@
 #slide(title: [MCMC Algorithms])[
   We have *TONS* of MCMC algorithms
   #footnote[
-    see the #link(
-      "https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo",
-    )[Wikipedia page for a full list].
+    see the #link("https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo")[Wikipedia page for a full list].
   ]. Here we are going to cover two classes of MCMC algorithms:
 
   #v(2em)
@@ -276,36 +279,38 @@
   #v(2em)
 
   - Hamiltonian Monte Carlo
-    #footnote[sometimes called Hybrid Monte Carlo, specially in the physics literature.]
+    #footnote[sometimes called Hybrid Monte Carlo, especially in the physics literature.]
     @neal2011mcmc @betancourtConceptualIntroductionHamiltonian2017.
 ]
 
 #slide(title: [MCMC Algorithms -- Metropolis-Hastings])[
   These are the first MCMC algorithms. They use an *acceptance/rejection rule for
   the proposals*. They are characterized by proposals originated from a random
-  walk in the parameter space. The *Gibbs algorithm* can be seen as a *special
-  case* of MH because all proposals are automatically accepted
-  @gelmanIterativeNonIterativeSimulation1992
+  walk in the parameter space. The *Gibbs algorithm* is a *special case* of MH in
+  which the proposal is the full conditional distribution, so every proposal is
+  accepted @gelmanIterativeNonIterativeSimulation1992.
 
   #v(2em)
 
-  Asymptotically, they have an acceptance rate of 23.4%, and the computational
-  cost of every iteration is $cal(O)(d)$, where $d$ is the number of dimension in
-  the parameter space @beskosOptimalTuningHybrid2013.
+  For random-walk Metropolis, the asymptotically optimal acceptance rate is 23.4%,
+  and the number of iterations needed to explore the target scales as
+  $cal(O)(d)$, where $d$ is the number of dimensions of the parameter space
+  @robertsWeakConvergenceOptimal1997.
 ]
 
 #slide(title: [MCMC Algorithms -- Hamiltonian Monte Carlo])[
   The current most efficient MCMC algorithms. They try to *avoid the random walk
   behavior by introducing an auxiliary vector of momenta
   using Hamiltonian dynamics*. The proposals are "guided" to higher density
-  regions of the sample space. This makes *HMC more efficient in orders of
-  magnitude when compared to MH and Gibbs*.
+  regions of the sample space. This makes *HMC orders of magnitude more
+  efficient when compared to MH and Gibbs*.
 
   #v(2em)
 
-  Asymptotically, they have an acceptance rate of 65.1%, and the computational
-  cost of every iteration is $cal(O)(d^(1 / 4))$, where $d$ is the number of
-  dimension in the parameter space @beskosOptimalTuningHybrid2013.
+  Asymptotically, the optimal acceptance rate is 65.1%, and the number of
+  leapfrog steps needed to explore the target scales as $cal(O)(d^(1 / 4))$,
+  where $d$ is the number of dimensions of the parameter space
+  @beskosOptimalTuningHybrid2013.
 ]
 
 #slide(title: [
@@ -316,9 +321,7 @@
       The first broadly used MCMC algorithm to generate samples from a Markov chain
       was originated in the physics literature in the 1950s and is called Metropolis
       @metropolisEquationStateCalculations1953, in honor of the first author
-      #link(
-        "https://en.wikipedia.org/wiki/Nicholas_Metropolis",
-      )[Nicholas Metropolis].
+      #link("https://en.wikipedia.org/wiki/Nicholas_Metropolis")[Nicholas Metropolis].
 
       In sum, the Metropolis algorithm is an adaptation of a random walk coupled with
       an acceptance/rejection rule to converge to the target distribution.
@@ -338,37 +341,38 @@
 ]
 
 #slide(title: [Metropolis Algorithm])[
-  #text(size: 18pt)[
+  #text(size: 16pt)[
     Metropolis is a random walk through the parameter sample space, where the
     probability of the Markov chain changing its state is defined as:
 
     $
-      P_"change" = min(P(bold(θ)_"proposed") / (P(bold(θ)_"current")), 1).
+      P_"change" = min(P(bold(θ)_"proposed" | bold(y)) / (P(bold(θ)_"current" | bold(y))), 1).
     $
 
-    This means that the Markov chain will only change to a new state based in one of
+    This means that the Markov chain will only change to a new state based on one of
     two conditions:
 
     - when the probability of the random walk proposed parameters
-      $P(bold(θ)_"proposed")$ is #text(fill: julia-blue)[*higher*]
+      $P(bold(θ)_"proposed" | bold(y))$ is #text(fill: julia-blue)[*higher (or equal)*]
       than the probability of the current state parameters
-      $P(bold(θ)_"current")$, we change with 100% probability.
+      $P(bold(θ)_"current" | bold(y))$, we change with 100% probability.
 
     - when the probability of the random walk proposed parameters
-      $P(bold(θ)_"proposed")$ is #text(fill: julia-red)[lower]
+      $P(bold(θ)_"proposed" | bold(y))$ is #text(fill: julia-red)[lower]
       than the probability of the current state parameters
-      $P(bold(θ)_"current")$, we change with probability equal to the proportion of
-      this probability difference.
+      $P(bold(θ)_"current" | bold(y))$, we change with probability equal to the ratio
+      of the two probabilities,
+      $P(bold(θ)_"proposed" | bold(y)) \/ P(bold(θ)_"current" | bold(y))$.
   ]
 ]
 
 #slide(title: [Metropolis Algorithm])[
   #algo(line-numbers: false)[
-    Define an initial set $bold(θ)^0 ∈ RR^p$ that $P(bold(θ)^0 | bold(y)) > 0$ \
+    Define an initial set $bold(θ)^0 ∈ RR^p$ such that $P(bold(θ)^0 | bold(y)) > 0$ \
     for $t = 1, 2, dots$ #i \
     Sample a proposal of $bold(θ)^*$ from a proposal distribution in time
     $t$, $J_t (bold(θ)^* | bold(θ)^(t - 1))$ \
-    As an acceptance/rejection rule, compute the proportion of the probabilities: \
+    As an acceptance/rejection rule, compute the ratio of the probabilities: \
 
     $
       r = (P(bold(θ)^* | bold(y))) / (P(bold(θ)^(t - 1) | bold(y)))
@@ -411,12 +415,12 @@
         content((8, 7), text(size: 24pt, fill: julia-blue)[🚶])
         content((12, 1.5), text(size: 24pt, fill: julia-blue)[🚶])
         {
-          set-style(mark: (end: ">", fill: black))
+          set-style(mark: (end: ">", fill: black, length: 0.14, angle: 45deg))
           bezier-through((4, 2), (6, 8), (7.5, 7))
           bezier-through((8.5, 7), (10, 8), (12, 2))
         }
         content((3, 7), [$P = 1$])
-        content((13, 7), [$P ≈ 1 / 4$])
+        content((13, 7), [$P ≈ 0.14$])
       },
     )
   ]
@@ -427,12 +431,12 @@
 ])[
   #side-by-side(columns: (4fr, 1fr))[
     In the 1970s emerged a generalization of the Metropolis algorithm, which *does
-    not need that the proposal distributions be symmetric*:
+    not require the proposal distribution to be symmetric*:
 
     #v(2em)
 
     $
-      J_t (bold(θ)^* | bold(θ)^(t - 1)) ≠ J_t (bold(θ)^(t - 1) | bold(θ)^*)
+      J_t (bold(θ)^* | bold(θ)^(t - 1)) ≠ J_t (bold(θ)^(t - 1) | bold(θ)^*) "in general"
     $
 
     #v(2em)
@@ -446,11 +450,11 @@
 
 #slide(title: [Metropolis-Hastings Algorithm])[
   #algo(line-numbers: false)[
-    Define an initial set $bold(θ)^0 ∈ RR^p$ that $P(bold(θ)^0 | bold(y)) > 0$ \
+    Define an initial set $bold(θ)^0 ∈ RR^p$ such that $P(bold(θ)^0 | bold(y)) > 0$ \
     for $t = 1, 2, dots$ #i \
     Sample a proposal of $bold(θ)^*$ from a proposal distribution in time
     $t$, $J_t (bold(θ)^* | bold(θ)^(t - 1))$ \
-    As an acceptance/rejection rule, compute the proportion of the probabilities: \
+    As an acceptance/rejection rule, compute the ratio of the probabilities: \
 
     $
       r = ((P(bold(θ)^* | bold(y))) / (J_t (
@@ -473,11 +477,9 @@
   #v(4em)
 
   #align(center)[
-    See Metropolis-Hastings in action at #link(
-  "https://chi-feng.github.io/mcmc-demo/app.html?algorithm=RandomWalkMH&target=banana",
-)[
-`chi-feng/mcmc-demo`
-].
+    See Metropolis-Hastings in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=RandomWalkMH&target=banana")[
+      `chi-feng/mcmc-demo`
+    ].
   ]
 ]
 
@@ -486,29 +488,29 @@
   *computational*:
 
   - with the proposals randomly generated, it can take a large number of iterations
-    for the Markov chain to enter higher posterior densities spaces.
+    for the Markov chain to enter regions of high posterior density.
 
   - even highly-efficient MH algorithms sometimes accept less than 25% of the
     proposals @robertsWeakConvergenceOptimal1997 @beskosOptimalTuningHybrid2013.
 
   - in lower-dimensional contexts, higher computational power can compensate the low
     efficiency up to a point. But in higher-dimensional (and higher-complexity)
-    modeling situations, higher computational power alone are rarely sufficient to
+    modeling situations, higher computational power alone is rarely sufficient to
     overcome the low efficiency.
 ]
 
 #slide(title: [Gibbs Algorithm])[
   #side-by-side(columns: (4fr, 1fr))[
     To circumvent Metropolis' low acceptance rate, the Gibbs algorithm was
-    conceived. Gibbs *do not have an acceptance/rejection rule* for the Markov chain
+    conceived. Gibbs *does not have an acceptance/rejection rule* for the Markov chain
     state change: *all proposals are accepted!*
 
-    Gibbs algorithm was originally conceived by the physicist Josiah Willard Gibbs
-    while referencing an analogy between a sampling algorithm and statistical
-    physics (a physics field that originates from statistical mechanics).
+    The Gibbs algorithm is named after the physicist Josiah Willard Gibbs, in
+    reference to an analogy between the sampling algorithm and statistical physics
+    (Gibbs distributions).
 
     The algorithm was described by the Geman brothers in 1984
-    @gemanStochasticRelaxationGibbs1984, about 8 decades after Gibbs death.
+    @gemanStochasticRelaxationGibbs1984, about 8 decades after Gibbs' death.
   ][
     #image("images/persons/josiah_gibbs.jpg")
   ]
@@ -517,31 +519,30 @@
 #slide(title: [Gibbs Algorithm])[
   The Gibbs algorithm is very useful in multidimensional sample spaces. It is also
   known as *alternating conditional sampling*, because we always sample a
-  parameter *conditioned* on the probability of the other model's parameters.
+  parameter *conditioned* on the current values of the model's other parameters.
 
-  The Gibbs algorithm can be seen as a *special case* of the Metropolis-Hastings
-  algorithm, because all proposals are accepted
+  The *Gibbs algorithm* is a *special case* of MH in which the proposal is the
+  full conditional distribution, so every proposal is accepted
   @gelmanIterativeNonIterativeSimulation1992.
 
-  The essence of the Gibbs algorithm is the sampling of parameters conditioned in
-  other parameters:
+  The essence of the Gibbs algorithm is the sampling of parameters conditioned on
+  the other parameters:
 
   $
-    P(θ_1 | θ_2, dots, θ_p)
+    P(θ_j | θ_(-j), bold(y))
   $
 ]
 
 #slide(title: [Gibbs Algorithm])[
   #algo(line-numbers: false)[
-    Define an initial set $bold(θ)^0 ∈ RR^p$ that $P(bold(θ)^0 | bold(y)) > 0$ \
+    Define an initial set $bold(θ)^0 ∈ RR^p$ such that $P(bold(θ)^0 | bold(y)) > 0$ \
     for $t = 1, 2, dots$ #i \
     Assign:
 
     $
       bold(θ)^t =
       cases(
-        bold(θ)^t_1 tilde P(θ_1 | θ^0_2, dots, θ^0_p), bold(θ)^t_2 tilde P(θ_2 | θ^(t - 1)_1, dots, θ^(t - 1)_p), dots.v, bold(θ)^t_p tilde P(θ_p | θ^(t - 1)_1, dots, θ^(t - 1)_(p - 1)),
-
+        θ^t_1 tilde P(θ_1 | θ^(t - 1)_2, dots, θ^(t - 1)_p, bold(y)), θ^t_2 tilde P(θ_2 | θ^t_1, θ^(t - 1)_3, dots, θ^(t - 1)_p, bold(y)), dots.v, θ^t_p tilde P(θ_p | θ^t_1, dots, θ^t_(p - 1), bold(y)),
       )
     $
   ]
@@ -551,11 +552,9 @@
   #v(4em)
 
   #align(center)[
-    See Gibbs in action at #link(
-  "https://chi-feng.github.io/mcmc-demo/app.html?algorithm=GibbsSampling&target=banana",
-)[
-`chi-feng/mcmc-demo`
-].
+    See Gibbs in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=GibbsSampling&target=banana")[
+      `chi-feng/mcmc-demo`
+    ].
   ]
 ]
 
@@ -563,14 +562,15 @@
   The main limitation of Gibbs algorithm is with relation to *alternating
   conditional sampling*:
 
-  - In Metropolis, the parameters' random proposals are sampled *unconditionally*,
-    *jointly*, and *simultaneous*. The Markov chain state changes are executed in a
+  - In Metropolis, the parameters' random proposals are sampled *jointly* and
+    *simultaneously*. The Markov chain state changes are executed in a
     *multidimensional* manner. This makes *multidimensional diagonal movements*.
 
   - In the case of the Gibbs algorithm, this movement only happens one parameter at
     a time, because we sample parameters in a *conditional* and *sequential* manner
     with respect to other parameters. This makes *unidimensional horizontal/vertical
-    movements*, and never multidimensional diagonal movements.
+    movements*, and never multidimensional diagonal movements (for single-site
+    Gibbs).
 ]
 
 #slide(title: [Hamiltonian Monte Carlo (HMC)])[
@@ -581,9 +581,7 @@
 
     These are called Hamiltonian Monte Carlo (HMC), because they incorporate
     Hamiltonian dynamics (in honor of Irish physicist
-    #link(
-      "https://en.wikipedia.org/wiki/William_Rowan_Hamilton",
-    )[William Rowan Hamilton]).
+    #link("https://en.wikipedia.org/wiki/William_Rowan_Hamilton")[William Rowan Hamilton]).
   ][
     #image("images/persons/hamilton.png")
   ]
@@ -600,7 +598,7 @@
     the samples are sampled:
 
     $
-      (dif log P(bold(θ) | bold(y))) / (dif θ)
+      ∇_bold(θ) log P(bold(θ) | bold(y))
     $
 
     As a result, a Markov chain that uses a well-adjusted HMC algorithm will accept
@@ -611,14 +609,14 @@
 
 #slide(title: [History of HMC Algorithm])[
   HMC was originally described in the physics literature
-  #footnote[where is called "Hybrid" Monte Carlo (HMC)]
+  #footnote[where it is called "Hybrid" Monte Carlo (HMC)]
   @duaneHybridMonteCarlo1987.
 
   #v(2em)
 
   Soon after, HMC was applied to statistical problems by
-  #cite(<nealImprovedAcceptanceProcedure1994>, form: "prose")
-  who named it as Hamiltonian Monte Carlo (HMC).
+  #cite(<nealImprovedAcceptanceProcedure1994>, form: "prose"), and it later became
+  known in statistics as Hamiltonian Monte Carlo.
 
   #v(2em)
 
@@ -634,18 +632,18 @@
 
   #v(2em)
 
-  Besides that, HMC is much more efficiently than Metropolis and does _not_ suffer
-  Gibbs' parameters correlation issues
+  Besides that, HMC is much more efficient than Metropolis and is much less
+  affected by Gibbs' parameter-correlation issues.
 ]
 
 #slide(title: [Intuition Behind the HMC Algorithm])[
   #text(size: 18pt)[
     For every parameter $θ_j$, HMC adds a momentum variable $φ_j$. The posterior
-    density $P(bold(θ) | y)$ is incremented by an independent momenta distribution $P(bold(φ))$,
+    density $P(bold(θ) | bold(y))$ is augmented by an independent momenta distribution $P(bold(φ))$,
     hence defining the following joint probability:
 
     $
-      P(bold(θ), bold(φ) | y) = P(bold(φ)) dot P(bold(θ) | y)
+      P(bold(θ), bold(φ) | bold(y)) = P(bold(φ)) dot P(bold(θ) | bold(y))
     $
 
     HMC uses a proposal distribution that changes depending on the Markov chain
@@ -657,8 +655,7 @@
 
     $
       P_"change" = min(
-        (P(bold(θ)_"proposed") dot P(bold(φ)_"proposed")) / (P(bold(θ)_"current") dot P(bold(φ)_"current")), 1,
-
+        (P(bold(θ)_"proposed" | bold(y)) dot P(bold(φ)_"proposed")) / (P(bold(θ)_"current" | bold(y)) dot P(bold(φ)_"current")), 1,
       )
     $
   ]
@@ -670,32 +667,30 @@
 
   #v(2em)
 
-  To keep things computationally simple, we used a *diagonal* mass matrix $bold(M)$.
-  This makes that the diagonal elements (components)
-  $bold(φ)$ are independent, each one having a normal distribution:
+  To keep things computationally simple, we use a *diagonal* mass matrix $bold(M)$.
+  This means that the components of $bold(φ)$ are independent, each one having a
+  normal distribution:
 
-  $ φ_j tilde "Normal"(0, M_(j j)) $
+  $ φ_j tilde "Normal"(0, sqrt(M_(j j))) $
 ]
 
 #slide(title: [HMC Algorithm])[
-  #text(size: 13pt)[
+  #text(size: 11pt)[
     #algo(line-numbers: false)[
-      Define an initial set $bold(θ)^0 ∈ RR^p$ that $P(bold(θ)^0 | bold(y)) > 0$ \
-      Sample $bold(φ)$ from a $"Multivariate Normal"(bold(0),bold(M))$ \
-      Simultaneously sample $bold(θ)^*$ and $bold(φ)$ with $L$ steps and step-size $ε$ \
-      Define the current value of $bold(θ)$ as the proposed value $bold(θ)^*$:
-      $bold(θ)^* <- bold(θ)$ \
-      for $1, 2, dots, L$ #i \
-      Use the $log$ of the posterior's gradient $bold(θ)^*$ to produce a half-step of $bold(φ)$:
-      $bold(φ) <- bold(φ) + 1 / 2 ε (dif log P(
-          bold(θ)^* | bold(y)
-        )) / (dif θ)$ \
+      Define an initial set $bold(θ)^0 ∈ RR^p$ such that $P(bold(θ)^0 | bold(y)) > 0$ \
+      for $t = 1, 2, dots$ #i \
+      Sample $bold(φ)^(t - 1)$ from a $"Multivariate Normal"(bold(0),bold(M))$ and set
+      $bold(φ) <- bold(φ)^(t - 1)$ \
+      Initialize the proposal at the current value: $bold(θ)^* <- bold(θ)^(t - 1)$ \
+      Simultaneously update $bold(θ)^*$ and $bold(φ)$ with $L$ leapfrog steps of step-size $ε$: \
+      for $l = 1, 2, dots, L$ #i \
+      Use the gradient of the log posterior at $bold(θ)^*$ to produce a half-step of $bold(φ)$:
+      $bold(φ) <- bold(φ) + 1 / 2 ε ∇_bold(θ) log P(bold(θ)^* | bold(y))$ \
       Use $bold(φ)$ to update $bold(θ)^*$:
       $bold(θ)^* <- bold(θ)^* + ε bold(M)^(-1) bold(φ)$ \
-      Use again $bold(θ)^*$ $log$ gradient to produce a half-step of $bold(φ)$:
-      $bold(φ) <- bold(φ) + 1 / 2 ε (dif log P(
-          bold(θ)^* | bold(y)
-        )) / (dif θ)$ #d \
+      Use again the gradient of the log posterior at $bold(θ)^*$ to produce a half-step of $bold(φ)$:
+      $bold(φ) <- bold(φ) + 1 / 2 ε ∇_bold(θ) log P(bold(θ)^* | bold(y))$ #d \
+      Set the final momentum $bold(φ)^* <- bold(φ)$ \
       As an acceptance/rejection rule, compute: \
       $
         r = (P (bold(θ)^* | bold(y)) P (bold(φ)^*)) / (P (
@@ -708,6 +703,7 @@
         bold(θ)^t =
         cases(bold(θ)^* "with probability" min(r, 1), bold(θ)^(t - 1) "otherwise")
       $
+      #d
     ]
   ]
 ]
@@ -716,11 +712,9 @@
   #v(4em)
 
   #align(center)[
-    See HMC in action at #link(
-  "https://chi-feng.github.io/mcmc-demo/app.html?algorithm=HamiltonianHMC&target=banana",
-)[
-`chi-feng/mcmc-demo`
-].
+    See HMC in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=HamiltonianHMC&target=banana")[
+      `chi-feng/mcmc-demo`
+    ].
   ]
 ]
 
@@ -744,7 +738,7 @@
 
     #v(1em)
 
-    One of the fundamental properties of Hamiltonian dynamics if *volume
+    One of the fundamental properties of Hamiltonian dynamics is *volume
     preservation*.
 
     #v(1em)
@@ -762,21 +756,25 @@
 #slide(title: [
   An Interlude into Numerical Integration
   #footnote[
-    An excellent textbook for numerical and symplectic integrator is
+    An excellent textbook for numerical and symplectic integrators is
     #cite(<irseles2008numericalanalysis>, form: "prose").
   ]
 ])[
   #side-by-side(columns: (3fr, 2fr))[
-    To preserve volume, we need a numerical *symplectic integrator*.
+    #text(size: 18pt)[
+      To preserve volume, we need a numerical *symplectic integrator*.
 
-    #v(1em)
+      #v(0.5em)
 
-    Symplectic integrators are at most second-order and demands a constant step-size $ε$.
+      One of the main numerical symplectic integrators used in Hamiltonian dynamics
+      is the *Störmer–Verlet integrator*, also known as *leapfrog integrator*.
 
-    #v(1em)
+      #v(0.5em)
 
-    One of the main numerical symplectic integrator used in Hamiltonian dynamics is
-    the *Störmer–Verlet integrator*, also known as *leapfrog integrator*.
+      The leapfrog integrator is a second-order symplectic integrator and, to stay
+      symplectic and reversible, requires a constant step-size $ε$ along each
+      trajectory.
+    ]
   ][
 
     #figure(
@@ -788,12 +786,12 @@
 
 #slide(title: [Limitations of the HMC Algorithm])[
   #side-by-side(columns: (3fr, 2fr))[
-    As you can see, HMC algorithm is highly sensible to the choice of leapfrog steps $L$ and
-    step-size $ε$,
+    As you can see, HMC algorithm is highly sensitive to the choice of leapfrog steps $L$ and
+    step-size $ε$.
 
     #v(1em)
 
-    More specific, the leapfrog integrator allows only a constant $ε$.
+    More specifically, the leapfrog integrator allows only a constant $ε$.
 
     #v(1em)
 
@@ -810,7 +808,7 @@
 
 #slide(title: [No-U-Turn-Sampler (NUTS)])[
   In HMC, we can adjust $ε$ during the algorithm runtime. But, for $L$, we need to
-  to "dry run" the HMC sampler to find a good candidate value for $L$.
+  "dry run" the HMC sampler to find a good candidate value for $L$.
 
   #v(2em)
 
@@ -826,18 +824,16 @@
   More specifically, we need a criterion that informs that we performed enough
   Hamiltonian dynamics simulation.
 
-  In other words, to simulate past beyond would not increase the distance between
+  In other words, simulating further would not increase the distance between
   the proposal $bold(θ)^*$ and the current value $bold(θ)$.
 
-  NUTS uses a criterion based on the dot product between the current momenta
-  vector
-  $bold(φ)$ and the difference between the proposal vector $bold(θ)^*$
-  and the current vector $bold(θ)$, which turns into the derivative with respect
-  to time $t$ of half of the distance squared between
-  $bold(θ)$ e $bold(θ)^*$:
+  NUTS uses a criterion based on the dot product between the momentum vector at
+  the proposal $bold(φ)^*$ and the displacement from the starting state
+  $bold(θ)^* - bold(θ)$, which (assuming $bold(M) = bold(I)$) equals the time
+  derivative of half the squared distance between $bold(θ)$ and $bold(θ)^*$:
 
   $
-    (bold(θ)^* - bold(θ)) dot bold(φ)
+    (bold(θ)^* - bold(θ)) dot bold(φ)^*
     = (bold(θ)^* - bold(θ)) dot (dif) / (dif t) (bold(θ)^* - bold(θ))
     = (dif) / (dif t) ((bold(θ)^* - bold(θ)) dot (bold(θ)^* - bold(θ))) / 2
   $
@@ -846,9 +842,9 @@
 #slide(title: [No-U-Turn-Sampler (NUTS)])[
   #v(2em)
 
-  This suggests an algorithms that does not allow proposals be guided infinitely
-  until the distance between the proposal $bold(θ)^*$ and the current
-  $bold(θ)$ is less than zero.
+  This suggests an algorithm that keeps extending the trajectory until the
+  derivative of the (squared) distance between the proposal $bold(θ)^*$ and the
+  current $bold(θ)$ becomes negative, i.e. until the distance starts to decrease.
 
   #v(2em)
 
@@ -857,11 +853,11 @@
 
 #slide(title: [No-U-Turn-Sampler (NUTS)])[
   #text(size: 18pt)[
-    NUTS uses the leapfrog integrator to create a binary tree where each leaf node
-    is a proposal of the momenta vector $bold(φ)$ tracing both a forward ($t + 1$)
-    as well as a backward ($t - 1$) path in a determined fictitious time $t$.
+    NUTS uses the leapfrog integrator to build a binary tree where each leaf node
+    is a state $(bold(θ), bold(φ))$, tracing both a forward ($t + 1$) and a
+    backward ($t - 1$) path in a fictitious time $t$.
 
-    The growing of the leaf nodes are *interrupted* when an u-turn is detected, both
+    The growth of the tree is *interrupted* when a U-turn is detected, either
     forward or backward.
 
     #figure(
@@ -874,66 +870,57 @@
 #slide(title: [No-U-Turn-Sampler (NUTS)])[
   #v(2em)
 
-  NUTS also uses a procedure called Dual Averaging @nesterov2009primal to
-  simultaneously adjust $ε$ and $L$
-  by considering the product $ε dot L$.
+  NUTS also uses a procedure called Dual Averaging @nesterov2009primal to adapt
+  the step-size $ε$ during warmup.
 
   #v(2em)
 
-  Such adjustment is done during the warmup phase and the defined values of
-  $ε$ and $L$ are kept fixed during the sampling phase.
+  $ε$ (and the mass matrix $bold(M)$) is then kept fixed during sampling, while
+  the number of steps $L$ is chosen dynamically at every iteration by the
+  no-U-turn criterion.
 ]
 
 #slide(title: [NUTS Algorithm])[
-  #text(size: 7pt)[
-    #algo(line-numbers: false)[
-      Define an initial set $bold(θ)^0 ∈ RR^p$ that $P(bold(θ)^0 | bold(y)) > 0$ \
-      #text(fill: julia-blue)[Instantiate an empty binary tree with $2^L$ leaf nodes] \
-      Sample $bold(φ)$ from a $"Multivariate Normal"(bold(0),bold(M))$ \
-      Simultaneously sample $bold(θ)^*$ and $bold(φ)$ with $L$ steps and step-size $ε$ \
-      Define the current value of $bold(θ)$ as the proposed value $bold(θ)^*$:
-      $bold(θ)^* <- bold(θ)$ \
-      for $1, 2, dots, L$ #i \
-      #text(fill: julia-blue)[Choose a direction $v tilde "Uniform"({-1, 1})$] \
-      Use the $log$ of the posterior's gradient $bold(θ)^*$ to produce a half-step of $bold(φ)$:
-      $bold(φ) <- bold(φ) + 1 / 2 ε (dif log P(
-          bold(θ)^* | bold(y)
-        )) / (dif θ)$ \
-      Use $bold(φ)$ to update $bold(θ)^*$:
-      $bold(θ)^* <- bold(θ)^* + ε bold(M)^(-1) bold(φ)$ \
-      Use again $bold(θ)^*$ $log$ gradient to produce a half-step of $bold(φ)$:
-      $bold(φ) <- bold(φ) + 1 / 2 ε (dif log P(
-          bold(θ)^* | bold(y)
-        )) / (dif θ)$ #d \
-      #text(fill: julia-blue)[Define the node $L_t^v$ as the proposal $bold(θ)$] \
+  #text(size: 9pt)[
+    #algo(line-numbers: false, row-gutter: 7pt, inset: 8pt)[
+      Define an initial set $bold(θ)^0 ∈ RR^p$ such that $P(bold(θ)^0 | bold(y)) > 0$ \
+      for $t = 1, 2, dots$ #i \
+      Sample $bold(φ)^(t - 1)$ from a $"Multivariate Normal"(bold(0), bold(M))$ \
+      Initialize backward and forward endpoints:
+      $(bold(θ)^-, bold(φ)^-) <- (bold(θ)^(t - 1), bold(φ)^(t - 1))$,
+      $(bold(θ)^+, bold(φ)^+) <- (bold(θ)^(t - 1), bold(φ)^(t - 1))$,
+      tree $cal(T) <- {(bold(θ)^(t - 1), bold(φ)^(t - 1))}$ \
+      #text(
+        fill: julia-blue,
+      )[Grow a binary tree by repeated doubling, up to a maximum tree depth $j_"max"$ ($2^(j_"max") - 1$ leapfrog steps)] \
+      for $j = 0, 1, dots, j_"max" - 1$ #i \
+      #text(
+        fill: julia-blue,
+      )[Choose a direction $v tilde "Uniform"({-1, 1})$ and start from $(bold(θ)^*, bold(φ)^*) <- (bold(θ)^+, bold(φ)^+)$ if $v = 1$, else $(bold(θ)^-, bold(φ)^-)$] \
+      Initialize subtree $cal(T)' <- emptyset$ \
+      for $l = 1, 2, dots, 2^(j)$ #i \
+      $bold(φ)^* <- bold(φ)^* + 1 / 2 v ε ∇_bold(θ) log P(bold(θ)^* | bold(y))$ \
+      $bold(θ)^* <- bold(θ)^* + v ε bold(M)^(-1) bold(φ)^*$ \
+      $bold(φ)^* <- bold(φ)^* + 1 / 2 v ε ∇_bold(θ) log P(bold(θ)^* | bold(y))$ \
+      #text(
+        fill: julia-blue,
+      )[Add $(bold(θ)^*, bold(φ)^*)$ to $cal(T)'$] #d \
+      Update the $v$-side endpoint: $(bold(θ)^+, bold(φ)^+) <- (bold(θ)^*, bold(φ)^*)$ if $v = 1$, else $(bold(θ)^-, bold(φ)^-) <- (bold(θ)^*, bold(φ)^*)$ \
       #text(fill: julia-blue)[
-        if the difference between proposal vector $bold(θ)^*$
-        and current vector $bold(θ)$ in the direction $v$ is lower than zero: $v (dif) / (dif t) ((bold(θ)^* - bold(θ)^*) dot (bold(θ)^* - bold(θ)^*)) / 2 < 0$
-        or $L$ steps have been reached
+        if $cal(T)'$ contains an internal U-turn (or a divergence)
       ] #i \
-      #text(fill: julia-red)[
-        Stop sampling $bold(θ)^*$ in the direction $v$ and continue sampling only in the
-        direction $-v$
-      ] #i \
+      #text(fill: julia-red)[Discard $cal(T)'$ and stop growing the tree] #d \
+      Merge $cal(T) <- cal(T) union cal(T)'$ \
       #text(fill: julia-blue)[
-        The difference between proposal vector $bold(θ)^*$
-        and current vector $bold(θ)$ in the direction $-v$ is lower than zero: $-v (dif) / (dif t) ((bold(θ)^* - bold(θ)^*) dot (bold(θ)^* - bold(θ)^*)) / 2 < 0$
-        or $L$ steps have been reached
+        if $(bold(θ)^+ - bold(θ)^-) dot bold(φ)^- < 0$ or $(bold(θ)^+ - bold(θ)^-) dot bold(φ)^+ < 0$
       ] #i \
-      #text(fill: julia-red)[Stop sampling $bold(θ)^*$] #d #d #d\
-      #text(fill: julia-blue)[Choose a random node from the binary tree as the proposal] \
-      As an acceptance/rejection rule, compute: \
-      $
-        r = (P (bold(θ)^* | bold(y)) P (bold(φ)^*)) / (P (
-          bold(θ)^(t - 1) | bold(y)
-        ) P(bold(φ)^(t - 1)))
-      $
-      Assign:
-
-      $
-        bold(θ)^t =
-        cases(bold(θ)^* "with probability" min(r, 1), bold(θ)^(t - 1) "otherwise")
-      $
+      #text(fill: julia-red)[Stop growing the tree] #d #d \
+      #text(fill: julia-blue)[
+        Sample the new state $bold(θ)^t$ from the valid tree $cal(T)$
+        with probability proportional to $P(bold(θ)^* | bold(y)) P(bold(φ)^*)$
+        (no separate Metropolis acceptance step)
+      ]
+      #d
     ]
   ]
 ]
@@ -942,34 +929,36 @@
   #v(4em)
 
   #align(center)[
-    See NUTS in action at #link(
-  "https://chi-feng.github.io/mcmc-demo/app.html?algorithm=EfficientNUTS&target=banana",
-)[
-`chi-feng/mcmc-demo`
-].
+    See NUTS in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=EfficientNUTS&target=banana")[
+      `chi-feng/mcmc-demo`
+    ].
   ]
 ]
 
-#slide(title: [Limitations of HMC and NUTS Algorithms -- #cite(<nealSliceSampling2003>, form: "prose")'s
-  Funnel])[
+#slide(
+  title: [Limitations of HMC and NUTS Algorithms -- #cite(<nealSliceSampling2003>, form: "prose")'s
+    Funnel],
+)[
   The famous "Devil's Funnel"
-  #footnote[very common em hierarchical models.].
+  #footnote[very common in hierarchical models.].
 
-  Here we see that HMC and NUTS, during the exploration of the posterior, have to
-  change often $L$ and $ε$ values
+  Here we see that HMC and NUTS cannot find a single step-size $ε$ that works in
+  both the narrow neck and the wide mouth of the funnel
   #footnote[
-    remember that $L$ and $ε$ are defined in the warmup phase and kept fixed during
+    remember that $ε$ is adapted in the warmup phase and kept fixed during
     sampling.
   ].
 
   #align(center)[#image("images/funnel/funnel.png", height: 40%)]
 ]
 
-#slide(title: [#cite(<nealSliceSampling2003>, form: "prose")'s Funnel and Non-Centered
-  Parameterization (NCP)])[
+#slide(
+  title: [#cite(<nealSliceSampling2003>, form: "prose")'s Funnel and Non-Centered
+    Parameterization (NCP)],
+)[
   #text(size: 18pt)[
-    The funnel occurs when we have a variable that its variance depends on another
-    variable variance in an exponential scale. A canonical example of a centered
+    The funnel occurs when we have a variable whose scale depends exponentially on
+    another variable. A canonical example of a centered
     parameterization (CP) is:
 
     $
@@ -983,10 +972,10 @@
     MCMC sampler:
 
     $
-      P(tilde(y),tilde(x)) &= "Normal"(tilde(y) | 0, 1) dot
-      "Normal"(tilde(x) | 0, 1) \
-      y &= tilde(y) dot 3 + 0 \
-      x &= tilde(x) dot e^(y / 2) + 0
+      P(tilde(y),tilde(x)) & = "Normal"(tilde(y) | 0, 1) dot
+                             "Normal"(tilde(x) | 0, 1) \
+                         y & = tilde(y) dot 3 + 0 \
+                         x & = tilde(x) dot e^(y / 2) + 0
     $
   ]
 ]
@@ -995,87 +984,90 @@
   This example is for linear regression:
 
   $
-    bold(y) &tilde "Normal"(α_j + bold(X) dot bold(β), σ) \
-    α_j &= z_j dot τ + α \
-    z_j &tilde "Normal"(0, 1) \
-    α &tilde "Normal"(μ_α, σ_α) \
-    bold(β) &tilde "Normal"(μ_bold(β), σ_bold(β)) \
-    τ &tilde "Cauchy"^+(0, ψ_α) \
-    σ &tilde "Exponential"(λ_σ)
+        y_i & tilde "Normal"(α_(j[i]) + bold(X)_i dot bold(β), σ) \
+        α_j & = z_j dot τ + α \
+        z_j & tilde "Normal"(0, 1) \
+          α & tilde "Normal"(μ_α, σ_α) \
+    bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β)) \
+          τ & tilde "Cauchy"^+(0, ψ_α) \
+          σ & tilde "Exponential"(λ_σ)
   $
 ]
 
-#slide(title: [Non-Centered Parameterization -- Varying-(Intercept-)Slope Model])[
-  This example is for linear regression:
+#slide(
+  title: [Non-Centered Parameterization -- Varying-(Intercept-)Slope Model],
+)[
+  #text(size: 16pt)[
+    This example is for linear regression:
 
-  $
-    bold(y) &tilde "Normal"(bold(X) bold(β)_j, σ) \
-    bold(β)_j &= bold(γ)_j dot bold(Σ) dot bold(γ)_j \
-    bold(γ)_j &tilde "Multivariate Normal"(bold(0), bold(I))
-    "for" j ∈ {1, dots, J} \
-    bold(Σ) &tilde "LKJ"(η) \
-    σ &tilde "Exponential"(λ_σ)
-  $
+    $
+      y_i &tilde "Normal"(bold(X)_i bold(β)_(j[i]), σ) \
+      bold(β)_j &= bold(μ) + "diag"(bold(τ)) dot bold(L)_bold(Ω) dot bold(z)_j \
+      bold(z)_j &tilde "Multivariate Normal"(bold(0), bold(I))
+      "for" j ∈ {1, dots, J} \
+      bold(Ω) = bold(L)_bold(Ω) bold(L)_bold(Ω)^T &tilde "LKJ"(η) \
+      τ_k &tilde "Cauchy"^+(0, ψ) \
+      bold(μ) &tilde "Normal"(0, σ_(bold(μ))) \
+      σ &tilde "Exponential"(λ_σ)
+    $
 
-  Each coefficient vector $bold(β)_j$ represents the model columns $bold(X)$ coefficients
-  for every group $j ∈ J$. Also the first column of $bold(X)$ could be a column
-  filled with $1$s (intercept).
+    Each coefficient vector $bold(β)_j$ represents the model columns $bold(X)$ coefficients
+    for every group $j ∈ {1, dots, J}$. Also the first column of $bold(X)$ could be a column
+    filled with $1$s (intercept). $bold(L)_bold(Ω)$ is the Cholesky factor of the
+    correlation matrix $bold(Ω)$ and $bold(z)_j$ are standardized coefficients.
+  ]
 ]
 
 #slide(title: [Stan and NUTS])[
-  Stan was the first MCMC sampler to implement NUTS.
+  NUTS was developed for, and first widely available in, Stan.
 
-  Besides that, it has an automatic optimized adjustment routine for values of $L$ and $ε$ during
-  warmup.
+  Besides that, it automatically adapts the step-size $ε$ and the mass matrix $bold(M)$ during
+  warmup, while the number of steps $L$ is chosen dynamically at every iteration.
 
   It has the following default NUTS hyperparameters' values
   #footnote[
-    for more information about how to change those values, see #link(
-      "https://mc-stan.org/docs/reference-manual/hmc-algorithm-parameters.html",
-    )[
-      Section 15.2 of the Stan Reference Manual
+    for more information about how to change those values, see #link("https://mc-stan.org/docs/reference-manual/mcmc.html#hmc-algorithm-parameters")[
+      the "HMC algorithm parameters" section of the Stan Reference Manual
     ].
   ]:
 
   #v(2em)
 
-  - *target acceptance rate of Metropolis proposals*: 0.8
+  - *target average acceptance statistic* ($δ$, a.k.a. `adapt_delta`): 0.8
 
-  - *max tree depth* (in powers of $2$): 10 (which means $2^(10) = 1024$)
+  - *max tree depth* (in powers of $2$): 10 (at most $2^(10) - 1 = 1023$ leapfrog steps)
 ]
 
 #slide(title: [Turing and NUTS])[
   Turing also implements NUTS which lives, along with other MCMC samplers, inside
   the package AdvancedHMC.jl.
 
-  It also has an automatic optimized adjustment routine for values of $L$ and $ε$ during
-  warmup.
+  It also automatically adapts the step-size $ε$ and the mass matrix $bold(M)$ during
+  warmup, while the number of steps $L$ is chosen dynamically at every iteration.
 
-  It has the same default NUTS hyperparameters' values
+  It has the following default NUTS hyperparameters' values
   #footnote[
-    for more information about how to change those values, see #link("https://turinglang.org/dev/docs/library")[
-      Turing Documentation
-    ].
+    for more information about how to change those values, see #link("https://turinglang.org/docs/")[Turing Documentation].
   ]:
   #v(2em)
 
-  - *target acceptance rate of Metropolis proposals*: 0.65
+  - *target average acceptance statistic* ($δ$, a.k.a. `adapt_delta`): 0.65
 
-  - *max tree depth* (in powers of $2$): 10 (which means $2^(10) = 1024$)
+  - *max tree depth* (in powers of $2$): 10 (at most $2^(10) - 1 = 1023$ leapfrog steps)
 ]
 
 #slide(title: [Markov Chain Convergence])[
   MCMC has an interesting property that it will *asymptotically converge to the
   target distribution*
   #footnote[
-    this property is not present on neural networks.
+    this property is not present in neural networks trained by gradient descent.
   ].
 
-  That means, if we have all the time in the world, it is guaranteed, irrelevant
-  of the target distribution posterior geometry, *MCMC will give you the right
-  answer*.
+  That means, if we have all the time in the world, it is guaranteed, regardless
+  of the target distribution posterior geometry (provided the chain is ergodic),
+  *MCMC will give you the right answer*.
 
-  However, we don't have all the time in the world Different MCMC algorithms, like
+  However, we don't have all the time in the world. Different MCMC algorithms, like
   HMC and NUTS, can reduce the sampling (and warmup) time necessary for
   convergence to the target distribution.
 ]
@@ -1097,8 +1089,10 @@
     Markov chain have mixed, and, potentially, converged.
 ]
 
-#slide(title: [Convergence Metrics -- Effective Sample Size @gelman2013bayesian])[
-  $ hat(n)_"eff" = (m n) / (1 + sum_(t = 1)^T hat(ρ)_t) $
+#slide(
+  title: [Convergence Metrics -- Effective Sample Size @gelman2013bayesian],
+)[
+  $ hat(n)_"eff" = (m n) / (1 + 2 sum_(t = 1)^T hat(ρ)_t) $
 
   where:
 
@@ -1107,14 +1101,17 @@
   - $n$: total samples per Markov chain (discarding warmup).
 
   - $hat(ρ)_t$: an autocorrelation estimate.
+
+  - $T$: the first odd positive integer for which $hat(ρ)_(T+1) + hat(ρ)_(T+2)$ is
+    negative.
 ]
 
 #slide(title: [Convergence Metrics -- Rhat @gelman2013bayesian])[
   #text(size: 18pt)[
     $ hat(R) = sqrt((hat("var")^+ (ψ | y)) / W) $
 
-    where $hat("var")^+ (ψ | y)$ is the Markov chains' sample variance for a certain
-    parameter $ψ$.
+    where $hat("var")^+ (ψ | y)$ is the estimated marginal posterior variance of a
+    certain parameter $ψ$.
 
     We calculate it by using a weighted sum of the within-chain $W$
     and between-chain $B$ variances:
@@ -1122,8 +1119,8 @@
 
     Intuitively, the value is $1.0$ if all chains are totally convergent.
 
-    As a heuristic, if $hat(R) > 1.1$, you need to worry because probably the chains
-    have not converged adequate.
+    As a heuristic, if $hat(R) > 1.01$, you need to worry because probably the
+    chains have not converged adequately.
   ]
 ]
 
@@ -1136,11 +1133,11 @@
   ]
 ]
 
-#slide(title: [Traceplot -- Divergent Markov Chains])[
+#slide(title: [Traceplot -- Non-Convergent Markov Chains])[
   #align(center)[
     #figure(
       image("images/funnel/bad_chains_traceplot.svg", height: 80%),
-      caption: [A divergent Markov chains traceplot],
+      caption: [Traceplot of non-convergent Markov chains],
     )
   ]
 ]
@@ -1148,12 +1145,10 @@
 #slide(title: [
   Stan's Warning Messages
   #footnote[
-    also see #link(
-      "https://mc-stan.org/misc/warnings.html",
-    )[Stan's #text(fill: julia-red)[warnings] guide].
+    also see #link("https://mc-stan.org/misc/warnings.html")[Stan's #text(fill: julia-red)[warnings] guide].
   ]
 ])[
-  #fit-to-height(1fr)[
+  #fit-to-height(1fr, prescale-width: 120%)[
     ```shell
     Warning messages:
     1: There were 275 divergent transitions after warmup. See
@@ -1179,22 +1174,22 @@
 #slide(title: [
   Turing's Warning Messages
 ])[
-  #fit-to-height(1fr)[
-    *Turing does not give warning messages!*
-    But you can check divergent transitions with `summarize(chn;
-sections=[:internals])`:
+  #fit-to-height(1fr, prescale-width: 140%)[
+    *Turing does not give a full post-sampling diagnostic summary like Stan!*
+    Since Turing 0.44 it does warn about divergent transitions (once per chain):
 
     ```shell
-    Summary Statistics
-          parameters     mean      std  naive_se     mcse      ess     rhat  ess_per_sec
-              Symbol  Float64  Float64   Float64  Float64  Float64  Float64  Float64
-
-                  lp  -3.9649   1.7887   0.0200   0.1062  179.1235  1.0224   6.4133
-             n_steps   9.1275  11.1065   0.1242   0.7899   38.3507  1.3012   1.3731
-     acceptance_rate   0.5944   0.4219   0.0047   0.0322   40.5016  1.2173   1.4501
-          tree_depth   2.2444   1.3428   0.0150   0.1049   32.8514  1.3544   1.1762
-     numerical_error   0.1975   0.3981   0.0045   0.0273   59.8853  1.1117   2.1441
+    ┌ Warning: There were 13 divergent transitions. Consider reparameterising
+    │ your model or using a smaller step size. For adaptive samplers such as
+    │ NUTS and HMCDA, consider increasing `target_accept`.
+    └ @ Turing.Inference ~/.julia/packages/Turing/JKeNC/src/mcmc/hmc.jl:496
     ```
+
+    The sampler statistics of every transition (number of leapfrog steps,
+    acceptance rate, tree depth, whether it diverged) are stored in the returned
+    chain next to the parameters, so you can also inspect them yourself, e.g.
+    the fraction of divergent transitions and the number of transitions that hit
+    the maximum tree depth.
   ]
 ]
 
@@ -1210,8 +1205,8 @@ sections=[:internals])`:
 
   #v(2em)
 
-  And the standard settings, *2,000 iterations and 4 chains*, works perfectly for
-  99% of the time.
+  And the standard settings (Stan: *2,000 iterations, half of them warmup, and 4
+  chains*) are usually enough.
 ]
 
 #slide(title: [What To Do If the Markov Chains Do Not Converge?])[
@@ -1226,34 +1221,36 @@ sections=[:internals])`:
 ]
 
 #slide(title: [What To Do If the Markov Chains Do Not Converge?])[
-  If you experiencing convergence issues, *and you've discarded that something is
-  wrong with you model*, here is a few steps to try
+  If you are experiencing convergence issues, *and you've ruled out that something
+  is wrong with your model*, here are a few steps to try
   #footnote[
-    besides that, maybe should be worth to do a QR decomposition in the data matrix $bold(X)$,
+    besides that, it may be worth doing a QR decomposition in the data matrix $bold(X)$,
     thus having an orthogonal basis (non-correlated) for the sampler to explore.
-    This makes the target distribution's geometry much more friendlier, in the
-    topological/geometrical sense, for the MCMC sampler explore. Check the backup
+    This makes the target distribution's geometry much friendlier, in the
+    topological/geometrical sense, for the MCMC sampler to explore. Check the backup
     slides.
   ].
 
   Here listed in increasing complexity:
 
   1. *Increase the number of iterations and chains*: try first increasing the number
-    of iterations, then try increasing the number of chains. (remember the default
-    is 2,000 iterations and 4 chains).
+    of iterations, then try increasing the number of chains. (remember that Stan's
+    default is 2,000 iterations, half of them warmup, and 4 chains).
 ]
 
 #slide(title: [What To Do If the Markov Chains Do Not Converge?])[
   2. *Change the HMC's warmup adaptation routine*: make the HMC sampler to be more
     conservative in the proposals. This can be changed by increasing the
-    hyperparameter *target acceptance rate of Metropolis proposals*
+    hyperparameter *target average acceptance statistic* ($δ$, a.k.a.
+    `adapt_delta`)
     #footnote[
       Stan's default is 0.8 and Turing's default is 0.65.
-    ]. The maximum value is $1.0$ (not recommended). Then, any value between $0.8$ and $1.0$ is
-    more conservative.
+    ]. It must be strictly less than $1.0$. Any value above the default (e.g.
+    $0.9$, $0.95$, $0.99$) is more conservative, at the cost of smaller step sizes
+    and longer run times.
 
-  3. *Model reparameterization*: there are two approaches. Centered parameterization
-    (CP) and non-centered parameterization (NCP).
+  3. *Model reparameterization*: reparameterize from a centered parameterization
+    (CP) to a non-centered parameterization (NCP).
 ]
 
 #slide(title: [What To Do If the Markov Chains Do Not Converge?])[
@@ -1263,5 +1260,5 @@ sections=[:internals])`:
   5. *Rethink the model*: convergence issues with an adequate sample size might be
     due to incompatibility between priors and likelihood function(s). In this case
     you need to rethink the whole data generating process underlying the model, in
-    which the model assumptions stems from.
+    which the model assumptions stem from.
 ]

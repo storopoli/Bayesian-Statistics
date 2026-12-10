@@ -1,7 +1,7 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
-#import "@preview/plotst:0.2.0": plot as pplot, axis, scatter_plot, graph_plot, overlay
+#import "@preview/cetz:0.5.2": canvas; #import "@preview/cetz-plot:0.1.4": plot
 
 #new-section-slide("Linear Regression")
 
@@ -32,28 +32,38 @@
     (5, 4.2),
   )
   #let data_graph = ((0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5))
-  #let x_axis = axis(min: 0, max: 5, location: "bottom")
-  #let y_axis = axis(min: 0, max: 5, location: "left")
-  #let pl_scatter = pplot(data: data_scatter, axes: ((x_axis, y_axis)))
-  #let scatter_display = scatter_plot(
-    pl_scatter,
-    70pt,
-    stroke: 3pt,
-    caption: none,
-  )
-  #let pl_graph = pplot(data: data_graph, axes: (x_axis, y_axis))
-  #let graph_display = graph_plot(
-    pl_graph,
-    70pt,
-    stroke: 2pt + julia-blue,
-    markings: none,
-    caption: none,
-  )
-  #overlay((scatter_display, graph_display), (360pt, 280pt))
+  #align(center)[
+    #canvas(
+      length: 0.9cm,
+      {
+        plot.plot(
+          size: (12, 9),
+          x-label: none,
+          y-label: none,
+          x-tick-step: 1,
+          y-tick-step: 1,
+          x-min: 0,
+          x-max: 5,
+          y-min: 0,
+          y-max: 5,
+          {
+            plot.add(data_graph, style: (stroke: 2pt + julia-blue))
+            plot.add(
+              data_scatter,
+              mark: "square",
+              mark-size: 0.15,
+              style: (stroke: none),
+              mark-style: (fill: black, stroke: black),
+            )
+          },
+        )
+      },
+    )
+  ]
 ]
 
 #slide(title: "What is Linear Regression?")[
-  The ideia here is to model a dependent variable as a linear combination of
+  The idea here is to model a dependent variable as a linear combination of
   independent variables.
 
   $ bold(y) = α + bold(X) bold(β) + ε $
@@ -74,13 +84,13 @@
 #slide(title: "Linear Regression Assumptions")[
   #v(3em)
 
-  - model error $ε$ is independent of $bold(X)$ and $bold(y)$.
+  - model error $ε$ is independent of $bold(X)$.
 
   - Dependent variable $bold(y)$ is continuous, unbounded, and, more importantly,
     "metric"-scaled, i.e. *equidistant*.
 
     - e.g. the increase from $1$ to $2$ is the same from $3$ to $4$. Generally
-      violated when $bold(y)$ is interval-scaled.
+      violated when $bold(y)$ is ordinal-scaled.
 
   - Observations are I.I.D #footnote[independent and identically distributed.].
 ]
@@ -93,10 +103,10 @@
   #v(2em)
 
   $
-    bold(y) &tilde "Normal"(α + bold(X) bold(β), σ) \
-    α &tilde "Normal"(μ_α, σ_α) \
-    bold(β) &tilde "Normal"(μ_bold(β), σ_bold(β)) \
-    σ &tilde "Exponential"(λ_σ)
+    bold(y) & tilde "Normal"(α + bold(X) bold(β), σ) \
+          α & tilde "Normal"(μ_α, σ_α) \
+    bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β)) \
+          σ & tilde "Exponential"(λ_σ)
   $
 ]
 
@@ -125,14 +135,14 @@
     (also you can use the median and median absolute deviation).
 
   - $bold(β)$ -- either a normal or student-$t$ ($ν = 3$), with mean $0$ and
-    standard deviation $2.5$.
+    scale $2.5 dot σ_bold(y)$ ($2.5$ if $bold(y)$ is also standardized).
 
   - $σ$ -- anything that is long-tailed (mass towards lower values) and restrained
     to positive values only. Exponential is a good candidate.
 ]
 
 #slide(title: "Posterior Computation")[
-  Our aim to is to *find the posterior distribution of the model's parameters of
+  Our aim is to *find the posterior distribution of the model's parameters of
   interest* ($α$ and $bold(β)$) by computing the full posterior distribution of:
 
   #v(3em)

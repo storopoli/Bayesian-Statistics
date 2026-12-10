@@ -1,5 +1,5 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
 
 #new-section-slide("Priors")
@@ -33,7 +33,7 @@
 ]
 
 #slide(title: "The Subjectivity of the Prior")[
-  - Many critics to Bayesian statistics are due the subjectivity in eliciting priors
+  - Many criticisms of Bayesian statistics are due to the subjectivity in eliciting priors
     probability on certain hypothesis or model parameter's values.
   - Subjectivity is something unwanted in the ideal picture of the scientist and the
     scientific method.
@@ -75,7 +75,7 @@
 ]
 
 #slide(title: "Uniform Prior (Flat)")[
-  Starts from the premise that "everything is possible". There is no limits in the
+  Starts from the premise that "everything is possible". There are no limits in the
   degree of beliefs that the distribution of certain values must be or any sort of
   restrictions.
 
@@ -83,51 +83,51 @@
   included to have at least weakly informative priors.
 
   Formally, an uniform prior is an uniform distribution over all the possible
-  support of the possible values:
+  support of the possible values (an improper prior, since it does not integrate
+  to 1):
 
   - *model parameters*: ${θ ∈ RR : -oo < θ < oo}$
 
-  - *model error or residuals*: ${σ ∈ RR^+ : 0 < θ < oo}$
+  - *model error or residuals*: ${σ ∈ RR^+ : 0 < σ < oo}$
 ]
 
-#slide(title: "Weakly Uninformative Prior")[
+#slide(title: "Weakly Informative Prior")[
   Here we start to have "educated" guess about our parameter values. Hence, we
   don't start from the premise that "anything is possible".
 
   #v(1em)
 
-  I recommend always to transform the priors of the problem at hand into something
-  centered in $0$ with standard deviation of $1$ #footnote[
+  I recommend always to standardize the variables of the problem at hand so that
+  priors centered at $0$ with scale $1$ are sensible #footnote[
     this is called standardization, transforming all variables into $μ = 0$ and $σ = 1$.
   ]:
 
   - $θ tilde "Normal"(0, 1)$ (Andrew Gelman's preferred choice
     #footnote[see more about prior choices in the
-      #link(
-        "https://github.com/stan-dev/stan/wiki/Prior-Choice-Recommendations",
-      )[Stan's GitHub wiki].] <fn-priors-1>)
+      #link("https://github.com/stan-dev/stan/wiki/Prior-Choice-Recommendations")[Stan's GitHub wiki].] <fn-priors-1>)
 
   - $θ tilde "Student"(ν=3, 0, 1)$ (Aki Vehtari's preferred choice #footnote(<fn-priors-1>))
 ]
 
 #slide(title: "An Example of a Robust Prior")[
   #text(size: 18pt)[
-    A nice example comes from a Ben Goodrich's lecture #footnote[
+    A nice example comes from a lecture by Ben Goodrich #footnote[
       https://youtu.be/p6cyRBWahRA, in case you want to see the full video, the
       section about priors related to the argument begins at minute 40
     ]
     (Columbia professor and member of Stan's research group).
 
-    He discuss about one of the biggest effect sizes observed in social sciences. In
-    the exit pools for the 2008 USA presidential election (Obama vs McCain), there
+    He discusses one of the biggest effect sizes observed in social sciences. In
+    the exit polls for the 2008 USA presidential election (Obama vs McCain), there
     was, in general, around 40% of support for Obama. If you changed the respondent
-    race from non-black to black, this was associated with an increase of 60% in the
-    probability of the respondent to vote on Obama
+    race from non-black to black, this was associated with an increase of about 55
+    percentage points in the probability of the respondent voting for Obama (to
+    roughly 95%).
 
-    In logodds scales, 2.5x increase (from 40% to almost 100%) would be equivalent,
-    on a Bernoulli/logistic/binomial model, to a coefficient value of $approx 0.92$ #footnote[
-      $log("odds ratio") = log(2.5) = 0.9163$.
-    ]. This effect size would be easily derived from a $"Normal"(0, 1)$ prior.
+    On the log-odds scale this is $"logit"(0.95) - "logit"(0.40) approx 3.35$ #footnote[
+      $log("odds ratio") = log((0.95 / 0.05) / (0.40 / 0.60)) = log(28.5) approx 3.35$.
+    ], one of the biggest effect sizes ever observed, and still well inside a weakly
+    informative prior such as $"Normal"(0, 2.5)$.
   ]
 ]
 
@@ -140,9 +140,9 @@
 
   Some examples:
 
-  - $"Normal"(5, 20)$
+  - $"Normal"(5, 2)$
 
-  - $"Log-Normal"(0, 5)$
+  - $"Log-Normal"(0, 0.5)$
 
   - $"Beta"(100, 9803)$ #footnote[
       this is used in COVID-19 models from the

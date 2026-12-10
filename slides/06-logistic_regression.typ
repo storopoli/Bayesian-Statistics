@@ -1,7 +1,7 @@
-#import "@preview/polylux:0.3.1": *
-#import themes.clean: *
+#import "@preview/polylux:0.4.0": *
+#import "theme.typ": *
 #import "utils.typ": *
-#import "@preview/cetz:0.1.2": canvas, plot
+#import "@preview/cetz:0.5.2": canvas; #import "@preview/cetz-plot:0.1.4": plot
 
 #new-section-slide("Logistic Regression")
 
@@ -24,7 +24,7 @@
   #align(center)[#image("images/memes/logistic_regression.jpg")]
 ]
 
-#slide(title: [Welcome to the Magical World of the Linear Generalized Models])[
+#slide(title: [Welcome to the Magical World of the Generalized Linear Models])[
   Leaving the realm of the linear models, we start to adventure to the generalized
   linear models -- GLM.
 
@@ -35,8 +35,8 @@
 ]
 
 #slide(title: [Binary Data #footnote[
-      also known as dichotomous, dummy, indicator variable, etc.
-    ]
+    also known as dichotomous, dummy, indicator variable, etc.
+  ]
 ])[
   #v(5em)
 
@@ -72,7 +72,8 @@
           y-max: 1.01,
           {
             plot.add(
-              domain: (-10, 10), samples: 200,
+              domain: (-10, 10),
+              samples: 200,
               // label: $"logistic"(x)$, // FIXME: depends on unreleased cetz 2.0.0
               x => logistic(x),
             )
@@ -83,16 +84,17 @@
   ]
 ]
 
-#slide(title: [Probit Function])[
-  We can also opt to choose to use the *probit function* (usually represented by
-  the Greek letter $Φ$) which is the CDF of a normal distribution:
+#slide(title: [Inverse-Probit Function ($Φ$)])[
+  In probit regression, the *probit* link is $Φ^(-1)(p)$, so the inverse link
+  mapping the linear predictor to a probability is the CDF of a *standard* normal
+  distribution (usually represented by $Φ$):
 
   #v(2em)
 
-  $ Φ(x)= 1 / (sqrt(2π)) ∫_(-oo)^(x)e^((-t^2) / 2) dif t $
+  $ Φ(x) = 1 / (sqrt(2π)) ∫_(-oo)^(x) e^((-t^2) / 2) dif t $
 ]
 
-#slide(title: [Probit Function])[
+#slide(title: [Inverse-Probit Function ($Φ$)])[
   #align(center)[
     #canvas(
       length: 0.9cm,
@@ -107,7 +109,8 @@
           y-max: 1.01,
           {
             plot.add(
-              domain: (-10, 10), samples: 200,
+              domain: (-10, 10),
+              samples: 200,
               // label: $"probit"(x)$, // FIXME: depends on unreleased cetz 2.0.0
               x => normcdf(x, 0, 1),
             )
@@ -118,7 +121,7 @@
   ]
 ]
 
-#slide(title: [Logistic Function versus Probit Function])[
+#slide(title: [Logistic Function versus Standard Normal CDF ($Φ$)])[
   #align(center)[
     #canvas(
       length: 0.9cm,
@@ -126,19 +129,21 @@
         plot.plot(
           size: (16, 9),
           x-label: $x$,
-          y-label: $Φ(x)$,
+          y-label: $p$,
           x-tick-step: 5,
           y-tick-step: 0.25,
           y-min: -0.01,
           y-max: 1.01,
           {
             plot.add(
-              domain: (-10, 10), samples: 200,
+              domain: (-10, 10),
+              samples: 200,
               // label: $"logistic"(x)$, // FIXME: depends on unreleased cetz 2.0.0
               x => logistic(x),
             )
             plot.add(
-              domain: (-10, 10), samples: 200,
+              domain: (-10, 10),
+              samples: 200,
               // label: $"probit"(x)$, // FIXME: depends on unreleased cetz 2.0.0
               x => normcdf(x, 0, 1),
             )
@@ -177,17 +182,17 @@
     some probability $p$.
 
   - *binomial likelihood* --
-    *discrete and positive* dependent variable $bold(y)$
+    *discrete and non-negative* dependent variable $bold(y)$
     which results from $k$ successes in $n$ independent Bernoulli trials.
 ]
 
 #slide(title: [Bernoulli Likelihood])[
   #text(size: 16pt)[
     $
-      bold(y) &tilde "Bernoulli"(p) \
-      p &= "logistic/probit"(α + bold(X) bold(β)) \
-      α &tilde "Normal"(μ_α, σ_α) \
-      bold(β) &tilde "Normal"(μ_bold(β), σ_bold(β))
+      bold(y) & tilde "Bernoulli"(p) \
+      p & = "logistic"(α + bold(X) bold(β)) quad "or" quad Φ(α + bold(X) bold(β)) \
+      α & tilde "Normal"(μ_α, σ_α) \
+      bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β))
     $
 
     where:
@@ -195,7 +200,7 @@
     - $bold(y)$ - dependent binary variable.
     - $p$ - probability of $bold(y)$ taking value of $1$ --
       success in an independent Bernoulli trial.
-    - $"logistic/probit"$ -- logistic or probit function.
+    - $"logistic"$ / $Φ$ -- logistic function or standard normal CDF (inverse probit).
     - $α$ -- intercept (also called constant).
     - $bold(β)$ -- coefficient vector.
     - $bold(X)$ -- data matrix.
@@ -205,19 +210,18 @@
 #slide(title: [Binomial Likelihood])[
   #text(size: 16pt)[
     $
-      bold(y) &tilde "Binomial"(n, p) \
-      p &= "logistic/probit"(α + bold(X) bold(β)) \
-      α &tilde "Normal"(μ_α, σ_α) \
-      bold(β) &tilde "Normal"(μ_bold(β), σ_bold(β))
+      bold(y) & tilde "Binomial"(n, p) \
+      p & = "logistic"(α + bold(X) bold(β)) quad "or" quad Φ(α + bold(X) bold(β)) \
+      α & tilde "Normal"(μ_α, σ_α) \
+      bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β))
     $
 
     where:
 
-    - $bold(y)$ - dependent binary variable.
+    - $bold(y)$ - number of successes (from $0$ to $n$).
     - $n$ - number of independent Bernoulli trials.
-    - $p$ - probability of $bold(y)$ taking value of $1$ --
-      success in an independent Bernoulli trial.
-    - $"logistic/probit"$ -- logistic or probit function.
+    - $p$ - probability of success in each independent Bernoulli trial.
+    - $"logistic"$ / $Φ$ -- logistic function or standard normal CDF (inverse probit).
     - $α$ -- intercept (also called constant).
     - $bold(β)$ -- coefficient vector.
     - $bold(X)$ -- data matrix.
@@ -225,7 +229,7 @@
 ]
 
 #slide(title: [Posterior Computation])[
-  Our aim to is to *find the posterior distribution of the model's parameters of
+  Our aim is to *find the posterior distribution of the model's parameters of
   interest* ($α$ and $bold(β)$) by computing the full posterior distribution of:
 
   #v(3em)
@@ -251,7 +255,7 @@
       that represents the certainty that an event will occur, either by long-term
       frequencies (frequentist approach) or degrees of belief (Bayesian approach).
 
-    - *Odds*: a positive real number ($RR^+$) that also measures the certainty of an
+    - *Odds*: a non-negative real number ($[0, oo)$) that also measures the certainty of an
       event happening. However this measure is not expressed as a probability (between $0$ and $1$),
       but as the *ratio between the number of results that generate our desired event
       and the
@@ -272,32 +276,32 @@
   #v(2em)
 
   - Odds with a value of $1$ is a neutral odds, similar to a fair coin: $p = 1 / 2$
-  - Odds below $1$ decrease the probability of seeing a certain event.
-  - Odds over $1$ increase the probability of seeing a certain event.
+  - Odds below $1$ mean $p < 1 / 2$: the event is less likely than not.
+  - Odds over $1$ mean $p > 1 / 2$: the event is more likely than not.
 ]
 
 #slide(title: [Logodds])[
-  If you revisit the logistic function, you'll se that the intercept $α$
-  and coefficients $bold(β)$ are literally the *log of the odds* (logodds):
+  If you invert the logistic function, you'll see that the linear predictor
+  is literally the *log of the odds* (logodds):
   $
-    p &= "logistic"(α + bold(X) bold(β)) \
-    p &= "logistic"(α) + "logistic"(bold(X) bold(β)) \
-    p &= 1 / (1 + e^(-bold(β))) \
-    bold(β) &= log("odds")
+    p &= "logistic"(α + bold(X) bold(β)) = 1 / (1 + e^(-(α + bold(X) bold(β)))) \
+    log(p / (1 - p)) &= α + bold(X) bold(β)
   $
+  $α$ is the logodds when $bold(X) = 0$ and each $β_j$ is the change in logodds
+  for a one-unit increase in $x_j$.
 ]
 
 #slide(title: [Logodds])[
   Hence, the coefficients of a logistic regression are expressed in logodds, in
   which $0$ is the neutral element, and any number above or below it increases or
-  decreases, respectively, the changes of obtaining a "success" in $bold(y)$. To
+  decreases, respectively, the chances of obtaining a "success" in $bold(y)$. To
   have a more intuitive interpretation (similar to the betting houses), we need to
-  *convert the logodds into chances* by undoing the $log$ function. We need to
+  *convert the logodds into odds* by undoing the $log$ function. We need to
   perform an *exponentiation* of $α$ and $bold(β)$
   values:
 
   $
-    "odds"(α) & = e^α \
-    "odds"(bold(β)) & = e^(bold(β))
+    "odds"(bold(X) = 0) & = e^α \
+      "odds ratio"(β_j) & = e^(β_j)
   $
 ]
