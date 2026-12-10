@@ -760,7 +760,7 @@
       - #text(fill: julia-red)[No again!]
       - We haven't stated anything about randomness.
 
-    - *$p$-value measures the effect size of a statistical test*
+    - *$p$-value is not a measure of the effect size of a statistical test*
       - Also #text(fill: julia-red)[no]... $p$-value does not say anything about effect
         sizes.
       - Just about if the observed data diverge from what is expected under the null
@@ -828,41 +828,69 @@
       length: 0.9cm,
       {
         plot.plot(
-          size: (16, 9),
+          name: "plot",
+          size: (16, 6.5),
           x-label: $θ$,
           y-label: none,
           x-tick-step: 1,
-          y-tick-step: 0.25,
+          y-tick-step: 0.5,
           x-min: -0.1,
           x-max: 4,
           y-min: -0.01,
-          y-max: 1.5,
+          y-max: 1.75,
+          legend: "inner-east",
           {
-            plot.add(domain: (0.02, 4), samples: 200, x => lognormal(x, 0, 2))
+            // 50% equal-tailed posterior interval: exp(±0.6745 σ)
             plot.add(
               domain: (0.25950495026507125, 3.8534910373715427),
               samples: 200,
               style: plot.palette.blue,
               hypograph: true,
-              // label: "50% Posterior", // FIXME: depends on unreleased cetz 2.0.0
+              label: [50% posterior interval],
+              x => lognormal(x, 0, 2),
+            )
+            // the density is sampled more densely around its mode exp(-σ²)
+            plot.add(
+              domain: (0.00001, 0.1),
+              samples: 200,
+              style: (stroke: black),
               x => lognormal(x, 0, 2),
             )
             plot.add(
-              domain: (0.001, 0.09),
-              samples: 50,
-              style: (
-                stroke: julia-red + 2pt,
-                mark: (start: "|", end: "|", fill: julia-red, width: 0.05),
-              ),
-              // mark: "o",
-              // mark-size: 0.4,
-              // label: "MLE", // FIXME: depends on unreleased cetz 2.0.0
-              x => 1.4739034450607542,
+              domain: (0.1, 4),
+              samples: 200,
+              style: (stroke: black),
+              label: [Posterior density],
+              x => lognormal(x, 0, 2),
             )
+            // 50% Wald confidence interval: MLE ± 0.6745 SE, where the MLE is
+            // the mode exp(-σ²) and SE = σ exp(-σ²) comes from the curvature
+            // of the log-density at the mode
+            plot.add-anchor("ci-lower", (-0.006391782508753732, 1.6))
+            plot.add-anchor("ci-upper", (0.04302306028622209, 1.6))
+            plot.add-anchor("ci-label", (0.12, 1.6))
           },
+        )
+        draw.line(
+          "plot.ci-lower",
+          "plot.ci-upper",
+          stroke: julia-red + 2pt,
+          mark: (start: "|", end: "|", width: 0.3),
+        )
+        draw.content(
+          "plot.ci-label",
+          anchor: "west",
+          text(fill: julia-red)[50% confidence interval],
         )
       },
     )
+  ]
+
+  #text(size: 16pt)[
+    The posterior is $"Log-Normal"(0, 2)$ under a flat prior, so the MLE is the
+    posterior mode. The 50% confidence interval ($"MLE" plus.minus 0.67 "SE"$)
+    sits at the mode and holds less than 6% of the posterior probability, whereas
+    the 50% posterior interval holds half of it.
   ]
 ]
 

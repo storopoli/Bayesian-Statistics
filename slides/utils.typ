@@ -125,6 +125,33 @@
 #let logodds(p) = calc.ln(p / (1 - p))
 #let laplace(x, b) = (1 / (2 * b)) * calc.exp(-calc.abs(x) / b)
 #let hs(x, λ, τ) = gaussian(x, 0, calc.sqrt(calc.pow(λ, 2) * calc.pow(τ, 2)))
+// exp(x) E_1(x) for x > 0, where E_1 is the exponential integral
+#let expe1(x) = {
+  if x <= 1 {
+    // power series: E_1(x) = -γ - ln(x) - sum_(k >= 1) (-x)^k / (k k!)
+    let s = 0.0
+    let term = 1.0
+    for k in range(1, 25) {
+      term *= -x / k
+      s -= term / k
+    }
+    calc.exp(x) * (-0.5772156649015329 - calc.ln(x) + s)
+  } else {
+    // continued fraction 1 / (x + 1 - 1 / (x + 3 - 4 / (x + 5 - ...)))
+    let f = 0.0
+    for k in range(80, 0, step: -1) {
+      f = k * k / (x + 2 * k + 1 - f)
+    }
+    1 / (x + 1 - f)
+  }
+}
+// marginal density of the horseshoe prior, i.e. hs(x, λ, τ) with
+// λ ~ Cauchy⁺(0, 1) integrated out: exp(z) E_1(z) / (τ sqrt(2 π³)) with
+// z = x² / (2 τ²). It is unbounded at x = 0.
+#let horseshoe(x, τ) = {
+  let z = calc.max(calc.pow(x / τ, 2) / 2, 1e-12)
+  expe1(z) / (τ * calc.sqrt(2 * calc.pow(calc.pi, 3)))
+}
 #let f2jacobian(x) = calc.pow(x, -2)
 #let f2exponential(x, λ) = λ * calc.exp(-λ * (1 / x - 1))
 #let shrinkagelaplace(x, ρ) = f2exponential(x, ρ) * f2jacobian(x)

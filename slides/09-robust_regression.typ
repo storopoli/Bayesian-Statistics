@@ -104,18 +104,19 @@
           x-tick-step: 1,
           y-tick-step: 0.1,
           y-min: -0.01,
-          y-max: 0.42,
+          y-max: 0.52,
+          legend: "inner-north-east",
           {
             plot.add(
               domain: (-4, 4),
               samples: 200,
-              // label: "Normal", // FIXME: depends on unreleased cetz 2.0.0
+              label: [Normal],
               x => gaussian(x, 0, 1),
             )
             plot.add(
               domain: (-4, 4),
               samples: 200,
-              // label: [Student's $t$ with $ν = 3$], // FIXME: depends on unreleased cetz 2.0.0
+              label: [Student's $t$ with $ν = 3$],
               x => student(x, 3),
             )
           },

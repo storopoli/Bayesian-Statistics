@@ -74,7 +74,6 @@
             plot.add(
               domain: (-10, 10),
               samples: 200,
-              // label: $"logistic"(x)$, // FIXME: depends on unreleased cetz 2.0.0
               x => logistic(x),
             )
           },
@@ -111,7 +110,6 @@
             plot.add(
               domain: (-10, 10),
               samples: 200,
-              // label: $"probit"(x)$, // FIXME: depends on unreleased cetz 2.0.0
               x => normcdf(x, 0, 1),
             )
           },
@@ -134,17 +132,18 @@
           y-tick-step: 0.25,
           y-min: -0.01,
           y-max: 1.01,
+          legend: "inner-north-west",
           {
             plot.add(
               domain: (-10, 10),
               samples: 200,
-              // label: $"logistic"(x)$, // FIXME: depends on unreleased cetz 2.0.0
+              label: $"logistic"(x)$,
               x => logistic(x),
             )
             plot.add(
               domain: (-10, 10),
               samples: 200,
-              // label: $"probit"(x)$, // FIXME: depends on unreleased cetz 2.0.0
+              label: $Φ(x)$,
               x => normcdf(x, 0, 1),
             )
           },
