@@ -17,9 +17,83 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Build Julia package images for several x86-64 levels instead of the exact
+  # CPU of the runner that precompiles them. Hosted runners have different
+  # CPUs, and Julia rejects every image built for a CPU it is not running on,
+  # which made most jobs precompile everything again after a cache hit.
+  # These are the targets of Julia's own official x86-64 binaries.
+  JULIA_CPU_TARGET: "generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1)"
+
 jobs:
+  # Resolve and precompile the Turing environment once per run. The matrix
+  # below restores the result instead of 19 jobs each precompiling it and
+  # racing to save the same cache entry.
+  turing-env:
+    name: Precompile Turing Environment
+    runs-on: ubuntu-latest
+    env:
+      JULIA_NUM_THREADS: "auto"
+    outputs:
+      cache-key: ${{ steps.key.outputs.key }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Cache Nix artifacts
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      # Prefix match: restores the newest depot built with this flake.lock,
+      # so that a registry update only precompiles what changed.
+      - name: Restore latest Julia depot
+        id: restore
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.julia/artifacts
+            ~/.julia/compiled
+            ~/.julia/packages
+            ~/.julia/registries
+            ~/.julia/scratchspaces
+            turing/Manifest.toml
+          key: julia-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
+          restore-keys: |
+            julia-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
+
+      - name: Resolve and precompile
+        run: |
+          lscpu | grep "Model name"
+          # Drop the restored manifest so that versions are resolved afresh.
+          rm -f turing/Manifest.toml
+          nix develop -L .#turing --command bash -euo pipefail -c '
+            julia -e "using Pkg; Pkg.instantiate(); Pkg.precompile()"
+          '
+
+      # The key follows the resolved versions, so a new entry is saved
+      # whenever the registry moves.
+      - name: Compute cache key
+        id: key
+        run: echo "key=julia-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ hashFiles('turing/Manifest.toml') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Save Julia depot
+        if: steps.restore.outputs.cache-matched-key != steps.key.outputs.key
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.julia/artifacts
+            ~/.julia/compiled
+            ~/.julia/packages
+            ~/.julia/registries
+            ~/.julia/scratchspaces
+            turing/Manifest.toml
+          key: ${{ steps.key.outputs.key }}
+
   test-turing:
     name: Test Turing Models
+    needs: turing-env
     runs-on: ubuntu-latest
     env:
       JULIA_NUM_THREADS: "auto"
@@ -58,8 +132,10 @@ jobs:
       - name: Cache Nix artifacts
         uses: DeterminateSystems/magic-nix-cache-action@v15
 
-      - name: Cache Julia packages
-        uses: actions/cache@v6
+      # Exact key only. On a miss the job has no manifest and resolves and
+      # precompiles by itself, as it did before.
+      - name: Restore Julia depot
+        uses: actions/cache/restore@v6
         with:
           path: |
             ~/.julia/artifacts
@@ -67,12 +143,12 @@ jobs:
             ~/.julia/packages
             ~/.julia/registries
             ~/.julia/scratchspaces
-          key: julia-${{ runner.os }}-${{ hashFiles('turing/Project.toml', 'flake.lock') }}
-          restore-keys: |
-            julia-${{ runner.os }}-
+            turing/Manifest.toml
+          key: ${{ needs.turing-env.outputs.cache-key }}
 
       - name: Test ${{ matrix.jl-file }}
         run: |
+          lscpu | grep "Model name"
           nix develop -L .#turing --command bash -euo pipefail -c '
             julia -e "using Pkg; Pkg.instantiate()"
             julia turing/${{ matrix.jl-file }}
