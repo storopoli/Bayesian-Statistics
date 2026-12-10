@@ -34,3 +34,6 @@ jobs:
         with:
           artifacts: ./slides.pdf
           artifactErrorsFailBuild: true
+          # The repository has immutable releases enabled, so assets cannot be
+          # added to a published release: create a draft, upload, then publish.
+          immutableCreate: true
