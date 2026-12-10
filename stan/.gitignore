@@ -1,3 +1,8 @@
 # ignore binaries
 *
 !*.*
+
+# CmdStan translation units and sampler output
+# (must come after the `!*.*` above, which would otherwise re-include them)
+*.hpp
+output_*.csv

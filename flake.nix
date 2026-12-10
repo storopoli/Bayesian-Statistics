@@ -28,7 +28,6 @@
             algo_0_3_6
             cetz_0_5_2
             cetz-plot_0_1_4
-            oxifmt_1_0_0
             polylux_0_4_0
           ]
         );
@@ -39,8 +38,6 @@
           name = "typst-fonts";
           paths = with pkgs; [
             fira
-            julia-mono
-            inriafonts
             noto-fonts-color-emoji
           ];
         };

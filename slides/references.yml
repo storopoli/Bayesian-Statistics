@@ -1726,20 +1726,6 @@ stigler2007epic:
     issue: 4
     volume: 22
 
-storopoli2021bayesianjulia:
-  type: misc
-  title: Bayesian Statistics with Julia and Turing
-  author: Storopoli, Jose
-  date: 2021
-  url: https://storopoli.io/Bayesian-Julia
-
-storopoli2021estatisticabayesianaR:
-  type: misc
-  title: Estatística Bayesiana com R e Stan
-  author: Storopoli, Jose
-  date: 2021
-  url: https://storopoli.io/Estatistica-Bayesiana
-
 storopoli2022bayesian:
   type: misc
   title: "Bayesian Statistics: a graduate course"

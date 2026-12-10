@@ -110,7 +110,7 @@
 
 #slide(title: [Historical Interlude -- DIC @spiegelhalter2002bayesian])[
   A generalization of the AIC, where we replace the maximum likelihood estimate
-  for the posterior mean and $k$ by a data-based bias correction:
+  with the posterior mean and $k$ by a data-based bias correction:
 
   $
     "DIC" = -2 log P(y | hat(bold(θ))_("Bayes")) + 2 p_("DIC"), quad

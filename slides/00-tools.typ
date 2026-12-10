@@ -140,12 +140,7 @@
   ]
 ]
 
-#slide(title: [Turing #footnote[
-    I believe in Julia's potential and wrote a whole set of
-    #link("https://storopoli.github.io/Bayesian-Julia")[
-      Bayesian Statistics tutorials using Julia and Turing
-    ] @storopoli2021bayesianjulia
-  ] Code Example])[
+#slide(title: [Turing Code Example])[
 
   #v(1em)
 
@@ -209,7 +204,7 @@
   - Can *interface/compose* _any_ Julia package
   - Decoupling of *modeling DSL, inference algorithms and data*
   - Not only HMC-NUTS, but a whole *plethora of MCMC algorithms*, e.g.
-    Metropolis-Hastings, Gibbs, SMC, IS etc.
+    Metropolis-Hastings, Gibbs, SMC etc.
   - Easy to *create/prototype/modify inference algorithms*
   - *Transparent MCMC workflow*, e.g. iterative sampling API allows step-wise
     execution and debugging of the inference algorithm

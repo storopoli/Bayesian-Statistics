@@ -244,7 +244,7 @@
             {
               plot.plot(
                 size: (16, 9),
-                x-label: none,
+                x-label: $β_i$,
                 y-label: "PDF",
                 x-tick-step: 1,
                 y-tick-step: 0.1,
@@ -252,19 +252,35 @@
                 x-max: 4,
                 y-max: 0.8,
                 y-min: 0,
+                legend: "inner-north-east",
                 {
                   plot.add(
                     domain: (-4, 4),
-                    samples: 200,
+                    samples: 400,
                     style: (stroke: (paint: julia-purple, thickness: 2pt)),
-                    x => hs(x, 1, 1),
+                    label: [Horseshoe],
+                    x => horseshoe(x, 1),
+                  )
+                  plot.add(
+                    domain: (-4, 4),
+                    samples: 400,
+                    style: (stroke: (paint: julia-blue, thickness: 2pt)),
+                    label: [Laplace],
+                    x => laplace(x, 1),
+                  )
+                  plot.add(
+                    domain: (-4, 4),
+                    samples: 400,
+                    style: (stroke: (paint: julia-green, thickness: 2pt)),
+                    label: [Cauchy],
+                    x => cauchy(x, 0, 1),
                   )
                 },
               )
             },
           )
         },
-        caption: [$τ = 1, λ = 1$],
+        caption: [Around zero: an infinite spike],
         numbering: none,
       )
     ]
@@ -277,29 +293,52 @@
             {
               plot.plot(
                 size: (16, 9),
-                x-label: none,
+                x-label: $β_i$,
                 y-label: "PDF",
                 x-tick-step: 1,
-                y-tick-step: 0.1,
-                x-min: -4,
-                x-max: 4,
-                y-max: 0.8,
+                y-tick-step: 0.01,
+                x-min: 3,
+                x-max: 8,
+                y-max: 0.04,
                 y-min: 0,
+                legend: "inner-north-east",
                 {
                   plot.add(
-                    domain: (-4, 4),
-                    samples: 200,
+                    domain: (3, 8),
+                    samples: 400,
                     style: (stroke: (paint: julia-purple, thickness: 2pt)),
-                    x => hs(x, 1 / 2, 1),
+                    label: [Horseshoe],
+                    x => horseshoe(x, 1),
+                  )
+                  plot.add(
+                    domain: (3, 8),
+                    samples: 400,
+                    style: (stroke: (paint: julia-blue, thickness: 2pt)),
+                    label: [Laplace],
+                    x => laplace(x, 1),
+                  )
+                  plot.add(
+                    domain: (3, 8),
+                    samples: 400,
+                    style: (stroke: (paint: julia-green, thickness: 2pt)),
+                    label: [Cauchy],
+                    x => cauchy(x, 0, 1),
                   )
                 },
               )
             },
           )
         },
-        caption: [$τ = 1, λ = 1 / 2$],
+        caption: [Tails: Cauchy-like],
         numbering: none,
       )
+    ]
+  ]
+
+  #align(center)[
+    #text(size: 16pt)[
+      Marginal density of $β_i$ with $λ_i$ integrated out and $τ = 1$, next to a
+      $"Laplace"(0, 1)$ and a $"Cauchy"(0, 1)$.
     ]
   ]
 ]

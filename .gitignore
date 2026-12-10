@@ -10,6 +10,6 @@ result
 result-*
 
 ### Stan ###
-# CmdStan translation units and sampler output (binaries are ignored in stan/.gitignore)
-stan/*.hpp
+# CmdStan sampler output (binaries, translation units and output written
+# inside stan/ are ignored in stan/.gitignore)
 output_*.csv

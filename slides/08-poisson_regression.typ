@@ -63,7 +63,6 @@
             plot.add(
               domain: (-1, 5),
               samples: 200,
-              // label: $"exponential"(x)$, // FIXME: depends on unreleased cetz 2.0.0
               x => calc.exp(x),
             )
           },
