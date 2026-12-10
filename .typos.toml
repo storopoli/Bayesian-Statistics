@@ -12,10 +12,6 @@ lik = "lik"
 Yau = "Yau"
 Colling = "Colling"
 
-[type.sty]
-extend-glob = ["*.sty"]
-check-file = false
-
 [type.gitignore]
 extend-glob = [".gitignore"]
 check-file = false
