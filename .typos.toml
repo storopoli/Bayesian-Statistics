@@ -1,7 +1,3 @@
-[files]
-# vendored third-party code
-extend-exclude = ["slides/vendor/"]
-
 [default]
 extend-ignore-re = [
     # citation keys

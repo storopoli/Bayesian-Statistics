@@ -1,7 +1,7 @@
 #import "@preview/polylux:0.4.0": *
 #import "theme.typ": *
 #import "utils.typ": *
-#import "vendor/plotst/lib.typ": axis, bar_chart, plot as pplot, scatter_plot
+#import "@preview/cetz:0.5.2": canvas; #import "@preview/cetz-plot:0.1.4": plot
 
 #new-section-slide("Ordinal Regression")
 
@@ -145,26 +145,31 @@
       (0.10, 5),
       (0.07, 6),
     )
-    #let x_axis = axis(
-      min: 0,
-      max: 6.1,
-      step: 1,
-      location: "bottom",
-      helper_lines: false,
-      title: "values",
+    #canvas(
+      length: 0.9cm,
+      {
+        plot.plot(
+          size: (22, 9),
+          x-label: "values",
+          y-label: "PMF",
+          x-tick-step: none,
+          x-ticks: (1, 2, 3, 4, 5, 6),
+          y-tick-step: 0.1,
+          y-grid: true,
+          x-min: 0,
+          x-max: 7,
+          y-min: 0,
+          y-max: 0.46,
+          {
+            plot.add-bar(
+              data.map(((y, x)) => (x, y)),
+              bar-width: 0.7,
+              style: (fill: julia-purple, stroke: black + 0.5pt),
+            )
+          },
+        )
+      },
     )
-    #let y_axis = axis(
-      min: 0,
-      max: 0.46,
-      step: 0.1,
-      location: "left",
-      show_markings: true,
-      helper_lines: true,
-      value_formatter: "{:.1}",
-      title: "PMF",
-    )
-    #let pl = pplot(data: data, axes: (x_axis, y_axis))
-    #bar_chart(pl, 80%, bar_width: 70%, caption: none)
   ]
 ]
 
@@ -179,26 +184,31 @@
         (0.93, 5),
         (1.00, 6),
       )
-      #let x_axis = axis(
-        min: 0,
-        max: 6.1,
-        step: 1,
-        location: "bottom",
-        helper_lines: false,
-        title: "values",
+      #canvas(
+        length: 0.9cm,
+        {
+          plot.plot(
+            size: (10, 8.5),
+            x-label: "values",
+            y-label: "CDF",
+            x-tick-step: none,
+            x-ticks: (1, 2, 3, 4, 5, 6),
+            y-tick-step: 0.1,
+            y-grid: true,
+            x-min: 0,
+            x-max: 7,
+            y-min: 0,
+            y-max: 1.2,
+            {
+              plot.add-bar(
+                data.map(((y, x)) => (x, y)),
+                bar-width: 0.7,
+                style: (fill: julia-purple, stroke: black + 0.5pt),
+              )
+            },
+          )
+        },
       )
-      #let y_axis = axis(
-        min: 0,
-        max: 1.2,
-        step: 0.1,
-        location: "left",
-        show_markings: true,
-        helper_lines: true,
-        value_formatter: "{:.1}",
-        title: "CDF",
-      )
-      #let pl = pplot(data: data, axes: (x_axis, y_axis))
-      #bar_chart(pl, 80%, bar_width: 70%, caption: none)
     ]
   ][
     #align(center)[
@@ -210,26 +220,34 @@
         (5, 2.58669),
         (6, 10.0),
       )
-      #let x_axis = axis(
-        min: 0,
-        max: 6.1,
-        step: 1,
-        location: "bottom",
-        helper_lines: false,
-        title: "values",
+      #canvas(
+        length: 0.9cm,
+        {
+          plot.plot(
+            size: (10, 8.5),
+            x-label: "values",
+            y-label: "log-cumulative-odds",
+            x-tick-step: none,
+            x-ticks: (1, 2, 3, 4, 5, 6),
+            y-tick-step: 1,
+            y-grid: true,
+            x-min: 0,
+            x-max: 7,
+            y-min: -3,
+            y-max: 3,
+            {
+              // the last value (+oo) lies outside the y-axis range
+              plot.add(
+                data.filter(((x, y)) => y <= 3),
+                mark: "square",
+                mark-size: 0.15,
+                style: (stroke: none),
+                mark-style: (fill: black, stroke: black),
+              )
+            },
+          )
+        },
       )
-      #let y_axis = axis(
-        min: -3,
-        max: 3,
-        step: 1,
-        location: "left",
-        show_markings: true,
-        helper_lines: true,
-        value_formatter: "{:.1}",
-        title: "log-cumulative-odds",
-      )
-      #let pl = pplot(data: data, axes: (x_axis, y_axis))
-      #scatter_plot(pl, 80%, stroke: 4pt, caption: none)
       #text(size: 14pt)[(the last value is $+oo$)]
     ]
   ]
