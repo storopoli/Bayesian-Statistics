@@ -285,7 +285,7 @@
 
 #slide(title: [MCMC Algorithms -- Metropolis-Hastings])[
   These are the first MCMC algorithms. They use an *acceptance/rejection rule for
-  the proposals*. They are characterized by proposals originated from a random
+  the proposals*. In their simplest form, the proposals originate from a random
   walk in the parameter space. The *Gibbs algorithm* is a *special case* of MH in
   which the proposal is the full conditional distribution, so every proposal is
   accepted @gelmanIterativeNonIterativeSimulation1992.
@@ -301,9 +301,9 @@
 #slide(title: [MCMC Algorithms -- Hamiltonian Monte Carlo])[
   The current most efficient MCMC algorithms. They try to *avoid the random walk
   behavior by introducing an auxiliary vector of momenta
-  using Hamiltonian dynamics*. The proposals are "guided" to higher density
-  regions of the sample space. This makes *HMC orders of magnitude more
-  efficient when compared to MH and Gibbs*.
+  using Hamiltonian dynamics*. The proposals land far away from the current
+  state and are still accepted with high probability. This makes *HMC orders of
+  magnitude more efficient when compared to MH and Gibbs*.
 
   #v(2em)
 
@@ -327,9 +327,9 @@
       an acceptance/rejection rule to converge to the target distribution.
 
       Metropolis algorithm uses a "proposal distribution"
-      $J_t (bold(θ)^*)$
-      to define the next values of the distribution
-      $P^*(bold(θ)^* | "data")$. This distribution must be symmetric:
+      $J_t (bold(θ)^* | bold(θ)^(t-1))$
+      to propose the next value $bold(θ)^*$ given the current one
+      $bold(θ)^(t-1)$. This distribution must be symmetric:
 
       $
         J_t (bold(θ)^* | bold(θ)^(t-1)) = J_t (bold(θ)^(t-1) | bold(θ)^(*))
@@ -364,6 +364,22 @@
       of the two probabilities,
       $P(bold(θ)_"proposed" | bold(y)) \/ P(bold(θ)_"current" | bold(y))$.
   ]
+]
+
+#slide(title: [Metropolis Algorithm -- No Need for $P("data")$])[
+  The denominator of Bayes' theorem, $P(bold(y))$, is the same for the proposed
+  and for the current parameters. Hence, it cancels in the ratio:
+
+  $
+    P(bold(θ)_"proposed" | bold(y)) / (P(bold(θ)_"current" | bold(y)))
+    = (P(bold(y) | bold(θ)_"proposed") dot P(bold(θ)_"proposed")) / (P(bold(y) | bold(θ)_"current") dot P(bold(θ)_"current"))
+  $
+
+  #v(1em)
+
+  This is why MCMC only needs the *likelihood and the prior*, and never the
+  intractable integral $P("data")$. The same happens in all the algorithms that
+  follow.
 ]
 
 #slide(title: [Metropolis Algorithm])[
@@ -484,26 +500,31 @@
 ]
 
 #slide(title: [Limitations of the Metropolis Algorithms])[
-  The limitations of the Metropolis-Hastings algorithms are mainly
-  *computational*:
+  #text(size: 18pt)[
+    The limitations of the Metropolis-Hastings algorithms are mainly
+    *computational*:
 
-  - with the proposals randomly generated, it can take a large number of iterations
-    for the Markov chain to enter regions of high posterior density.
+    - with the proposals randomly generated, it can take a large number of iterations
+      for the Markov chain to enter regions of high posterior density.
 
-  - even highly-efficient MH algorithms sometimes accept less than 25% of the
-    proposals @robertsWeakConvergenceOptimal1997 @beskosOptimalTuningHybrid2013.
+    - to have proposals accepted, the random-walk steps must be small (even a
+      well-tuned MH algorithm accepts only about 25% of them), so consecutive
+      samples are highly correlated and the chain explores the posterior slowly
+      @robertsWeakConvergenceOptimal1997 @beskosOptimalTuningHybrid2013.
 
-  - in lower-dimensional contexts, higher computational power can compensate the low
-    efficiency up to a point. But in higher-dimensional (and higher-complexity)
-    modeling situations, higher computational power alone is rarely sufficient to
-    overcome the low efficiency.
+    - in lower-dimensional contexts, higher computational power can compensate the low
+      efficiency up to a point. But in higher-dimensional (and higher-complexity)
+      modeling situations, higher computational power alone is rarely sufficient to
+      overcome the low efficiency.
+  ]
 ]
 
 #slide(title: [Gibbs Algorithm])[
   #side-by-side(columns: (4fr, 1fr))[
-    To circumvent Metropolis' low acceptance rate, the Gibbs algorithm was
-    conceived. Gibbs *does not have an acceptance/rejection rule* for the Markov chain
-    state change: *all proposals are accepted!*
+    When we can sample each parameter from its distribution conditioned on all
+    the others, we can use the Gibbs algorithm. Gibbs *does not have an
+    acceptance/rejection rule* for the Markov chain state change: *all proposals
+    are accepted!*
 
     The Gibbs algorithm is named after the physicist Josiah Willard Gibbs, in
     reference to an analogy between the sampling algorithm and statistical physics
@@ -575,7 +596,7 @@
 
 #slide(title: [Hamiltonian Monte Carlo (HMC)])[
   #side-by-side(columns: (4fr, 1fr))[
-    Metropolis' low acceptance rate and Gibbs' low performance in multidimensional
+    Metropolis' random-walk behavior and Gibbs' low performance in multidimensional
     problems (where the posterior geometry is highly complex) made a new class of
     MCMC algorithms to emerge.
 
@@ -589,20 +610,21 @@
 
 #slide(title: [HMC Algorithm])[
   #text(size: 18pt)[
-    HMC algorithm is an adaptation of the MH algorithm, and employs a guidance
-    scheme to the generation of new proposals. It boosts the acceptance rate, and,
+    HMC algorithm is an adaptation of the MH algorithm, and replaces the random
+    walk by trajectories to generate new proposals. It proposes values far away
+    from the current state that are still accepted with high probability, and,
     consequently, has a better efficiency.
 
-    More specifically, HMC uses the gradient of the posterior's log density to guide
-    the Markov chain to higher density regions of the sample space, where most of
-    the samples are sampled:
+    More specifically, HMC uses the gradient of the posterior's log density to
+    simulate the trajectory of a particle that moves over the posterior, without
+    leaving the regions where most of the posterior probability is:
 
     $
       ∇_bold(θ) log P(bold(θ) | bold(y))
     $
 
-    As a result, a Markov chain that uses a well-adjusted HMC algorithm will accept
-    proposals with a much higher rate than if using the MH algorithm
+    As a result, a Markov chain that uses a well-adjusted HMC algorithm needs far
+    fewer iterations to explore the posterior than if using the MH algorithm
     @robertsWeakConvergenceOptimal1997 @beskosOptimalTuningHybrid2013.
   ]
 ]
@@ -615,8 +637,9 @@
   #v(2em)
 
   Soon after, HMC was applied to statistical problems by
-  #cite(<nealImprovedAcceptanceProcedure1994>, form: "prose"), and it later became
-  known in statistics as Hamiltonian Monte Carlo.
+  #cite(<nealBayesianLearningNeural1996>, form: "prose"), in his work on Bayesian
+  neural networks, and it later became known in statistics as Hamiltonian Monte
+  Carlo.
 
   #v(2em)
 
@@ -647,9 +670,9 @@
     $
 
     HMC uses a proposal distribution that changes depending on the Markov chain
-    current state. HMC finds the direction where the posterior density increases,
-    the *gradient*, and alters the proposal distribution towards the gradient
-    direction.
+    current state. It draws a random momentum $bold(φ)$ and moves $bold(θ)$ along a
+    trajectory, which the *gradient* of the posterior's log density bends at
+    every step.
 
     The probability of the Markov chain to change its state in HMC is defined as:
 
@@ -667,7 +690,8 @@
 
   #v(2em)
 
-  To keep things computationally simple, we use a *diagonal* mass matrix $bold(M)$.
+  To keep things computationally simple, we usually use a *diagonal* mass matrix
+  $bold(M)$ (the default in Stan and Turing).
   This means that the components of $bold(φ)$ are independent, each one having a
   normal distribution:
 
@@ -791,7 +815,8 @@
 
     #v(1em)
 
-    More specifically, the leapfrog integrator allows only a constant $ε$.
+    More specifically, the leapfrog integrator uses the same $ε$ for the whole
+    trajectory.
 
     #v(1em)
 
@@ -807,7 +832,7 @@
 ]
 
 #slide(title: [No-U-Turn-Sampler (NUTS)])[
-  In HMC, we can adjust $ε$ during the algorithm runtime. But, for $L$, we need to
+  In HMC, we can adapt $ε$ automatically during warmup. But, for $L$, we need to
   "dry run" the HMC sampler to find a good candidate value for $L$.
 
   #v(2em)
@@ -862,22 +887,32 @@
 
     #figure(
       image("images/mcmc/nuts.jpg", height: 40%),
-      caption: [NUTS growing leaf nodes forward],
+      caption: [
+        NUTS doubling the trajectory forward and backward, from
+        #cite(<hoffman2014no>, form: "prose")
+      ],
     )
   ]
 ]
 
 #slide(title: [No-U-Turn-Sampler (NUTS)])[
-  #v(2em)
+  #v(1em)
 
   NUTS also uses a procedure called Dual Averaging @nesterov2009primal to adapt
   the step-size $ε$ during warmup.
 
-  #v(2em)
+  #v(1em)
 
   $ε$ (and the mass matrix $bold(M)$) is then kept fixed during sampling, while
   the number of steps $L$ is chosen dynamically at every iteration by the
   no-U-turn criterion.
+
+  #v(1em)
+
+  Stan and Turing implement a later variant, which picks the next state from
+  the trajectory by multinomial sampling
+  @betancourtConceptualIntroductionHamiltonian2017 instead of the slice sampling
+  of the original algorithm.
 ]
 
 #slide(title: [NUTS Algorithm])[
@@ -1051,7 +1086,8 @@
   ]:
   #v(2em)
 
-  - *target average acceptance statistic* ($δ$, a.k.a. `adapt_delta`): 0.65
+  - *target average acceptance statistic* ($δ$): 0.65 (this course uses 0.8 or
+    more)
 
   - *max tree depth* (in powers of $2$): 10 (at most $2^(10) - 1 = 1023$ leapfrog steps)
 ]
@@ -1073,17 +1109,17 @@
 ]
 
 #slide(title: [Convergence Metrics])[
-  #v(2em)
-
   We have some options on how to measure if the Markov chains converged to the
   target distribution, i.e. if they are "reliable":
 
-  #v(2em)
+  #v(1em)
 
   - *Effective Sample Size* (ESS): an approximation of the "number of independent
-    samples" generated by a Markov chain.
+    samples" generated by a Markov chain. Stan and Turing report it for the
+    center of the posterior (*bulk-ESS*, the reliability of means and medians)
+    and for its tails (*tail-ESS*, the reliability of quantiles and intervals).
 
-  #v(2em)
+  #v(1em)
 
   - $hat(R)$ (*Rhat*): potential scale reduction factor, a metric to measure if the
     Markov chain have mixed, and, potentially, converged.
@@ -1100,27 +1136,28 @@
 
   - $n$: total samples per Markov chain (discarding warmup).
 
-  - $hat(ρ)_t$: an autocorrelation estimate.
+  - $hat(ρ)_t$: an autocorrelation estimate at lag $t$.
 
   - $T$: the first odd positive integer for which $hat(ρ)_(T+1) + hat(ρ)_(T+2)$ is
     negative.
 ]
 
 #slide(title: [Convergence Metrics -- Rhat @gelman2013bayesian])[
-  #text(size: 18pt)[
+  #text(size: 17pt)[
     $ hat(R) = sqrt((hat("var")^+ (ψ | y)) / W) $
 
     where $hat("var")^+ (ψ | y)$ is the estimated marginal posterior variance of a
     certain parameter $ψ$.
 
     We calculate it by using a weighted sum of the within-chain $W$
-    and between-chain $B$ variances:
+    and between-chain $B$ variances, with $n$ samples per chain:
     $ hat("var")^+ (ψ | y) = (n - 1) / n W + 1 / n B $
 
     Intuitively, the value is $1.0$ if all chains are totally convergent.
 
-    As a heuristic, if $hat(R) > 1.01$, you need to worry because probably the
-    chains have not converged adequately.
+    As a heuristic, if $hat(R) > 1.01$
+    @vehtariRankNormalizationFoldingLocalization2021, you need to worry because
+    probably the chains have not converged adequately.
   ]
 ]
 
@@ -1142,10 +1179,27 @@
   ]
 ]
 
+#slide(title: [Divergent Transitions])[
+  HMC and NUTS have one more diagnostic, which Metropolis and Gibbs do not have.
+
+  #v(1em)
+
+  A *divergent transition* happens when the leapfrog integrator, with its
+  step-size $ε$, cannot follow the Hamiltonian trajectory, and the simulated
+  energy drifts far away from its initial value. This happens in regions where
+  the posterior has *high curvature*, such as the neck of a funnel.
+
+  #v(1em)
+
+  Divergences matter because the sampler *does not explore these regions
+  properly*, and this *biases the posterior estimates*. Even a few of them deserve
+  attention.
+]
+
 #slide(title: [
   Stan's Warning Messages
   #footnote[
-    also see #link("https://mc-stan.org/misc/warnings.html")[Stan's #text(fill: julia-red)[warnings] guide].
+    also see #link("https://mc-stan.org/learn-stan/diagnostics-warnings.html")[Stan's #text(fill: julia-red)[warnings] guide].
   ]
 ])[
   #fit-to-height(1fr, prescale-width: 120%)[
@@ -1205,8 +1259,11 @@
 
   #v(2em)
 
-  And the standard settings (Stan: *2,000 iterations, half of them warmup, and 4
-  chains*) are usually enough.
+  And the standard settings (*2,000 iterations, half of them warmup, and 4
+  chains* #footnote[
+    the defaults of RStan, CmdStanR and CmdStanPy. CmdStan, which the examples of
+    this course use, runs a single chain unless we ask for more.
+  ]) are usually enough.
 ]
 
 #slide(title: [What To Do If the Markov Chains Do Not Converge?])[
@@ -1233,9 +1290,10 @@
 
   Here listed in increasing complexity:
 
-  1. *Increase the number of iterations and chains*: try first increasing the number
-    of iterations, then try increasing the number of chains. (remember that Stan's
-    default is 2,000 iterations, half of them warmup, and 4 chains).
+  1. *Increase the number of iterations*: a low ESS, or an $hat(R)$ slightly above
+    the threshold, can be fixed by running the chains for longer (remember that
+    the usual default is 2,000 iterations, half of them warmup, and 4 chains).
+    This does not fix divergent transitions.
 ]
 
 #slide(title: [What To Do If the Markov Chains Do Not Converge?])[
@@ -1249,8 +1307,9 @@
     $0.9$, $0.95$, $0.99$) is more conservative, at the cost of smaller step sizes
     and longer run times.
 
-  3. *Model reparameterization*: reparameterize from a centered parameterization
-    (CP) to a non-centered parameterization (NCP).
+  3. *Model reparameterization*: switch between the centered parameterization
+    (CP) and the non-centered parameterization (NCP). NCP works better when the
+    data say little about each group, CP when there is plenty of data per group.
 ]
 
 #slide(title: [What To Do If the Markov Chains Do Not Converge?])[

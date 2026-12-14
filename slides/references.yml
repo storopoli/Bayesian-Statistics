@@ -1432,6 +1432,20 @@ nauFinettiWasRight2001:
     issue: 2
     volume: 51
 
+nealBayesianLearningNeural1996:
+  type: book
+  title: Bayesian Learning for Neural Networks
+  author: Neal, Radford M.
+  date: 1996
+  publisher: Springer
+  location: New York
+  serial-number:
+    doi: 10.1007/978-1-4612-0745-0
+  parent:
+    type: anthology
+    title: Lecture Notes in Statistics
+    volume: 118
+
 neal2011mcmc:
   type: anthos
   title: "{MCMC} Using {Hamiltonian} Dynamics"
@@ -1816,6 +1830,25 @@ vanravenzwaaijSimpleIntroductionMarkov2018:
     publisher: "{Springer New York LLC}"
     issue: 1
     volume: 25
+
+vehtariRankNormalizationFoldingLocalization2021:
+  type: article
+  title: "Rank-Normalization, Folding, and Localization: An Improved $hat(R)$ for Assessing Convergence of {MCMC}"
+  author:
+    - Vehtari, Aki
+    - Gelman, Andrew
+    - Simpson, Daniel
+    - Carpenter, Bob
+    - Bürkner, Paul-Christian
+  date: 2021
+  page-range: 667–718
+  serial-number:
+    doi: 10.1214/20-BA1221
+  parent:
+    type: periodical
+    title: Bayesian Analysis
+    issue: 2
+    volume: 16
 
 vehtari2024pareto:
   type: article

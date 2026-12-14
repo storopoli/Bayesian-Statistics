@@ -26,6 +26,12 @@
 
   Poisson regression is used when our dependent variable can only take *non-negative integer
   values*, usually in the context of *count data*.
+
+  #v(2em)
+
+  The Poisson distribution has a single parameter $λ$, which is both its *mean
+  and its variance*. Poisson regression thus assumes that the variance of
+  $bold(y)$ grows with its expected value.
 ]
 
 #slide(title: [What is Poisson Regression?])[
@@ -98,13 +104,13 @@
   *Poisson likelihood function* uses an intercept $α$ and coefficients $bold(β)$,
   however these are "exponentiated" ($e^x$):
 
-  #v(1em)
-
   $
     bold(y) & tilde "Poisson"(e^((α + bold(X) bold(β)))) \
           α & tilde "Normal"(μ_α, σ_α) \
     bold(β) & tilde "Normal"(μ_(bold(β)), σ_(bold(β)))
   $
+
+  The code of this course uses $"Student"(ν = 3, 0, 2.5)$ for $α$ and $bold(β)$.
 ]
 
 #slide(title: [Interpreting the Coefficients])[
@@ -138,6 +144,25 @@
   #v(1em)
 
   It becomes a *"weighted product"*. $e^(β_j)$ is a rate ratio: the
-  multiplicative change in the expected count for a one-unit increase in $x_j$.
+  multiplicative change in the expected count for a one-unit increase in $x_j$
+  (one standard deviation, if $x_j$ was standardized), holding the other
+  variables fixed.
+]
+
+#slide(title: [Exposure])[
+  Counts often come from units observed for different lengths of time, areas or
+  population sizes: their *exposure* $u_i$.
+
+  #v(1em)
+
+  The usual model then describes the *rate* $λ_i \/ u_i$, by adding $log(u_i)$
+  as an *offset*, a predictor whose coefficient is fixed at $1$:
+
+  $
+    log(λ_i) = log(u_i) + α + bold(X)_i bold(β)
+  $
+
+  To keep the code simple, the example of this course does not use an offset: the
+  exposure enters as one more standardized predictor.
 ]
 

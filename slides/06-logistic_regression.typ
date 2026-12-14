@@ -182,7 +182,7 @@
 
   - *binomial likelihood* --
     *discrete and non-negative* dependent variable $bold(y)$
-    which results from $k$ successes in $n$ independent Bernoulli trials.
+    which results from the number of successes in $n$ independent Bernoulli trials.
 ]
 
 #slide(title: [Bernoulli Likelihood])[
@@ -203,11 +203,13 @@
     - $α$ -- intercept (also called constant).
     - $bold(β)$ -- coefficient vector.
     - $bold(X)$ -- data matrix.
+
+    The code of this course uses $"Student"(ν = 3, 0, 2.5)$ for $α$ and $bold(β)$.
   ]
 ]
 
 #slide(title: [Binomial Likelihood])[
-  #text(size: 16pt)[
+  #text(size: 15pt)[
     $
       bold(y) & tilde "Binomial"(n, p) \
       p & = "logistic"(α + bold(X) bold(β)) quad "or" quad Φ(α + bold(X) bold(β)) \
@@ -224,6 +226,8 @@
     - $α$ -- intercept (also called constant).
     - $bold(β)$ -- coefficient vector.
     - $bold(X)$ -- data matrix.
+
+    The code of this course uses $"Student"(ν = 3, 0, 2.5)$ for $α$ and $bold(β)$.
   ]
 ]
 
@@ -244,6 +248,11 @@
 
   Specifically, we need to undo the logistic transformation. We are looking for
   its inverse function.
+
+  #v(3em)
+
+  What follows holds for the logistic function only. With the standard normal
+  CDF $Φ$ (probit), the coefficients are not logodds.
 ]
 
 #slide(title: [Probability versus Odds])[

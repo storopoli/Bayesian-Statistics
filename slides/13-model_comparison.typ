@@ -125,7 +125,8 @@
 ]
 
 #slide(title: [Predictive Accuracy])[
-  With current computational power, we do not need approximations #footnote[AIC, DIC etc.].
+  With current computational power, we do not need information criteria that
+  rely on a point estimate #footnote[AIC, DIC etc.].
 
   #v(2em)
 
@@ -251,9 +252,10 @@
 ]
 
 #slide(title: [Importance Sampling])[
-  If the $N$ samples are conditionally independent #footnote[
-    that is, they are independent if conditioned on the model's parameters, which is
-    a basic assumption in any Bayesian (and frequentist) model
+  If the $N$ observations are conditionally independent #footnote[
+    that is, they are independent if conditioned on the model's parameters. This
+    holds for the models of this course, but not, for example, for time-series or
+    spatial models.
   ]
   @gelfand1992model, we can compute LOO with $bold(θ)^s$ posterior samples
   $P(θ | y)$ using *importance weights*:
@@ -332,5 +334,25 @@
     In practice, $hat(k) < min(1 - 1 / log_(10) S, 0.7)$ is good;
     $0.7 <= hat(k) < 1$ is unreliable and $hat(k) >= 1$ very bad
     @vehtari2024pareto.
+  ]
+]
+
+#slide(title: [Comparing Models])[
+  #text(size: 18pt)[
+    We compare models by their $hat(op("elpd"))$: *the higher, the better* the
+    expected predictive accuracy.
+
+    The comparison tables report the difference between each model and the best
+    one (`elpd_diff`), along with the standard error of that difference
+    (`se_diff`):
+
+    - a difference that is small compared with its standard error, or smaller
+      than about $4$, is no evidence that one of the models predicts better #footnote[
+        see the #link("https://users.aalto.fi/~ave/CV-FAQ.html")[Cross-validation FAQ]
+        by Aki Vehtari.
+      ].
+
+    - mind the sign: R's `loo_compare` reports the worse models with a negative
+      difference, whereas Julia's `compare` reports them with a positive one.
   ]
 ]

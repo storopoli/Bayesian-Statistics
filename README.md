@@ -51,7 +51,8 @@ Along with slides for the content, this repository also holds Stan code and also
 Stan and Turing represent, respectively, the present and future of [probabilistic programming](https://en.wikipedia.org/wiki/Probabilistic_programming) languages.
 
 All model files are tested in [GitHub Actions](https://github.com/storopoli/Bayesian-Statistics/actions/workflows/models.yml)
-against the latest Stan and Julia/Turing versions.
+against the Stan and Julia/Turing versions pinned in [`flake.lock`](flake.lock) and [`turing/Project.toml`](turing/Project.toml),
+which are updated regularly.
 
 ### Stan
 
@@ -120,18 +121,22 @@ From a local clone, `nix build` does the same.
 
 For development, `nix develop` drops you into a shell with
 [Typst](https://typst.app) (plus `typstyle`, `tinymist`, `typst-live` and `hayagriva`),
-[CmdStan](https://mc-stan.org/users/interfaces/cmdstan) and
+[CmdStan](https://mc-stan.org/docs/cmdstan-guide/) and
 [Julia](https://julialang.org) (with `JULIA_PROJECT` set to [`turing/`](turing/)),
 and the fonts used by the slides.
 Inside it you can, for example, run:
 
 ```shell
 typst watch slides/slides.typ  # rebuild the slides on every change
+stan stan/02-linear_regression  # compile a Stan model
+stan/02-linear_regression sample num_chains=4 data file=stan/kidiq.data.json  # run it
 julia -e 'using Pkg; Pkg.instantiate()'  # install the Turing dependencies
 julia turing/02-linear_regression-kidiq.jl  # run a Turing model
 ```
 
-`nix fmt` formats all files (Nix, Typst, Markdown, YAML, JSON)
+Run these from the root of the repository: the Julia project and the data files are found relative to it.
+
+`nix fmt` formats the Nix, Typst, Markdown, YAML and JSON files (not the Stan and Julia code)
 and `nix flake check` checks that they are formatted and runs [`typos`](https://github.com/crate-ci/typos).
 The lighter `nix develop .#stan` and `nix develop .#turing` shells (used in CI)
 provide only CmdStan or only Julia.
@@ -151,7 +156,7 @@ The references are divided in **books**, **papers**, **software**, and **dataset
   stories_. Cambridge University Press.
 - Brooks, S., Gelman, A., Jones, G., & Meng, X.-L. (2011). _Handbook
   of Markov Chain Monte Carlo_. CRC Press.
-  <http://books.google.com?id=qfRsAIKZ4rIC>
+  <https://books.google.com/books?id=qfRsAIKZ4rIC>
   - Geyer, C. J. (2011). Introduction to markov chain monte carlo.
     In S. Brooks, A. Gelman, G. L. Jones, & X.-L. Meng (Eds.),
     _Handbook of markov chain monte carlo_.
