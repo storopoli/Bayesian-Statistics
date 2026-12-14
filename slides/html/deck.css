@@ -1,0 +1,482 @@
+/* Styles of the HTML deck (html-deck.typ), in the colors of the slides
+   (slides/utils.typ) and of the MCMC animations page (mcmc/animations.css).
+
+   Reading mode (the default, and the only one without JavaScript): the
+   slides stacked in a column. Presenting mode (class `presenting` on the
+   root, set by deck.js): one slide at a time, scaled to fit the screen. */
+
+:root {
+  --purple: #9558b2;
+  --blue: #4063d8;
+  --text: #1b1b1b;
+  --muted: #555;
+  --tint: #f4eef7;
+  --page: #ece8ef;
+  /* The slides' pages are 841.89pt by 473.56pt. */
+  --ratio: 841.89 / 473.56;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Fira Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--page);
+}
+
+a {
+  color: var(--blue);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.inner,
+.toc {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* The bar at the top of every page. */
+
+header.bar {
+  background: var(--purple);
+  color: #fff;
+  padding: 1rem 0 1.25rem;
+}
+
+header.bar .inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  align-items: end;
+}
+
+header.bar a {
+  color: #fff;
+}
+
+header.bar .course,
+header.bar .meta {
+  grid-column: 1;
+  margin: 0;
+}
+
+header.bar h1 {
+  grid-column: 1;
+  margin: 0.25rem 0 0;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+header.bar .meta {
+  opacity: 0.9;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+header.bar .present {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--purple);
+  font-weight: 600;
+}
+
+header.bar .present:hover {
+  background: var(--tint);
+}
+
+header.bar .present[hidden] {
+  display: none;
+}
+
+/* The list of lectures on the index. */
+
+.toc h2 {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid var(--purple);
+  background: #fff;
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.toc li > a {
+  font-weight: 600;
+}
+
+.toc .meta {
+  color: var(--muted);
+}
+
+/* Reading mode: the slides in a column. */
+
+section.slide {
+  position: relative;
+  max-width: 64rem;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+  scroll-margin-top: 1rem;
+}
+
+.frame {
+  aspect-ratio: var(--ratio);
+  background: #fff;
+  border-radius: 0.3rem;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  overflow: hidden;
+  /* Only the slides near the screen are drawn. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 36rem;
+}
+
+.frame > svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* The logo of the header, drawn once for all slides (see `html-slide` in
+   theme.typ). */
+.frame {
+  position: relative;
+}
+
+.frame > .overlay {
+  position: absolute;
+  background: center / contain no-repeat;
+}
+
+/* The link to a slide, at its top right, in the page's margin. */
+.permalink {
+  position: absolute;
+  top: 0;
+  right: calc(100% - 1rem);
+  padding: 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.permalink:hover,
+.permalink:focus-visible {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+@media (max-width: 70rem) {
+  .permalink {
+    position: static;
+    display: block;
+    padding: 0;
+    text-align: right;
+  }
+}
+
+/* A slide whose body is HTML (the bibliography). */
+.slide.html > .slide-title,
+.slide.html > .slide-body {
+  padding: 1rem 1.5rem;
+  background: #fff;
+}
+
+.slide.html > .slide-title {
+  border-radius: 0.3rem 0.3rem 0 0;
+}
+
+.slide.html > .slide-body {
+  border-radius: 0 0 0.3rem 0.3rem;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
+
+.slide-title {
+  margin: 0;
+  border-bottom: 3px solid var(--purple);
+}
+
+.slide-body {
+  font-size: 1rem;
+}
+
+.slide-body ul {
+  padding: 0;
+}
+
+.slide-body li {
+  margin: 0 0 0.6rem;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+
+footer.site {
+  padding: 1.25rem 0 2rem;
+  border-top: 3px solid var(--purple);
+  color: var(--muted);
+  font-size: 0.95rem;
+  background: #fff;
+}
+
+footer.site p {
+  margin: 1rem 0 0;
+}
+
+nav.pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+nav.pages a {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+nav.pages .next {
+  margin-left: auto;
+  text-align: right;
+}
+
+nav.pages .dir {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+/* Footnotes that Typst lists at the end of an HTML page: the deck draws
+   them on their slides. */
+section[role="doc-endnotes"] {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  body {
+    font-size: 1rem;
+  }
+
+  header.bar h1 {
+    font-size: 1.5rem;
+  }
+
+  section.slide {
+    margin: 1rem auto;
+    padding: 0 0.5rem;
+  }
+
+  .slide.html > .slide-title,
+  .slide.html > .slide-body {
+    padding: 0.75rem;
+  }
+}
+
+/* Presenting mode: the current slide, as large as the screen allows, on
+   black. */
+
+.controls {
+  display: none;
+}
+
+.presenting,
+.presenting body {
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+.presenting header.bar,
+.presenting .toc,
+.presenting footer.site,
+.presenting .permalink {
+  display: none;
+}
+
+.presenting section.slide {
+  display: none;
+}
+
+.presenting section.slide.current {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: min(100vw, 100vh * var(--ratio));
+  width: min(100vw, 100dvh * var(--ratio));
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+
+.presenting .frame {
+  border-radius: 0;
+  box-shadow: none;
+  content-visibility: visible;
+}
+
+.presenting .slide.html.current {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: var(--ratio);
+  background: #fff;
+}
+
+.presenting .slide.html > * {
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0 3cqw;
+}
+
+.presenting .slide.html > .slide-title {
+  margin: 2cqw 0 1cqw;
+}
+
+.presenting .slide.html > .slide-body {
+  flex: 1;
+  overflow: auto;
+}
+
+.presenting .slide.html .slide-title {
+  font-size: 3.5cqw;
+}
+
+.presenting .slide.html .slide-body {
+  font-size: 1.6cqw;
+}
+
+/* At the bottom, in the middle: the footers of the slides have text at
+   their left and right ends. */
+.presenting .controls {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.95rem;
+  transition: opacity 0.3s;
+}
+
+.controls button {
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: #fff;
+}
+
+.controls svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.controls button:hover {
+  background: var(--purple);
+}
+
+.controls button[hidden] {
+  display: none;
+}
+
+.controls .counter {
+  min-width: 4.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* After a moment without moving the mouse, the controls and the cursor go
+   away. */
+.presenting.idle,
+.presenting.idle * {
+  cursor: none !important;
+}
+
+.presenting.idle .controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presenting .controls {
+    transition: none;
+  }
+}
+
+@media print {
+  header.bar,
+  footer.site,
+  .permalink,
+  .controls {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .frame {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

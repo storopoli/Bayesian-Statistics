@@ -5,6 +5,8 @@ Manifest.toml
 *.pdf
 # The MCMC animations page (slides/mcmc/animations.typ), a build output
 mcmc-animations.html
+# The HTML deck (slides/html-deck.typ), a build output
+slides-html/
 
 ### Nix ###
 .direnv/
