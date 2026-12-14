@@ -76,3 +76,25 @@ println(sort(combine(groupby(check, [:short_eruption, :short_wait]), nrow)))
 println(
     "waiting times with 0.1 < P(short wait) < 0.9: ", count(p -> 0.1 < p < 0.9, p_short)
 )
+
+# results (seed 123, target acceptance 0.8, 4 chains, 1000 warmup + 1000 sampling iterations):
+# 5×10 DataFrame
+#  Row │ param    mean       std        mcse         ess_bulk  ess_tail  rhat     q5         q50        q95
+#      │ VarName  Float64    Float64    Float64      Float64   Float64   Float64  Float64    Float64    Float64
+# ─────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────
+#    1 │ μ[1]     -1.19533   0.053594   0.00122097    1963.45   2065.07  1.0008   -1.28008   -1.1964    -1.10399
+#    2 │ μ[2]      0.674294  0.0391415  0.000606585   4162.92   3003.14  1.00048   0.608336   0.675171   0.736948
+#    3 │ σ[1]      0.442057  0.0420741  0.000868994   2361.32   2592.79  1.00043   0.37924    0.439116   0.51512
+#    4 │ σ[2]      0.437358  0.0306124  0.000584269   2759.08   2701.02  1.00204   0.390916   0.435226   0.490508
+#    5 │ w         0.363678  0.0307611  0.000532548   3315.35   2904.06  1.0007    0.312561   0.36318    0.414374
+# 4×3 DataFrame
+#  Row │ short_eruption  short_wait  nrow
+#      │ Bool            Bool        Int64
+# ─────┼───────────────────────────────────
+#    1 │          false       false    171
+#    2 │          false        true      4
+#    3 │           true       false      2
+#    4 │           true        true     95
+# waiting times with 0.1 < P(short wait) < 0.9: 13
+#
+# divergent transitions (all 4 chains): 0

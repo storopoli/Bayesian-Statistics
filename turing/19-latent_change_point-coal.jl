@@ -102,3 +102,24 @@ println(
     "largest difference to the exact posterior of s: ",
     maximum(abs.(p_s .- exact_change_point(D))),
 )
+
+# results (seed 123, target acceptance 0.8, 4 chains, 1000 warmup + 1000 sampling iterations):
+# 2×10 DataFrame
+#  Row │ param     mean      std       mcse        ess_bulk  ess_tail  rhat     q5       q50       q95
+#      │ VarName…  Float64   Float64   Float64     Float64   Float64   Float64  Float64  Float64   Float64
+# ─────┼───────────────────────────────────────────────────────────────────────────────────────────────────
+#    1 │ e         3.05772   0.28621   0.005142     3128.56   2533.33  1.00048  2.60562  3.0457    3.5495
+#    2 │ l         0.920685  0.115986  0.00193201   3537.36   2500.96  1.0001   0.73698  0.916095  1.11947
+# 5×2 DataFrame
+#  Row │ year   p_s
+#      │ Int64  Float64
+# ─────┼──────────────────
+#    1 │  1892  0.245821
+#    2 │  1891  0.184814
+#    3 │  1890  0.142741
+#    4 │  1893  0.0994732
+#    5 │  1888  0.0921054
+# posterior mean of the first year at the late rate: 1891.09387502508
+# largest difference to the exact posterior of s: 0.0012844077899316214
+#
+# divergent transitions (all 4 chains): 0

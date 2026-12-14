@@ -30,10 +30,18 @@ tea = oxen[:, :tea]
 # Stan model, and summed out of the likelihood in the model below.
 s = coalesce.(oxen[:, :s_obs], -1)
 
+# `Bernoulli(p)` throws an error when p is not between 0 and 1. With automatic
+# differentiation that can also happen at the bounds themselves: P(tea | ox) is
+# close to 1 here, and when a trajectory of NUTS overshoots, p_drink is rounded
+# to exactly 1 while its derivative is not exactly 0, which fails the check and
+# would stop the sampling. Without the check such a point only gets a
+# log-probability of -Inf, and NUTS rejects it.
+unchecked_bernoulli(p) = Bernoulli(p; check_args=false)
+
 # P(ox | tea) by Bayes' rule: σ * P(tea | ox) / P(tea)
 function prob_ox(tea, p_drink, p_cheat, σ)
-    ox = σ * pdf(Bernoulli(p_drink), tea)
-    no_ox = (1 - σ) * pdf(Bernoulli(p_cheat), tea)
+    ox = σ * pdf(unchecked_bernoulli(p_drink), tea)
+    no_ox = (1 - σ) * pdf(unchecked_bernoulli(p_cheat), tea)
     return ox / (ox + no_ox)
 end
 
@@ -53,13 +61,13 @@ end
             #   P(tea[n]) = σ * P(tea[n] | ox) + (1 - σ) * P(tea[n] | no ox)
             # on the log scale, a log-sum-exp (Stan's `log_mix`)
             Turing.@addlogprob! logaddexp(
-                log(σ) + logpdf(Bernoulli(p_drink), tea[n]),
-                log1p(-σ) + logpdf(Bernoulli(p_cheat), tea[n]),
+                log(σ) + logpdf(unchecked_bernoulli(p_drink), tea[n]),
+                log1p(-σ) + logpdf(unchecked_bernoulli(p_cheat), tea[n]),
             )
         else
             # ox seen: both s[n] and tea[n] are data
-            s[n] ~ Bernoulli(σ)
-            tea[n] ~ Bernoulli(s[n] == 1 ? p_drink : p_cheat)
+            s[n] ~ unchecked_bernoulli(σ)
+            tea[n] ~ unchecked_bernoulli(s[n] == 1 ? p_drink : p_cheat)
         end
     end
 
