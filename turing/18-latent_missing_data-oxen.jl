@@ -99,3 +99,20 @@ println(
         :ox => mean => :share_with_ox,
     ),
 )
+
+# results (seed 123, target acceptance 0.8, 4 chains, 1000 warmup + 1000 sampling iterations):
+# 3×10 DataFrame
+#  Row │ param     mean      std        mcse         ess_bulk  ess_tail  rhat     q5        q50       q95
+#      │ VarName…  Float64   Float64    Float64      Float64   Float64   Float64  Float64   Float64   Float64
+# ─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────
+#    1 │ p_drink   0.930968  0.0443442  0.000728335   2870.42   1863.43  1.00039  0.846579  0.939956  0.986645
+#    2 │ p_cheat   0.374537  0.133134   0.00254309    2707.9    2530.01  1.00169  0.166045  0.367215  0.603971
+#    3 │ σ         0.743718  0.0669944  0.00120802    3048.46   2567.55  1.00194  0.629506  0.748     0.845361
+# 2×4 DataFrame
+#  Row │ tea    children  p_ox      share_with_ox
+#      │ Int64  Int64     Float64   Float64
+# ─────┼──────────────────────────────────────────
+#    1 │     0         4  0.244714       0.0
+#    2 │     1        17  0.876289       0.882353
+#
+# divergent transitions (all 4 chains): 0
