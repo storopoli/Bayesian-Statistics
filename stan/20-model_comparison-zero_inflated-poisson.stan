@@ -7,7 +7,7 @@
 // 2. treatment
 // 3. senior
 // 4. exposure2
-// loo_zero_inflated_neg_binomial <- zero_inflated_neg_binomial_fit$loo()
+// loo_zero_inflated_poisson <- zero_inflated_poisson_fit$loo()
 // loo_compare(loo_poisson, loo_neg_binomial, loo_zero_inflated_poisson, loo_zero_inflated_neg_binomial)
 data {
   int<lower=1> N;               // number of observations
@@ -19,24 +19,22 @@ parameters {
   real alpha;                   // intercept
   vector[K] beta;               // coefficients for independent variables
   real<lower=0, upper=1> gamma; // zero-inflation probability (P of a structural zero)
-  real<lower=0> phi;            // reciprocal dispersion (precision) of the negative binomial
 }
 model {
   // priors
   alpha ~ student_t(3, 0, 2.5);
   beta ~ student_t(3, 0, 2.5);
   gamma ~ beta(1, 1);
-  phi ~ gamma(0.01, 0.01);     // shape = rate = 0.01, heavy-tailed positive prior on phi
 
   // likelihood
   for (n in 1:N) {
     if (y[n] == 0) {
       target += log_sum_exp(bernoulli_lpmf(1 | gamma),
                             bernoulli_lpmf(0 | gamma) +
-                            neg_binomial_2_log_lpmf(y[n] | alpha + X[n] * beta, phi));
+                            poisson_log_lpmf(y[n] | alpha + X[n] * beta));
     } else {
       target += bernoulli_lpmf(0 | gamma) +
-                neg_binomial_2_log_lpmf(y[n] | alpha + X[n] * beta, phi);
+                poisson_log_lpmf(y[n] | alpha + X[n] * beta);
     }
   }
 }
@@ -46,38 +44,37 @@ generated quantities {
     if (y[n] == 0) {
       log_lik[n] = log_sum_exp(bernoulli_lpmf(1 | gamma),
                                bernoulli_lpmf(0 | gamma) +
-                               neg_binomial_2_log_lpmf(y[n] | alpha + X[n] * beta, phi));
+                               poisson_log_lpmf(y[n] | alpha + X[n] * beta));
     } else {
       log_lik[n] = bernoulli_lpmf(0 | gamma) +
-                   neg_binomial_2_log_lpmf(y[n] | alpha + X[n] * beta, phi);
+                   poisson_log_lpmf(y[n] | alpha + X[n] * beta);
     }
   }
 }
 // results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.8):
-// (table truncated to the key parameters: alpha, beta, gamma, phi)
-// Inference for Stan model: _17_model_comparison_zero_inflated_negative_binomial_model
+// (table truncated to the key parameters: alpha, beta, gamma)
+// Inference for Stan model: _20_model_comparison_zero_inflated_poisson_model
 // 4 chains: each with iter=1000; warmup=1000; thin=1; 1000 iterations saved.
 //
-// Warmup took (5.5, 4.3, 6.5, 5.2) seconds, 22 seconds total
-// Sampling took (5.0, 4.8, 5.1, 4.5) seconds, 19 seconds total
+// Warmup took (1.9, 1.8, 2.0, 2.0) seconds, 7.7 seconds total
+// Sampling took (2.0, 1.9, 2.4, 1.8) seconds, 8.1 seconds total
 //
 //                      Mean      MCSE    StdDev       MAD         5%        50%        95%  ESS_bulk  ESS_tail  ESS_bulk/s  R_hat
 //
-// lp__            -8.98e+02  4.94e-02  1.95e+00  1.76e+00  -9.02e+02  -8.98e+02  -8.96e+02      1640      2040        84.6   1.00
-// accept_stat__       0.834  6.28e-03  2.34e-01  8.67e-02      0.247      0.935       1.00      1657      2586        85.5   1.01
-// stepsize__          0.437       nan  3.58e-02  2.65e-02      0.403      0.425      0.495       nan       nan         nan    nan
-// treedepth__          2.97  3.18e-02  3.77e-01  0.00e+00       2.00       3.00       4.00       331      2931        17.1   1.02
-// n_leapfrog__         8.18  4.66e-01  3.23e+00  0.00e+00       7.00       7.00       15.0       124       128        6.41   1.03
+// lp__            -4.41e+03  4.27e-02  1.76e+00  1.61e+00  -4.41e+03  -4.41e+03  -4.40e+03      1724      2352         214   1.00
+// accept_stat__       0.917  1.37e-03  9.28e-02  6.65e-02      0.727      0.949       1.00      4735      4102         588   1.00
+// stepsize__          0.544       nan  1.18e-02  9.72e-03      0.529      0.542      0.562       nan       nan         nan    nan
+// treedepth__          2.80  7.16e-03  4.05e-01  0.00e+00       2.00       3.00       3.00      3268      3323         406   1.00
+// n_leapfrog__         6.65       nan  1.56e+00  0.00e+00       3.00       7.00       7.00       nan       nan         nan    nan
 // divergent__         0.000       nan  0.00e+00  0.00e+00      0.000      0.000      0.000       nan       nan         nan    nan
-// energy__              902  7.20e-02  2.69e+00  2.58e+00        898        901        906      1434      2025        74.0   1.00
+// energy__             4409  6.31e-02  2.47e+00  2.39e+00       4405       4408       4413      1557      2510         193   1.00
 //
-// alpha            2.90e+00  2.33e-03  1.28e-01  1.24e-01   2.70e+00   2.90e+00   3.11e+00      3083      2366         159  0.999
-// beta[1]          9.25e-01  3.29e-03  1.82e-01  1.81e-01   6.47e-01   9.12e-01   1.24e+00      3190      2848         165   1.00
-// beta[2]         -3.67e-01  2.06e-03  1.23e-01  1.21e-01  -5.75e-01  -3.65e-01  -1.70e-01      3570      2627         184   1.00
-// beta[3]         -1.44e-01  2.11e-03  1.24e-01  1.24e-01  -3.44e-01  -1.46e-01   6.51e-02      3514      2320         181   1.00
-// beta[4]          1.88e-01  3.87e-03  2.01e-01  2.03e-01  -1.13e-01   1.72e-01   5.33e-01      2992      1813         154   1.00
-// gamma            6.22e-02  1.24e-03  4.86e-02  4.69e-02   5.29e-03   5.07e-02   1.60e-01      1431      1692        73.9   1.00
-// phi              3.00e-01  1.10e-03  4.25e-02  3.80e-02   2.42e-01   2.94e-01   3.78e-01      1775      1248        91.6   1.00
+// alpha            3.41e+00  2.30e-04  1.47e-02  1.44e-02   3.38e+00   3.41e+00   3.43e+00      4110      2812         511   1.00
+// beta[1]          3.87e-01  9.75e-05  6.79e-03  6.73e-03   3.76e-01   3.87e-01   3.98e-01      4894      3542         608  1.000
+// beta[2]         -2.15e-01  1.57e-04  1.18e-02  1.15e-02  -2.35e-01  -2.15e-01  -1.96e-01      5728      2911         711   1.00
+// beta[3]         -7.71e-02  2.11e-04  1.55e-02  1.51e-02  -1.03e-01  -7.67e-02  -5.18e-02      5401      2823         671   1.00
+// beta[4]          3.25e-02  1.38e-04  1.14e-02  1.17e-02   1.36e-02   3.27e-02   5.12e-02      6938      3002         862   1.00
+// gamma            3.60e-01  3.85e-04  2.96e-02  2.95e-02   3.12e-01   3.60e-01   4.10e-01      5969      2987         741  1.000
 //
 // Samples were drawn using hmc with nuts.
 // diagnostics: 0 of 4000 divergent transitions; 0 of 4000 transitions hit max treedepth (10).

@@ -27,7 +27,7 @@
 15-hierarchical_varying_intercept-non_centered cheese.data.json adapt delta=0.9
 15-hierarchical_varying_intercept cheese.data.json
 16-hierarchical_varying_intercept_slope cheese_intercept.data.json
-17-model_comparison-negative_binomial roaches.data.json
-17-model_comparison-poisson roaches.data.json
-17-model_comparison-zero_inflated-negative_binomial roaches.data.json
-17-model_comparison-zero_inflated-poisson roaches.data.json
+20-model_comparison-negative_binomial roaches.data.json
+20-model_comparison-poisson roaches.data.json
+20-model_comparison-zero_inflated-negative_binomial roaches.data.json
+20-model_comparison-zero_inflated-poisson roaches.data.json

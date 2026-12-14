@@ -37,7 +37,7 @@ generated quantities {
 }
 // results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.8):
 // (table truncated to the key parameters: alpha, beta, phi)
-// Inference for Stan model: _17_model_comparison_negative_binomial_model
+// Inference for Stan model: _20_model_comparison_negative_binomial_model
 // 4 chains: each with iter=1000; warmup=1000; thin=1; 1000 iterations saved.
 //
 // Warmup took (1.6, 1.7, 1.6, 1.8) seconds, 6.7 seconds total
