@@ -11,6 +11,11 @@
 // Events: every transition of a chain is one or more events (see
 // `mcmc-events`). The first transitions of each chain are recorded in detail
 // and split into the steps of the algorithm; the rest are one event each.
+//
+// The animations (animations.typ) draw many overlays, so the functions below
+// take `compact: true` to draw dots as a few round-capped paths instead of
+// one circle each, which is much smaller in SVG. It changes the drawing, not
+// what it shows, and the slides leave it off.
 
 #import "@preview/cetz:0.5.2"
 #import "../utils.typ": julia-blue, julia-green, julia-purple, julia-red
@@ -164,14 +169,35 @@
     mark: arrow-of(momentum-color, faded),
   )
 }
-#let mark-leapfrog(points, color, faded: false, dash: none, head: false) = {
+// Opaque dots as one path of round-capped strokes, for `compact`. Each is
+// a stroke of (almost) zero length, which SVG draws as a dot; a stroke of
+// length zero would be dropped.
+#let compact-dots(points, color, radius: 0.06) = cetz.draw.merge-path(
+  join: false,
+  stroke: (paint: color, thickness: 2 * radius, cap: "round"),
+  fill: none,
+  for p in points {
+    let (x, y) = clamp(p)
+    cetz.draw.line((x, y), (x + 1e-12, y))
+  },
+)
+#let mark-leapfrog(
+  points,
+  color,
+  faded: false,
+  dash: none,
+  head: false,
+  compact: false,
+) = {
   cetz.draw.line(
     ..points.map(clamp),
     stroke: stroke-of(color, faded, dash: dash),
     mark: if head and not faded { arrow-of(color, faded) },
   )
   if not faded {
-    for p in points.slice(1) { dot(p, color, radius: 0.06) }
+    if compact { compact-dots(points.slice(1), color) } else {
+      for p in points.slice(1) { dot(p, color, radius: 0.06) }
+    }
   }
 }
 // HMC and NUTS: where a transition started.
@@ -213,9 +239,38 @@
   }
 }
 
+// NUTS: doubling `j` of transition `tr` from `from`, as a stretch of leapfrog
+// steps from the end of the tree that it extends.
+#let nuts-doubling(tr, from, j, faded: false, compact: false) = {
+  // Each doubling extends the tree from its forward or backward end.
+  let side(d) = if d.direction > 0 { "forward" } else { "backward" }
+  let ends = (forward: from, backward: from)
+  for d in tr.doublings.slice(0, j) { ends.insert(side(d), d.points.last()) }
+  let d = tr.doublings.at(j)
+  let discarded = d.outcome in ("subtree_uturn", "divergence")
+  mark-leapfrog(
+    (ends.at(side(d)),) + d.points,
+    if discarded { reject-color } else { sample-color },
+    faded: faded,
+    dash: if discarded { "dashed" } else { none },
+    // An arrowhead where the doubling ends shows its direction.
+    head: true,
+    compact: compact,
+  )
+}
+
 // What happened in transition `t`, up to and including `stage` (all of it
-// for `stage: none`).
-#let mechanics(name, t, stage: none, doubling: none, faded: false) = {
+// for `stage: none`). For HMC, `step` stops the trajectory after that many
+// leapfrog steps.
+#let mechanics(
+  name,
+  t,
+  stage: none,
+  doubling: none,
+  step: none,
+  faded: false,
+  compact: false,
+) = {
   let chain = traces.at(name)
   let tr = chain.transitions.at(t - 1)
   let from = chain.samples.at(t - 1)
@@ -240,9 +295,10 @@
     if upto >= 1 {
       let rejected = upto == 2 and not tr.accepted
       mark-leapfrog(
-        tr.path,
+        if step == none { tr.path } else { tr.path.slice(0, step + 1) },
         if rejected { reject-color } else { sample-color },
         faded: faded,
+        compact: compact,
       )
     }
     if upto == 2 {
@@ -255,21 +311,8 @@
       mark-momentum(from, tr.momentum)
     }
   } else if name == "nuts" {
-    // Each doubling extends the tree from its forward or backward end.
-    let ends = (forward: from, backward: from)
-    for (j, d) in tr.doublings.enumerate() {
-      if j + 1 > upto { break }
-      let side = if d.direction > 0 { "forward" } else { "backward" }
-      let discarded = d.outcome in ("subtree_uturn", "divergence")
-      mark-leapfrog(
-        (ends.at(side),) + d.points,
-        if discarded { reject-color } else { sample-color },
-        faded: faded,
-        dash: if discarded { "dashed" } else { none },
-        // An arrowhead where the doubling ends shows its direction.
-        head: true,
-      )
-      ends.insert(side, d.points.last())
+    for j in range(calc.min(upto, tr.doublings.len())) {
+      nuts-doubling(tr, from, j, faded: faded, compact: compact)
     }
     if not faded {
       mark-start(from)
@@ -286,7 +329,8 @@
 // - `trail`: also draw the details of up to this many earlier transitions,
 //   faded unless `fade-trail` is false;
 // - `path`: join the samples so far in order;
-// - `samples`: draw the samples so far as dots.
+// - `samples`: draw the samples so far as dots;
+// - `compact`: see the top of this file.
 #let mcmc-overlay(
   name,
   event,
@@ -294,6 +338,7 @@
   fade-trail: true,
   path: false,
   samples: true,
+  compact: false,
 ) = {
   let chain = traces.at(name)
   let t = event.transition
@@ -314,28 +359,74 @@
     }
     let detailed = chain.transitions.len()
     for s in range(calc.max(1, t - trail), calc.min(t, detailed + 1)) {
-      mechanics(name, s, faded: fade-trail)
+      mechanics(name, s, faded: fade-trail, compact: compact)
     }
     if t <= detailed and event.stage != "sample" {
-      mechanics(name, t, stage: event.stage, doubling: event.at(
-        "doubling",
-        default: none,
-      ))
+      mechanics(
+        name,
+        t,
+        stage: event.stage,
+        doubling: event.at("doubling", default: none),
+        step: event.at("step", default: none),
+        compact: compact,
+      )
     }
     mark-current(chain.samples.at(done))
   }
   (samples: if samples { visited } else { () }, drawing: drawing)
 }
 
+// For the animations: what a non-final event of a detailed HMC or NUTS
+// transition adds to the figure, on top of what the transition's earlier
+// events added, as an overlay. Together they draw what `mcmc-overlay` draws
+// for the event, in the same order (all leapfrog steps first). The momentum
+// draw adds the start, the momentum and the current state; a stretch of
+// leapfrog steps adds them (with `step`, only that step) and a doubling its
+// own steps.
+#let mcmc-piece(name, event) = {
+  let chain = traces.at(name)
+  let t = event.transition
+  let tr = chain.transitions.at(t - 1)
+  let from = chain.samples.at(t - 1)
+  let drawing = if event.stage == "momentum" {
+    mark-start(from)
+    mark-momentum(from, tr.momentum)
+    mark-current(from)
+  } else if event.stage == "trajectory" {
+    let k = event.at("step", default: none)
+    mark-leapfrog(
+      if k == none { tr.path } else { tr.path.slice(k - 1, k + 1) },
+      sample-color,
+      compact: true,
+    )
+  } else if event.stage == "doubling" {
+    nuts-doubling(tr, from, event.doubling, compact: true)
+  } else { panic("not a non-final HMC or NUTS event: " + repr(event)) }
+  // `above`: stack it above the leapfrog steps, as `mechanics` draws it.
+  (samples: (), drawing: drawing, above: event.stage == "momentum")
+}
+
+// An overlay with only what an animation frame adds for good: samples
+// `first` to `last` and, if `trail` is a transition, its details faded.
+// Unlike `mcmc-overlay`, it has no current state.
+#let mcmc-increment(name, first, last, trail: none) = (
+  samples: traces.at(name).samples.slice(first, last + 1),
+  drawing: if trail != none {
+    mechanics(name, trail, faded: true, compact: true)
+  },
+)
+
 // A figure of width `width`: the axes, the background (`background: true`)
-// and `overlay` (the result of `mcmc-overlay`, or none). `axes: false` keeps
-// the axes' space but leaves them blank, for an overlay drawn on its own.
+// and `overlay` (the result of `mcmc-overlay` or `mcmc-increment`, or none).
+// `axes: false` keeps the axes' space but leaves them blank, for an overlay
+// drawn on its own. `compact` draws the samples as in `compact-dots`.
 #let mcmc-figure(
   width: 8cm,
   background: true,
   overlay: none,
   axes: true,
   label-size: 13pt,
+  compact: false,
 ) = {
   let (x0, x1) = window.x
   let (y0, y1) = window.y
@@ -369,7 +460,32 @@
     )
     // The samples, as in `mark-sample`.
     let r = 0.08 * unit
-    let dots = if overlay != none {
+    let color = sample-color.transparentize(35%)
+    let to-box((x, y)) = ((x - x0) * unit, (y1 - y) * unit)
+    let dots = if overlay != none and compact {
+      // One path per group of samples. In a group no two dots overlap, so
+      // that overlapping (translucent) dots still darken as separate shapes.
+      let groups = ()
+      for (x, y) in overlay.samples {
+        let i = groups.position(g => g.all(((u, v)) => (
+          calc.pow(u - x, 2) + calc.pow(v - y, 2) >= calc.pow(2 * 0.08, 2)
+        )))
+        if i == none { groups.push(((x, y),)) } else {
+          groups.at(i).push((x, y))
+        }
+      }
+      for g in groups {
+        place(top + left, curve(
+          stroke: (paint: color, thickness: 2 * r, cap: "round"),
+          ..g
+            .map(p => {
+              let (u, v) = to-box(p)
+              (curve.move((u, v)), curve.line((u + 0.01pt, v)))
+            })
+            .flatten(),
+        ))
+      }
+    } else if overlay != none {
       for (x, y) in overlay.samples {
         place(
           top + left,
@@ -410,7 +526,7 @@
         if background { mcmc-background(unit) }
         if overlay != none {
           dots
-          layer(overlay.drawing)
+          if overlay.drawing != none { layer(overlay.drawing) }
         }
         if axes { ticks }
       },
