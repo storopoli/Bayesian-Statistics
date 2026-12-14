@@ -82,7 +82,7 @@
 ]
 
 #slide(title: "Linear Regression Assumptions")[
-  #v(3em)
+  #v(1em)
 
   - model error $ε$ is independent of $bold(X)$.
 
@@ -92,7 +92,8 @@
     - e.g. the increase from $1$ to $2$ is the same from $3$ to $4$. Generally
       violated when $bold(y)$ is ordinal-scaled.
 
-  - Observations are I.I.D #footnote[independent and identically distributed.].
+  - Model errors $ε$ are I.I.D #footnote[independent and identically distributed.]:
+    given $bold(X)$, the observations are independent and share the same $σ$.
 ]
 
 #slide(title: "Linear Regression Specification")[
@@ -108,6 +109,11 @@
     bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β)) \
           σ & tilde "Exponential"(λ_σ)
   $
+
+  #v(1em)
+
+  The code of this course uses $"Student"(ν = 3, 0, 2.5)$ for $α$ and $bold(β)$,
+  and $"Exponential"(1)$ for $σ$.
 ]
 
 #slide(title: "Linear Regression Specification")[
