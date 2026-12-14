@@ -24,9 +24,9 @@
 12-sparse_horseshoe_p_regression sparse_regression.data.json adapt delta=0.95
 13-sparse_finnish_horseshoe_regression sparse_regression.data.json adapt delta=0.99
 14-sparse_r2d2_regression sparse_regression.data.json
-15-hierarchical_varying_intercept-non_centered cheese.data.json adapt delta=0.99
+15-hierarchical_varying_intercept-non_centered cheese.data.json adapt delta=0.9
 15-hierarchical_varying_intercept cheese.data.json
-16-hierarchical_varying_intercept_slope cheese_intercept.data.json adapt delta=0.99
+16-hierarchical_varying_intercept_slope cheese_intercept.data.json
 17-model_comparison-negative_binomial roaches.data.json
 17-model_comparison-poisson roaches.data.json
 17-model_comparison-zero_inflated-negative_binomial roaches.data.json
