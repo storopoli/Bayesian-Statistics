@@ -21,7 +21,7 @@
 10-robust_zero_inflated_regression-poisson-optimized roaches.data.json
 10-robust_zero_inflated_regression-poisson roaches.data.json
 11-sparse_horseshoe_regression sparse_regression.data.json adapt delta=0.99
-12-sparse_horseshoe_p_regression sparse_regression.data.json adapt delta=0.95
+12-sparse_horseshoe_p_regression sparse_regression.data.json adapt delta=0.99
 13-sparse_finnish_horseshoe_regression sparse_regression.data.json adapt delta=0.99
 14-sparse_r2d2_regression sparse_regression.data.json
 15-hierarchical_varying_intercept-non_centered cheese.data.json adapt delta=0.9
