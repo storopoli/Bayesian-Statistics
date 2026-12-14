@@ -1,4 +1,11 @@
 // run with 4 chains and 2k iters.
+// esoph data: datasets/esoph.csv is an aggregated table, not one row per person.
+// Each of its 88 rows is one cell (age group x alcohol group x tobacco group)
+// with the number of people in it, split into cases (ncases) and controls
+// (ncontrols). The model needs one observation per person, so every row is
+// repeated by its cell count: 88 cells become N = 975 people (200 cases + 775
+// controls). Every cell has at least one person, so no row is lost.
+// esoph <- esoph[rep(seq_len(nrow(esoph)), esoph$ncases + esoph$ncontrols), ]
 // esoph$agegp <- ordered( # 6 levels
 //    esoph$agegp,
 //    levels=c("25-34", "35-44", "45-54", "55-64", "65-74", "75+"))
@@ -9,10 +16,12 @@
 // y <- as.numeric(ordered(
 //    esoph$tobgp,
 //    levels=c("0-9g/day", "10-19", "20-29", "30+")))
-// esoph data
 // beta[K] is:
 // 1. agegp
 // 2. alcgp
+// agegp and alcgp enter as integer level codes (1..6 and 1..4), which assumes
+// that every step from one level to the next has the same effect: the
+// equal-spacing assumption that the ordinal likelihood avoids for the outcome y.
 data {
   int<lower=1> N;                       // number of observations
   int<lower=1> K;                       // number of independent variables
@@ -32,28 +41,25 @@ model {
   // likelihood
   y ~ ordered_logistic_glm(X, beta, cutpoints);
 }
-// results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.8):
+// results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.8, random seed=123):
 // Inference for Stan model: _04_ordinal_regression_optimized_model
 // 4 chains: each with iter=1000; warmup=1000; thin=1; 1000 iterations saved.
 //
-// Warmup took (0.41, 0.50, 0.41, 0.54) seconds, 1.9 seconds total
-// Sampling took (0.41, 0.32, 0.31, 0.42) seconds, 1.5 seconds total
+//                      Mean      MCSE    StdDev       MAD         5%        50%       95%  ESS_bulk  ESS_tail  ESS_bulk/s  R_hat
 //
-//                      Mean      MCSE    StdDev       MAD         5%        50%        95%  ESS_bulk  ESS_tail  ESS_bulk/s  R_hat
+// lp__            -1.11e+03  3.76e-02  1.59e+00  1.46e+00  -1.12e+03  -1.11e+03 -1.11e+03      1840      2433         246   1.00
+// accept_stat__       0.933  1.44e-03  9.26e-02  3.88e-02      0.740      0.973      1.00      3784      4028         506   1.01
+// stepsize__          0.225       nan  1.56e-02  1.40e-02      0.201      0.228     0.244       nan       nan         nan    nan
+// treedepth__          3.80  9.96e-03  5.50e-01  0.00e+00       3.00       4.00      4.00      1530      3474         205   1.01
+// n_leapfrog__         15.8       nan  5.95e+00  0.00e+00       7.00       15.0      31.0       nan       nan         nan    nan
+// divergent__         0.000       nan  0.00e+00  0.00e+00      0.000      0.000     0.000       nan       nan         nan    nan
+// energy__             1117  5.77e-02  2.28e+00  2.09e+00       1114       1117      1122      1576      2371         211   1.00
 //
-// lp__            -1.24e+02  4.20e-02      1.64      1.43  -1.27e+02  -1.23e+02  -1.22e+02      1541      2415        1061   1.00
-// accept_stat__       0.936  1.32e-03  8.70e-02  3.87e-02      0.753      0.972       1.00      4545      4074        3128   1.00
-// stepsize__          0.224       nan  1.49e-02  1.33e-02      0.201      0.226      0.243       nan       nan         nan    nan
-// treedepth__          3.80  3.81e-02  5.94e-01  0.00e+00       3.00       4.00       4.00       201      3444         139   1.02
-// n_leapfrog__         16.1  1.46e+00  6.47e+00  0.00e+00       7.00       15.0       31.0      74.2      37.1        51.1   1.05
-// divergent__         0.000       nan  0.00e+00  0.00e+00      0.000      0.000      0.000       nan       nan         nan    nan
-// energy__              126  6.29e-02  2.32e+00  2.17e+00        123        126        131      1383      2181         952   1.00
-//
-// cutpoints[1]    -1.46e+00  1.50e-02     0.642     0.640  -2.52e+00  -1.45e+00  -4.47e-01      1820      2125        1253   1.00
-// cutpoints[2]    -2.49e-01  1.39e-02     0.625     0.612  -1.28e+00  -2.38e-01   7.76e-01      2006      2314        1381   1.00
-// cutpoints[3]     8.40e-01  1.40e-02     0.627     0.627  -2.17e-01   8.47e-01   1.87e+00      1980      1983        1362   1.00
-// beta[1]         -7.17e-02  2.19e-03     0.115     0.112  -2.56e-01  -7.39e-02   1.19e-01      2753      2186        1895   1.00
-// beta[2]         -7.80e-02  3.75e-03     0.175     0.173  -3.75e-01  -7.64e-02   2.02e-01      2187      2800        1505   1.00
+// cutpoints[1]     6.44e-01  4.54e-03  2.02e-01  2.00e-01   3.10e-01   6.43e-01  9.82e-01      1994      2111         267   1.00
+// cutpoints[2]     1.79e+00  4.70e-03  2.11e-01  2.06e-01   1.44e+00   1.79e+00  2.14e+00      2025      2060         271   1.00
+// cutpoints[3]     2.93e+00  4.82e-03  2.29e-01  2.28e-01   2.56e+00   2.92e+00  3.32e+00      2274      2323         304   1.00
+// beta[1]         -5.26e-02  9.54e-04  4.67e-02  4.52e-02  -1.30e-01  -5.25e-02  2.55e-02      2427      2273         325   1.00
+// beta[2]          3.55e-01  1.23e-03  6.66e-02  6.65e-02   2.49e-01   3.54e-01  4.64e-01      2956      2173         395   1.00
 //
 // Samples were drawn using hmc with nuts.
 // diagnostics: 0 of 4000 divergent transitions; 0 of 4000 transitions hit max treedepth (10).
