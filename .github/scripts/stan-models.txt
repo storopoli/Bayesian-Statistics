@@ -1,0 +1,33 @@
+# Stan models tested in CI by test-stan.sh, one per line:
+#   <model, without .stan> <data file in stan/> [extra CmdStan sample arguments]
+01-predictive_checks-posterior coin_flip.data.json
+01-predictive_checks-prior coin_flip.data.json algorithm=fixed_param
+02-linear_regression-QR kidiq.data.json
+02-linear_regression-optimized kidiq.data.json
+02-linear_regression kidiq.data.json
+03-logistic_regression-optimized wells.data.json
+03-logistic_regression wells.data.json
+04-ordinal_regression-optimized esoph.data.json
+04-ordinal_regression esoph.data.json
+05-poisson_regression-optimized roaches.data.json
+05-poisson_regression roaches.data.json
+06-robust_linear_regression duncan.data.json
+07-robust_beta_binomial_regression wells.data.json
+08-robust_robit_regression wells.data.json
+09-robust_negative_binomial_regression-optimized roaches.data.json
+09-robust_negative_binomial_regression roaches.data.json
+10-robust_zero_inflated_regression-negative_binomial-optimized roaches.data.json
+10-robust_zero_inflated_regression-negative_binomial roaches.data.json
+10-robust_zero_inflated_regression-poisson-optimized roaches.data.json
+10-robust_zero_inflated_regression-poisson roaches.data.json
+11-sparse_horseshoe_regression sparse_regression.data.json adapt delta=0.99
+12-sparse_horseshoe_p_regression sparse_regression.data.json adapt delta=0.95
+13-sparse_finnish_horseshoe_regression sparse_regression.data.json adapt delta=0.99
+14-sparse_r2d2_regression sparse_regression.data.json
+15-hierarchical_varying_intercept-non_centered cheese.data.json adapt delta=0.9
+15-hierarchical_varying_intercept cheese.data.json
+16-hierarchical_varying_intercept_slope cheese_intercept.data.json
+17-model_comparison-negative_binomial roaches.data.json
+17-model_comparison-poisson roaches.data.json
+17-model_comparison-zero_inflated-negative_binomial roaches.data.json
+17-model_comparison-zero_inflated-poisson roaches.data.json

@@ -12,15 +12,13 @@ jobs:
   build-release:
     name: Build and Release Slides
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Cache Nix artifacts
-        uses: DeterminateSystems/magic-nix-cache-action@v15
 
       - name: Build Slides
         run: nix build -L

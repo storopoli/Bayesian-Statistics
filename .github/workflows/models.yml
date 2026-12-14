@@ -11,9 +11,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run of the previous one. Every
+# other run gets a group of its own, so that runs on main are neither
+# cancelled nor replaced while they wait: every commit there is tested.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Build Julia package images for several x86-64 levels instead of the exact
@@ -24,12 +27,51 @@ env:
   JULIA_CPU_TARGET: "generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1)"
 
 jobs:
+  # Decide whether the models have to run. A pull request that touches
+  # nothing the models depend on (slides, README, other workflows) skips them;
+  # pushes to main and manual runs always run everything.
+  #
+  # This is a job and not an `on.<event>.paths` filter because "Models" is a
+  # required status check: a workflow that is filtered out never reports it
+  # and the pull request could not be merged, while a skipped job does.
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      models: ${{ steps.filter.outputs.models }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # The pull request's merge commit and its two parents.
+          fetch-depth: 2
+
+      - name: Check whether the models are affected
+        id: filter
+        run: |
+          # Run the models unless the list of changed files is known and none
+          # of them matters.
+          models=true
+          # HEAD is the merge of the pull request into its base, so the
+          # difference to its first parent is what the pull request changes.
+          if [ "${{ github.event_name }}" = "pull_request" ] &&
+            git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed-files.txt"; then
+            cat "$RUNNER_TEMP/changed-files.txt"
+            grep -Eq '^(stan/|turing/|datasets/|Project\.toml$|flake\.(nix|lock)$|\.github/scripts/|\.github/workflows/models\.yml$)' \
+              "$RUNNER_TEMP/changed-files.txt" || models=false
+          fi
+          echo "models=$models" | tee -a "$GITHUB_OUTPUT"
+
   # Resolve and precompile the Turing environment once per run. The matrix
-  # below restores the result instead of 19 jobs each precompiling it and
+  # below restores the result instead of each job precompiling it and
   # racing to save the same cache entry.
   turing-env:
     name: Precompile Turing Environment
+    needs: changes
+    if: needs.changes.outputs.models == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       JULIA_NUM_THREADS: "auto"
     outputs:
@@ -40,9 +82,6 @@ jobs:
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Cache Nix artifacts
-        uses: DeterminateSystems/magic-nix-cache-action@v15
 
       # Prefix match: restores the newest depot built with this flake.lock,
       # so that a registry update only precompiles what changed.
@@ -89,37 +128,21 @@ jobs:
             turing/Manifest.toml
           key: ${{ steps.key.outputs.key }}
 
+  # The slow models get a job each. The quick ones share two jobs, so that the
+  # fixed cost of a job (runner, Nix, dev shell, Julia depot) is not paid once
+  # per script. .github/scripts/test-turing.sh maps a group to its scripts.
   test-turing:
     name: Test Turing Models
     needs: turing-env
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       JULIA_NUM_THREADS: "auto"
     strategy:
       fail-fast: false
       matrix:
-        jl-file:
-          [
-            "01-predictive_checks.jl",
-            "02-linear_regression-kidiq.jl",
-            "03-logistic_regression-wells.jl",
-            "04-ordinal_regression-esoph.jl",
-            "05-poisson_regression-roaches.jl",
-            "06-robust_linear_regression-duncan.jl",
-            "07-robust_beta_binomial_regression-wells.jl",
-            "08-robust_robit_regression-wells.jl",
-            "09-robust_negative_binomial_regression-roaches.jl",
-            "10-robust_zero_inflated_regression-negative_binomial-roaches.jl",
-            "10-robust_zero_inflated_regression-poisson-roaches.jl",
-            "11-sparse_horseshoe.jl",
-            "12-sparse_horseshoe_p.jl",
-            "13-sparse_finnish_horseshoe.jl",
-            "14-sparse_r2d2.jl",
-            "15-hierarchical_varying_intercept-cheese.jl",
-            "15-hierarchical_varying_intercept-non_centered-cheese.jl",
-            "16-hierarchical_varying_intercept_slope-cheese.jl",
-            "17-model_comparison-roaches.jl",
-          ]
+        # Model numbers must match SLOW in .github/scripts/test-turing.sh.
+        group: ["11", "12", "13", "16", "rest-1", "rest-2"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -127,11 +150,8 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
 
-      - name: Cache Nix artifacts
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-
       # Exact key only. On a miss the job has no manifest and resolves and
-      # precompiles by itself, as it did before.
+      # precompiles by itself.
       - name: Restore Julia depot
         uses: actions/cache/restore@v6
         with:
@@ -144,128 +164,23 @@ jobs:
             turing/Manifest.toml
           key: ${{ needs.turing-env.outputs.cache-key }}
 
-      - name: Test ${{ matrix.jl-file }}
+      - name: Test Turing models (${{ matrix.group }})
         run: |
           lscpu | grep "Model name"
           nix develop -L .#turing --command bash -euo pipefail -c '
             julia -e "using Pkg; Pkg.instantiate()"
-            julia turing/${{ matrix.jl-file }}
+            .github/scripts/test-turing.sh "${{ matrix.group }}"
           '
 
+  # One job for all Stan models: sampling them takes far less time than
+  # setting up 31 jobs did. The models and their data files are listed in
+  # .github/scripts/stan-models.txt.
   test-stan:
     name: Test Stan Models
+    needs: changes
+    if: needs.changes.outputs.models == 'true'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        stan:
-          [
-            {
-              model: "01-predictive_checks-posterior",
-              data: "coin_flip.data.json",
-            },
-            {
-              model: "01-predictive_checks-prior",
-              data: "coin_flip.data.json",
-              args: "algorithm=fixed_param",
-            },
-            { model: "02-linear_regression-QR", data: "kidiq.data.json" },
-            {
-              model: "02-linear_regression-optimized",
-              data: "kidiq.data.json",
-            },
-            { model: "02-linear_regression", data: "kidiq.data.json" },
-            {
-              model: "03-logistic_regression-optimized",
-              data: "wells.data.json",
-            },
-            { model: "03-logistic_regression", data: "wells.data.json" },
-            {
-              model: "04-ordinal_regression-optimized",
-              data: "esoph.data.json",
-            },
-            { model: "04-ordinal_regression", data: "esoph.data.json" },
-            {
-              model: "05-poisson_regression-optimized",
-              data: "roaches.data.json",
-            },
-            { model: "05-poisson_regression", data: "roaches.data.json" },
-            { model: "06-robust_linear_regression", data: "duncan.data.json" },
-            {
-              model: "07-robust_beta_binomial_regression",
-              data: "wells.data.json",
-            },
-            { model: "08-robust_robit_regression", data: "wells.data.json" },
-            {
-              model: "09-robust_negative_binomial_regression-optimized",
-              data: "roaches.data.json",
-            },
-            {
-              model: "09-robust_negative_binomial_regression",
-              data: "roaches.data.json",
-            },
-            {
-              model: "10-robust_zero_inflated_regression-negative_binomial-optimized",
-              data: "roaches.data.json",
-            },
-            {
-              model: "10-robust_zero_inflated_regression-negative_binomial",
-              data: "roaches.data.json",
-            },
-            {
-              model: "10-robust_zero_inflated_regression-poisson-optimized",
-              data: "roaches.data.json",
-            },
-            {
-              model: "10-robust_zero_inflated_regression-poisson",
-              data: "roaches.data.json",
-            },
-            {
-              model: "11-sparse_horseshoe_regression",
-              data: "sparse_regression.data.json",
-              args: "adapt delta=0.99",
-            },
-            {
-              model: "12-sparse_horseshoe_p_regression",
-              data: "sparse_regression.data.json",
-              args: "adapt delta=0.95",
-            },
-            {
-              model: "13-sparse_finnish_horseshoe_regression",
-              data: "sparse_regression.data.json",
-              args: "adapt delta=0.99",
-            },
-            {
-              model: "14-sparse_r2d2_regression",
-              data: "sparse_regression.data.json",
-            },
-            {
-              model: "15-hierarchical_varying_intercept-non_centered",
-              data: "cheese.data.json",
-              args: "adapt delta=0.9",
-            },
-            {
-              model: "15-hierarchical_varying_intercept",
-              data: "cheese.data.json",
-            },
-            {
-              model: "16-hierarchical_varying_intercept_slope",
-              data: "cheese_intercept.data.json",
-            },
-            {
-              model: "17-model_comparison-negative_binomial",
-              data: "roaches.data.json",
-            },
-            { model: "17-model_comparison-poisson", data: "roaches.data.json" },
-            {
-              model: "17-model_comparison-zero_inflated-negative_binomial",
-              data: "roaches.data.json",
-            },
-            {
-              model: "17-model_comparison-zero_inflated-poisson",
-              data: "roaches.data.json",
-            },
-          ]
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -273,27 +188,32 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
 
-      - name: Cache Nix artifacts
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-
-      - name: Test ${{ matrix.stan.model }}
-        run: |
-          nix develop -L .#stan --command bash -euo pipefail -c '
-            stan stan/${{ matrix.stan.model }}
-            stan/${{ matrix.stan.model }} sample num_chains=4 ${{ matrix.stan.args }} data file=stan/${{ matrix.stan.data }}
-            stansummary output_*.csv
-          '
+      - name: Test Stan models
+        env:
+          STAN_OUTPUT_DIR: ${{ runner.temp }}/stan-output
+        run: nix develop -L .#stan --command .github/scripts/test-stan.sh
 
   # Single status check for branch protection: fails if any model job failed.
+  # When the pull request does not touch the models, the jobs above are
+  # skipped and this check passes.
   models:
     name: Models
     runs-on: ubuntu-latest
-    needs: [test-turing, test-stan]
+    needs: [changes, turing-env, test-turing, test-stan]
     if: always()
+    timeout-minutes: 5
     steps:
       - name: Check that all model jobs succeeded
         run: |
+          echo "Changes: ${{ needs.changes.result }} (models affected: ${{ needs.changes.outputs.models }})"
+          echo "Turing environment: ${{ needs.turing-env.result }}"
           echo "Turing: ${{ needs.test-turing.result }}"
           echo "Stan: ${{ needs.test-stan.result }}"
-          test "${{ needs.test-turing.result }}" = "success"
-          test "${{ needs.test-stan.result }}" = "success"
+          test "${{ needs.changes.result }}" = "success"
+          expected=success
+          if [ "${{ needs.changes.outputs.models }}" = "false" ]; then
+            expected=skipped
+          fi
+          test "${{ needs.turing-env.result }}" = "$expected"
+          test "${{ needs.test-turing.result }}" = "$expected"
+          test "${{ needs.test-stan.result }}" = "$expected"
