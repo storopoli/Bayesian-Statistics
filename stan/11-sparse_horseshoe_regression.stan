@@ -7,11 +7,17 @@
 //   tau ~ Cauchy+(0, 1)
 // Implemented with a non-centered parameterization (same prior):
 //   beta_i = z_i * lambda_i * tau, z_i ~ Normal(0, 1)
-// The centered version, beta ~ normal(0, lambda * tau), gives ~15% divergent
-// transitions on this data (funnel between beta, lambda and tau). Non-centered
-// with the default adapt delta=0.8 still gives ~4%; with adapt delta=0.99
-// ~0.6% remain (a known difficulty of the horseshoe's heavy tails, which
-// motivates the regularized horseshoe in 13-sparse_finnish_horseshoe_regression.stan).
+// The centered version, beta ~ normal(0, lambda * tau), gives 10% to 18%
+// divergent transitions on this data with the default adapt delta=0.8 (funnel
+// between beta, lambda and tau; three seeds). Non-centered with adapt delta=0.8
+// still gives 5% to 8% (three seeds); with adapt delta=0.99, 0.4% to 1.7%
+// remain (16 to 68 of 4000 over fifteen seeds). This is a known difficulty of
+// the horseshoe's heavy tails, which motivates the regularized horseshoe in
+// 13-sparse_finnish_horseshoe_regression.stan.
+// With adapt delta=0.99 the step size is small, and how many transitions stop
+// at the maximum tree depth of 10 depends on the step size each chain adapts
+// to: at most 2 of 4000 in eight of the fifteen seeds, more than 5% in five
+// (up to 24%).
 data {
   int<lower=1> N;   // number of observations
   int<lower=1> K;   // number of independent variables
@@ -39,54 +45,49 @@ model {
   // likelihood
   y ~ normal(alpha + X * beta, sigma);
 }
-// results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.99):
+// results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.99, random seed=123):
 // (table truncated to the key parameters: alpha, sigma, tau, beta)
 // Inference for Stan model: _11_sparse_horseshoe_regression_model
 // 4 chains: each with iter=1000; warmup=1000; thin=1; 1000 iterations saved.
 //
-// Warmup took (5.7, 6.3, 4.5, 6.5) seconds, 23 seconds total
-// Sampling took (6.9, 8.2, 5.9, 6.4) seconds, 27 seconds total
-//
 //                      Mean      MCSE    StdDev       MAD         5%        50%        95%  ESS_bulk  ESS_tail  ESS_bulk/s  R_hat
 //
-// lp__             2.06e+01  1.78e-01  5.78e+00  5.80e+00   1.06e+01   2.08e+01   2.95e+01      1058      1868        38.6   1.00
-// accept_stat__    9.88e-01  1.62e-03  6.22e-02  2.76e-03   9.71e-01   9.98e-01   1.00e+00       130      2097        4.74   1.03
-// stepsize__       8.97e-03       nan  1.44e-03  1.60e-03   6.94e-03   9.25e-03   1.04e-02       nan       nan         nan    nan
-// treedepth__      8.79e+00  1.46e-01  4.75e-01  0.00e+00   8.00e+00   9.00e+00   9.00e+00      19.8      18.8       0.724   1.14
-// n_leapfrog__     4.95e+02  3.51e+01  1.26e+02  0.00e+00   2.55e+02   5.11e+02   5.11e+02      29.3      35.3        1.07   1.09
-// divergent__      6.25e-03       nan  7.88e-02  0.00e+00   0.00e+00   0.00e+00   0.00e+00       nan       nan         nan    nan
-// energy__         9.11e-01  2.28e-01  7.30e+00  7.04e+00  -1.07e+01   7.39e-01   1.34e+01      1039      1667        37.9   1.00
+// lp__             2.09e+01  1.82e-01  5.71e+00  5.72e+00   1.11e+01   2.13e+01   2.97e+01       983      1806        92.3   1.00
+// accept_stat__    9.84e-01  2.04e-03  7.06e-02  3.95e-03   9.55e-01   9.97e-01   1.00e+00       256      1732        24.0   1.02
+// stepsize__       1.10e-02       nan  1.97e-03  2.14e-03   8.85e-03   1.07e-02   1.39e-02       nan       nan         nan    nan
+// treedepth__      8.47e+00  2.78e-01  5.59e-01  0.00e+00   8.00e+00   8.00e+00   9.00e+00      7.90      2000       0.742   1.47
+// n_leapfrog__     4.10e+02  6.60e+01  1.29e+02  0.00e+00   2.55e+02   5.11e+02   5.11e+02      8.98      7.72       0.843   1.39
+// divergent__      6.50e-03       nan  8.04e-02  0.00e+00   0.00e+00   0.00e+00   0.00e+00       nan       nan         nan    nan
+// energy__         4.47e-01  2.39e-01  7.35e+00  7.33e+00  -1.12e+01   1.68e-01   1.30e+01       949      1678        89.1   1.00
 //
-// alpha            6.14e-05  4.46e-04  3.33e-02  3.23e-02  -5.51e-02  -5.56e-06   5.53e-02      5889      2766         215   1.00
-// sigma            3.28e-01  4.02e-04  2.58e-02  2.63e-02   2.89e-01   3.27e-01   3.74e-01      4372      2866         159   1.00
-// tau              1.04e-01  1.28e-03  4.70e-02  4.11e-02   4.44e-02   9.52e-02   1.91e-01      1260      1820        46.0   1.00
-// beta[1]          4.95e-01  5.80e-04  3.69e-02  3.64e-02   4.35e-01   4.95e-01   5.57e-01      4075      3553         149   1.00
-// beta[2]          6.91e-03  3.80e-04  2.53e-02  2.03e-02  -3.25e-02   3.61e-03   5.11e-02      4417      3359         161  1.000
-// beta[3]          2.58e-01  5.75e-04  3.69e-02  3.71e-02   1.98e-01   2.57e-01   3.19e-01      4133      3666         151   1.00
-// beta[4]          1.15e-02  4.16e-04  2.67e-02  2.06e-02  -2.77e-02   6.77e-03   5.98e-02      3922      3491         143  1.000
-// beta[5]         -2.84e-01  5.92e-04  3.68e-02  3.72e-02  -3.43e-01  -2.84e-01  -2.25e-01      3877      2766         141   1.00
-// beta[6]          2.13e-01  6.01e-04  3.67e-02  3.66e-02   1.53e-01   2.14e-01   2.73e-01      3743      3237         137   1.00
-// beta[7]          2.20e-02  4.60e-04  2.95e-02  2.71e-02  -1.72e-02   1.68e-02   7.69e-02      3722      3617         136   1.00
-// beta[8]          1.33e-01  6.30e-04  3.64e-02  3.59e-02   7.24e-02   1.35e-01   1.91e-01      3454      2579         126   1.00
-// beta[9]         -3.93e-03  3.70e-04  2.57e-02  1.88e-02  -4.91e-02  -1.91e-03   3.70e-02      4978      3714         182   1.00
-// beta[10]         2.13e-02  4.87e-04  2.98e-02  2.61e-02  -1.88e-02   1.59e-02   7.75e-02      3214      3158         117   1.00
-// beta[11]         6.48e-02  7.44e-04  3.83e-02  4.04e-02   1.30e-03   6.45e-02   1.27e-01      2573      1398        93.9   1.00
-// beta[12]        -1.13e-02  4.09e-04  2.80e-02  2.16e-02  -6.28e-02  -6.69e-03   2.94e-02      4564      3828         166  1.000
-// beta[13]        -9.43e-03  3.87e-04  2.50e-02  1.94e-02  -5.47e-02  -5.18e-03   2.77e-02      4095      3714         149   1.00
-// beta[14]        -4.27e-01  5.71e-04  3.68e-02  3.67e-02  -4.87e-01  -4.27e-01  -3.66e-01      4162      3451         152   1.00
-// beta[15]        -2.08e-02  4.70e-04  3.04e-02  2.67e-02  -7.76e-02  -1.55e-02   2.07e-02      3843      4045         140   1.00
-// beta[16]        -7.56e-03  3.51e-04  2.54e-02  1.95e-02  -5.34e-02  -3.30e-03   3.16e-02      5081      3900         185  1.000
-// beta[17]        -5.13e-03  3.66e-04  2.51e-02  1.92e-02  -5.08e-02  -2.37e-03   3.42e-02      4612      4101         168   1.00
-// beta[18]         7.96e-03  3.66e-04  2.60e-02  2.02e-02  -3.21e-02   4.20e-03   5.49e-02      4911      3473         179  1.000
-// beta[19]        -3.85e-04  3.34e-04  2.42e-02  1.86e-02  -4.00e-02  -5.18e-04   4.13e-02      5135      3898         187   1.00
-// beta[20]        -3.40e-01  6.00e-04  3.73e-02  3.67e-02  -4.01e-01  -3.40e-01  -2.79e-01      3900      3422         142   1.00
+// alpha            1.83e-04  4.13e-04  3.20e-02  3.20e-02  -5.23e-02  -2.41e-04   5.41e-02      5961      2834         560   1.00
+// sigma            3.28e-01  4.19e-04  2.61e-02  2.56e-02   2.88e-01   3.26e-01   3.75e-01      3948      2922         371   1.00
+// tau              1.04e-01  1.27e-03  4.89e-02  4.04e-02   4.48e-02   9.44e-02   1.96e-01      1341      1736         126   1.00
+// beta[1]          4.94e-01  5.93e-04  3.70e-02  3.73e-02   4.33e-01   4.94e-01   5.54e-01      3897      3443         366  1.000
+// beta[2]          7.61e-03  3.69e-04  2.51e-02  2.02e-02  -2.97e-02   4.04e-03   5.24e-02      4432      3746         416   1.00
+// beta[3]          2.58e-01  5.76e-04  3.66e-02  3.63e-02   1.97e-01   2.59e-01   3.19e-01      4067      3504         382  1.000
+// beta[4]          1.11e-02  4.37e-04  2.68e-02  2.11e-02  -2.84e-02   6.16e-03   6.14e-02      3629      3446         341   1.00
+// beta[5]         -2.86e-01  5.56e-04  3.52e-02  3.40e-02  -3.42e-01  -2.86e-01  -2.26e-01      4065      3534         382   1.00
+// beta[6]          2.13e-01  5.86e-04  3.65e-02  3.64e-02   1.52e-01   2.14e-01   2.73e-01      3930      3092         369  1.000
+// beta[7]          2.08e-02  4.99e-04  2.93e-02  2.51e-02  -1.89e-02   1.52e-02   7.48e-02      3113      3340         292   1.00
+// beta[8]          1.31e-01  6.12e-04  3.61e-02  3.55e-02   7.00e-02   1.32e-01   1.89e-01      3535      2414         332   1.00
+// beta[9]         -4.05e-03  3.69e-04  2.59e-02  1.93e-02  -4.85e-02  -2.04e-03   3.84e-02      5015      3614         471   1.00
+// beta[10]         2.15e-02  5.17e-04  2.89e-02  2.66e-02  -1.75e-02   1.65e-02   7.50e-02      2810      3112         264   1.00
+// beta[11]         6.47e-02  8.51e-04  3.83e-02  3.98e-02   1.53e-03   6.49e-02   1.29e-01      1993      1401         187   1.00
+// beta[12]        -1.17e-02  4.25e-04  2.80e-02  2.19e-02  -6.39e-02  -6.44e-03   2.87e-02      4182      3963         393   1.00
+// beta[13]        -1.09e-02  3.86e-04  2.58e-02  2.06e-02  -5.80e-02  -6.95e-03   2.76e-02      4443      3746         417  1.000
+// beta[14]        -4.26e-01  5.70e-04  3.69e-02  3.70e-02  -4.87e-01  -4.27e-01  -3.66e-01      4195      3871         394   1.00
+// beta[15]        -2.10e-02  5.12e-04  3.00e-02  2.67e-02  -7.44e-02  -1.60e-02   2.15e-02      3272      3826         307  1.000
+// beta[16]        -7.81e-03  3.61e-04  2.53e-02  2.01e-02  -5.38e-02  -4.01e-03   3.17e-02      4785      4080         449   1.00
+// beta[17]        -5.19e-03  3.82e-04  2.57e-02  1.93e-02  -5.16e-02  -2.01e-03   3.56e-02      4551      3450         427  1.000
+// beta[18]         8.09e-03  3.52e-04  2.49e-02  1.95e-02  -3.07e-02   4.27e-03   5.33e-02      4914      3778         461   1.00
+// beta[19]        -7.15e-04  3.41e-04  2.43e-02  1.87e-02  -4.22e-02  -3.66e-04   3.87e-02      5004      3946         470   1.00
+// beta[20]        -3.40e-01  5.69e-04  3.70e-02  3.68e-02  -4.02e-01  -3.39e-01  -2.79e-01      4257      3394         400   1.00
 //
 // Samples were drawn using hmc with nuts.
-// diagnostics: 25 of 4000 divergent transitions; 8 of 4000 transitions hit max treedepth (10).
-// diagnose: 8 of 4000 (0.20%) transitions hit the maximum treedepth limit of 10, or 2^10 leapfrog steps.
-// diagnose: Trajectories that are prematurely terminated due to this limit will result in slow exploration.
-// diagnose: For optimal performance, increase this limit.
-// diagnose: 25 of 4000 (0.62%) transitions ended with a divergence.
+// diagnostics: 26 of 4000 divergent transitions; 0 of 4000 transitions hit max treedepth (10).
+// diagnose: Treedepth satisfactory for all transitions.
+// diagnose: 26 of 4000 (0.65%) transitions ended with a divergence.
 // diagnose: These divergent transitions indicate that HMC is not fully able to explore the posterior distribution.
 // diagnose: Try increasing adapt delta closer to 1.
 // diagnose: If this doesn't remove all divergences, try to reparameterize the model.
@@ -94,3 +95,5 @@ model {
 // diagnose: Rank-normalized split effective sample size satisfactory for all parameters.
 // diagnose: Rank-normalized split R-hat values satisfactory for all parameters.
 // diagnose: Processing complete.
+// other seeds (1, 2, 3, 4), same settings: 68, 20, 30 and 46 divergent transitions;
+// 2, 0, 0 and 0 transitions hit max treedepth.
