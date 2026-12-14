@@ -134,18 +134,21 @@
 
     $
       bold(y) & tilde "Student"(ν, α + bold(X) bold(β), σ) \
-            α & tilde "Normal"(μ_α, σ_α) \
-      bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β)) \
+            α & tilde "Student"(3, 0, 2.5), quad bold(β) tilde "Student"(3, 0, 2.5) \
             ν & tilde "Log-Normal"(2, 1) \
-            σ & tilde "Exponential"(λ_σ)
+            σ & tilde "Exponential"(1)
     $
 
     Note that we are including an extra parameter $ν$, which represents the
     Student's $t$ distribution degrees of freedom, to be estimated by the model
     @gelman2013bayesian.
-
-    This controls how wide or narrow the "tails" of the distribution will be. A
+    This controls how wide or narrow the "tails" of the distribution will be:
+    small $ν$ means heavy tails, and as $ν -> oo$ we recover the Normal. A
     heavy-tailed, positive-only prior is advised.
+
+    The errors' variance is $σ^2 ν \/ (ν - 2)$ for $ν > 2$ and infinite for
+    $ν <= 2$ (the mean is undefined for $ν <= 1$): $σ$ is a scale, no longer the
+    errors' standard deviation.
   ]
 ]
 
@@ -164,20 +167,21 @@
 ]
 
 #slide(title: [Beta-Binomial instead of Binomial])[
-  The *beta-binomial distribution* is a binomial distribution, where the
-  probability of success $p$ is parameterized as a $"Beta"(α, β)$.
+  The *beta-binomial distribution* is a binomial distribution whose probability
+  of success $θ$ is not fixed: each observation draws its own
+  $θ tilde "Beta"(a, b)$.
 
   #v(1em)
 
-  Generally, we reparameterize it with the mean $p$ and a precision $φ$:
-  $"Beta"(p φ, (1 - p) φ)$, so that $p$ is the binomial's probability of success
-  and $φ$ controls the overdispersion:
+  Generally, we reparameterize the beta with its mean $p$ and a precision $φ$,
+  #box($"Beta"(p φ, (1 - p) φ)$), so that $p$ is the *expected* probability of
+  success and $φ$ controls how much $θ$ varies around it:
   $"Var"(y) = n p (1 - p) (1 + (n - 1) / (φ + 1))$.
 
   #v(1em)
 
   As $φ -> oo$ the beta-binomial converges to the binomial; small values of $φ$
-  mean strong overdispersion.
+  mean strong overdispersion: $φ$ is the reciprocal of the overdispersion.
 ]
 
 #slide(title: [Beta-Binomial instead of Binomial])[
@@ -185,20 +189,22 @@
     $
       bold(y) & tilde "Beta-Binomial"(n, p, φ) \
       p & = "logistic"(α + bold(X) bold(β)) quad "or" quad Φ(α + bold(X) bold(β)) \
-      α & tilde "Normal"(μ_α, σ_α) \
-      bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β)) \
+      α & tilde "Student"(3, 0, 2.5) \
+      bold(β) & tilde "Student"(3, 0, 2.5) \
       φ & tilde "Exponential"(1)
     $
 
     #v(1em)
 
-    It is also proper to include the overdispersion parameter $φ$ as an additional
-    parameter to be estimated by the model @gelman2013bayesian
-    @mcelreath2020statistical. A positive-only prior is advised.
+    It is also proper to include the precision $φ$ as an additional parameter to
+    be estimated by the model @gelman2013bayesian @mcelreath2020statistical. A
+    positive-only prior is advised.
 
-    Note: with binary data ($n = 1$) the beta-binomial reduces exactly to a
-    Bernoulli, so $φ$ is not identified (its posterior equals its prior); the model
-    only pays off with grouped binomial data ($n_i > 1$).
+    This needs *grouped* data, $y$ successes out of $n > 1$ trials: with binary
+    data ($n = 1$) the variance is #box($p (1 - p)$) for every $φ$, the
+    beta-binomial is exactly a Bernoulli, and $φ$ cannot be learned. Our example
+    counts the cancer cases among the $n$ people of each age, alcohol and tobacco
+    group of the _esoph_ data.
   ]
 ]
 
@@ -207,22 +213,25 @@
     Also known as Robit #footnote[there is a great discussion between Gelman, Vehtari and Kurz at
       #link("https://discourse.mc-stan.org/t/robit-regression-not-robust/21245/")[
         Stan's Discourse
-      ].] @gelman2013bayesian @gelman2020regression. The idea is to make the
-    logistic regression robust by using a *latent variable* $z$ as the linear
-    predictor.
-    $z$'s errors, $ε$, are distributed as a Student's $t$ distribution:
+      ].] @gelman2013bayesian @gelman2020regression. A binary regression can be
+    written with a *latent variable* $z$, the linear predictor plus an error $ε$:
+    logistic errors give the logit, Normal the probit, Student's $t$ the robit:
 
     $
       y_i &= cases(0 & "if" z_i < 0, 1 & "if" z_i >= 0) \
-      z_i &= α + bold(X)_i bold(β) + ε_i \
-      ε_i &tilde "Student"(ν, 0, sqrt((ν - 2) / ν)) \
-      α &tilde "Normal"(μ_α, σ_α), quad bold(β) tilde "Normal"(μ_bold(β), σ_bold(β)) \
-      ν &tilde "Gamma"(2, 0.1) "truncated to" (2, oo)
+      z_i &= α + bold(X)_i bold(β) + ε_i, quad ε_i tilde "Student"(ν, 0, sqrt((ν - 2) \/ ν)) \
+      α &tilde "Student"(3, 0, 2.5), quad bold(β) tilde "Student"(3, 0, 2.5)
     $
     Equivalently $P(y_i = 1) = F_ν (α + bold(X)_i bold(β))$, the CDF of that
-    unit-variance Student's $t$. Here we use a gamma (shape $2$, rate $0.1$) prior
-    truncated at $ν > 2$ for the degrees of freedom. Another option would be to
-    fix $ν = 4$.
+    unit-variance Student's $t$. We fix $ν = 4$ instead of estimating it: binary
+    data say little about $ν$, so its prior (e.g. a gamma with shape $2$ and rate
+    $0.1$, truncated at $ν > 2$) mostly comes back as the posterior, with slow
+    sampling and divergences.
+
+    The errors have variance $1$, as in the probit ($ν -> oo$); logistic errors
+    have variance $π^2 \/ 3$. So the coefficients are about half those of the
+    logistic regression: this is the scale, *not* robustness. A Student's $t$
+    with $ν = 7$ and scale $1.5484$ is close to the logistic.
   ]
 ]
 
@@ -238,25 +247,29 @@
 
   #v(1em)
 
-  With mean $μ$, $"Var"(y) = μ + μ^2 / φ$; as $φ -> oo$ it converges to the
-  Poisson. $φ$ is also known as a "reciprocal dispersion" parameter, and we
-  generally use a gamma distribution as its prior.
+  With mean $μ$ and precision $φ$ (the $(k, p)$ of the distributions lecture
+  with $k = φ$ and #box($p = φ \/ (φ + μ)$)), $"Var"(y) = μ + μ^2 / φ$; as
+  $φ -> oo$ it converges to the Poisson. $φ$ is also known as a "reciprocal
+  dispersion" parameter, and we generally use a gamma distribution as its prior.
 ]
 
 #slide(title: [Negative Binomial instead of Poisson])[
   $
     bold(y) & tilde "Negative Binomial"(e^((α + bold(X) bold(β))), φ) \
           φ & tilde "Gamma"(0.01, 0.01) \
-          α & tilde "Normal"(μ_α, σ_α) \
-    bold(β) & tilde "Normal"(μ_bold(β), σ_bold(β))
+          α & tilde "Student"(3, 0, 2.5) \
+    bold(β) & tilde "Student"(3, 0, 2.5)
   $
 
   #v(2em)
 
-  Here we also give a diffuse, positive-only prior to $φ$. Something like the
+  Here $e^((α + bold(X) bold(β)))$ is the mean of the negative binomial and $φ$
+  its precision, to which we also give a diffuse, positive-only prior. Something
+  like the
   $"Gamma"(0.01, 0.01)$ #footnote[
-    shape and rate parameterization; note that Julia's Distributions.jl uses
-    shape and scale, so this is $"Gamma"(0.01, 100)$ there.
+    shape and rate parameterization, as in Stan; the distributions lecture and
+    Julia's Distributions.jl use shape and scale, so this is $"Gamma"(0.01, 100)$
+    there.
   ] works.
 ]
 
@@ -277,17 +290,20 @@
     "structural zero" and $0$ if it comes from the negative binomial (which can
     also generate zeros):
     $
-      y_i &cases(
-        = 0 & "if" S_i = 1,
-        tilde "Negative Binomial"(e^((α + bold(X)_i bold(β))), φ) & "if" S_i = 0,
-      ) \
-      S_i &tilde "Bernoulli"(γ) \
-      α &tilde "Normal"(μ_α, σ_α), quad bold(β) tilde "Normal"(μ_bold(β), σ_bold(β)) \
-      φ &tilde "Gamma"(0.01, 0.01), quad γ tilde "Beta"(1, 1)
+      y_i & cases(
+              = 0 & "if" S_i = 1,
+              tilde "Negative Binomial"(e^((α + bold(X)_i bold(β))), φ) & "if" S_i = 0,
+            ) \
+      S_i & tilde "Bernoulli"(γ) \
+        α & tilde "Student"(3, 0, 2.5), quad bold(β) tilde "Student"(3, 0, 2.5) \
+        φ & tilde "Gamma"(0.01, 0.01), quad γ tilde "Beta"(1, 1)
     $
     $γ$ is the zero-inflation probability, a single scalar, to which we give a uniform
     $"Beta"(1, 1)$ prior. It could also depend on covariates through a logistic
     regression, $γ_i = "logistic"(bold(X)_i bold(δ))$ with $bold(δ) tilde "Normal"(μ_bold(δ), σ_bold(δ))$.
+
+    As before, the negative binomial is in mean and precision, and the gamma
+    prior in shape and rate.
   ]
 ]
 
