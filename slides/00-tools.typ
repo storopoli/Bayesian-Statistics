@@ -9,7 +9,7 @@
 
   - #cite(<carpenterStanProbabilisticProgramming2017>, form: "prose") - Stan paper
 
-  - #cite(<pymc3>, form: "prose") - PyMC paper
+  - #cite(<pymc2023>, form: "prose") - PyMC paper
 
   - #link("https://storopoli.github.io/Bayesian-Julia/pages/01_why_Julia/")[
       Bayesian Statistics with Julia and Turing - Why Julia?
@@ -24,8 +24,8 @@
 
   #quote(
     block: true,
-    attribution: [Winston Churchill],
-  )[We shape our tools and then the tools shape us]
+    attribution: [John Culkin],
+  )[We shape our tools and thereafter they shape us]
 ]
 
 #focus-slide(background: julia-purple)[
@@ -41,7 +41,7 @@
 
   - #link("https://mcmc-jags.sourceforge.io/")[JAGS] (GPL License)
 
-  - #link("https://www.openbugs.net/")[OpenBUGS] (GPL License)
+  - #link("https://www.mrc-bsu.cam.ac.uk/software/bugs-project")[OpenBUGS] (GPL License)
 ]
 
 #slide(
@@ -50,7 +50,7 @@
   #side-by-side(columns: (4fr, 1fr))[
     #text(size: 16pt)[
       - High-performance platform for statistical modeling and statistical computation
-      - Fiscally sponsored by #link("https://numfocus.org/")[NUMFocus]
+      - Fiscally sponsored by #link("https://numfocus.org/")[NumFOCUS]
       - Open-source domain-specific language that compiles to C++
       - Markov Chain Monte Carlo (MCMC) parallel sampler
     ]
@@ -97,7 +97,7 @@
         meaning that it is _blazing_ fast, easy to prototype and read/write code
 
       - Julia has Financial support from
-        #link("https://numfocus.org/")[NUMFocus]
+        #link("https://numfocus.org/")[NumFOCUS]
 
       - Composability with other Julia packages
 
@@ -110,8 +110,9 @@
 
 #slide(title: [Turing Ecosystem])[
   #text(size: 16pt)[
-    We have several Julia packages under Turing's GitHub organization
-    #link("https://github.com/TuringLang")[TuringLang], but I will focus on 6 of
+    The Turing ecosystem is made of several Julia packages, most of them under
+    Turing's GitHub organization
+    #link("https://github.com/TuringLang")[TuringLang]. I will focus on 6 of
     those:
 
     - #link("https://github.com/TuringLang/Turing.jl")[Turing]: main package that we
@@ -157,12 +158,12 @@
   ```
 ]
 
-#slide(title: [PyMC #footnote[#cite(form: "prose", <pymc3>)]])[
+#slide(title: [PyMC #footnote[#cite(form: "prose", <pymc2023>)]])[
   #side-by-side(columns: (4fr, 1fr))[
 
     - Python package for Bayesian statistics with a Markov Chain Monte Carlo sampler
 
-    - Financial support from #link("https://numfocus.org/")[NUMFocus]
+    - Financial support from #link("https://numfocus.org/")[NumFOCUS]
 
     - Backend was originally Theano
 
