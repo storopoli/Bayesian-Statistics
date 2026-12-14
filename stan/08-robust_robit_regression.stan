@@ -7,15 +7,16 @@
 // 2. dist
 // 3. assoc
 // 4. educ
-// Robit: latent z_i = alpha + X_i * beta + eps_i, eps_i ~ Student(nu, 0, sqrt((nu - 2) / nu)),
-// so P(y_i = 1) = Student_t_CDF(alpha + X_i * beta | nu, 0, sqrt((nu - 2) / nu)).
-// nu ~ Gamma(2, 0.1) truncated to [2, 100]. The slides specify (2, inf), but
-// without the upper bound the sampler fails in CmdStan 2.40: when nu jumps to
-// very large values (e.g. during step size initialization) the gradient of the
-// Student-t CDF w.r.t. nu overflows (boost hypergeometric_pFq numeric overflow)
-// and most chains die. Gamma(2, 0.1) puts only ~0.05% of its mass above 100,
-// so the bound barely changes the prior. The truncation constant does not
-// depend on any parameter, so no T[2, 100] is needed.
+// Robit: latent z_i = alpha + X_i * beta + eps_i, eps_i ~ Student(nu, 0, s), s = sqrt((nu - 2) / nu),
+// so P(y_i = 1) = Student_t_CDF(alpha + X_i * beta | nu, 0, s).
+// The scale s gives the errors unit variance for every nu (the probit is the
+// limit nu -> infinity), while the logistic errors of 03-logistic_regression
+// have variance pi^2 / 3. So the coefficients here are about half the logit
+// ones: that is the scale of the latent errors, not robustness.
+// nu is fixed at 4 (transformed data). It could be given a prior instead, e.g.
+// nu ~ gamma(2, 0.1) with lower bound 2, but these binary data do not identify
+// it (its posterior stays at the prior), s -> 0 as nu -> 2 makes a funnel that
+// causes divergent transitions, and the gradient of the CDF w.r.t. nu is expensive.
 // The likelihood uses the vectorized log CDF, P(y_i) = F((2 y_i - 1) * eta_i),
 // which is faster and numerically more stable than bernoulli(student_t_cdf(...)).
 data {
@@ -25,50 +26,45 @@ data {
   array[N] int<lower=0, upper=1> y;   // dependent variable vector
 }
 transformed data {
+  real<lower=2> nu = 4;                 // degrees of freedom (fixed, see header)
+  real s = sqrt((nu - 2) / nu);         // unit-variance scale of the latent errors
   vector[N] sgn = 2 * to_vector(y) - 1; // +1 if y = 1, -1 if y = 0
 }
 parameters {
   real alpha;                         // intercept
   vector[K] beta;                     // coefficients for independent variables
-  real<lower=2, upper=100> nu;        // degrees of freedom (see header)
 }
 model {
   // priors
   alpha ~ student_t(3, 0, 2.5);
   beta ~ student_t(3, 0, 2.5);
-  nu ~ gamma(2, 0.1);
 
   // likelihood
   {
     vector[N] eta = alpha + X * beta;
-    real s = sqrt((nu - 2) / nu);     // unit-variance scale of the latent errors
     // P(y = 1) = P(z > 0) = F(eta) and, by symmetry, P(y = 0) = F(-eta)
     target += student_t_lcdf(sgn .* eta | nu, 0, s);
   }
 }
-// results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.8, nu upper bound 100):
+// results (CmdStan 2.40.0, 4 chains, 1000 warmup + 1000 sampling iterations, adapt delta=0.8, random seed=123):
 // Inference for Stan model: _08_robust_robit_regression_model
 // 4 chains: each with iter=1000; warmup=1000; thin=1; 1000 iterations saved.
 //
-// Warmup took (184, 171, 162, 162) seconds, 11 minutes total
-// Sampling took (91, 95, 106, 90) seconds, 6.4 minutes total
+//                      Mean      MCSE    StdDev       MAD         5%        50%        95%  ESS_bulk  ESS_tail  R_hat
 //
-//                      Mean      MCSE    StdDev       MAD         5%        50%        95%  ESS_bulk  ESS_tail  ESS_bulk/s  R_hat
+// lp__            -1.96e+03  3.34e-02  1.56e+00  1.40e+00  -1.96e+03  -1.96e+03  -1.95e+03      2192      3105   1.00
+// accept_stat__       0.900  1.47e-03  1.07e-01  8.63e-02      0.682      0.937       1.00      6075      4026   1.00
+// stepsize__          0.732       nan  3.71e-02  2.37e-02      0.671      0.745      0.768       nan       nan    nan
+// treedepth__          2.51  1.08e-02  5.07e-01  0.00e+00       2.00       3.00       3.00      2682      2482   1.01
+// n_leapfrog__         5.59  4.78e-02  1.93e+00  0.00e+00       3.00       7.00       7.00      2998      2620   1.01
+// divergent__         0.000       nan  0.00e+00  0.00e+00      0.000      0.000      0.000       nan       nan    nan
+// energy__             1958  5.38e-02  2.24e+00  2.12e+00       1955       1958       1963      1750      2893   1.00
 //
-// lp__            -1.95e+03  3.87e-02  1.69e+00  1.51e+00  -1.96e+03  -1.95e+03  -1.95e+03      1871      2564        4.90   1.00
-// accept_stat__       0.883  6.20e-03  1.66e-01  8.23e-02      0.553      0.937       1.00      1632      1455        4.28   1.01
-// stepsize__          0.580       nan  4.75e-02  4.25e-02      0.508      0.585      0.641       nan       nan         nan    nan
-// treedepth__          2.74  1.36e-02  4.52e-01  0.00e+00       2.00       3.00       3.00      1289      1694        3.38   1.02
-// n_leapfrog__         6.54       nan  1.87e+00  0.00e+00       3.00       7.00       7.00       321      1974       0.842   1.02
-// divergent__         0.000       nan  0.00e+00  0.00e+00      0.000      0.000      0.000       nan       nan         nan    nan
-// energy__             1957  5.81e-02  2.40e+00  2.33e+00       1953       1956       1961      1717      2357        4.50   1.00
-//
-// alpha            1.94e-01  4.69e-04  2.43e-02  2.43e-02   1.53e-01   1.94e-01   2.33e-01      2873      1561        7.53   1.00
-// beta[1]          2.94e-01  5.69e-04  2.87e-02  2.85e-02   2.47e-01   2.95e-01   3.41e-01      2620      2078        6.87   1.00
-// beta[2]         -2.00e-01  4.69e-04  2.45e-02  2.43e-02  -2.41e-01  -1.99e-01  -1.59e-01      2728      2502        7.15   1.00
-// beta[3]         -3.61e-02  3.48e-04  2.29e-02  2.24e-02  -7.43e-02  -3.60e-02   1.72e-03      4394      2827        11.5   1.00
-// beta[4]          9.98e-02  3.77e-04  2.26e-02  2.30e-02   6.24e-02   9.98e-02   1.37e-01      3593      2237        9.42   1.00
-// nu               1.95e+01  2.39e-01  1.29e+01  1.10e+01   5.19e+00   1.64e+01   4.53e+01      2019      1395        5.29   1.00
+// alpha            1.61e-01  2.67e-04  1.82e-02  1.81e-02   1.32e-01   1.61e-01   1.91e-01      4712      3045   1.00
+// beta[1]          2.52e-01  3.53e-04  2.26e-02  2.27e-02   2.14e-01   2.51e-01   2.89e-01      4142      3208   1.00
+// beta[2]         -1.66e-01  3.11e-04  1.93e-02  1.94e-02  -1.98e-01  -1.65e-01  -1.34e-01      3934      3264   1.00
+// beta[3]         -2.85e-02  2.68e-04  1.82e-02  1.81e-02  -5.89e-02  -2.84e-02   1.03e-03      4649      2981   1.00
+// beta[4]          8.07e-02  2.67e-04  1.84e-02  1.87e-02   5.02e-02   8.10e-02   1.11e-01      4827      3120  1.000
 //
 // Samples were drawn using hmc with nuts.
 // diagnostics: 0 of 4000 divergent transitions; 0 of 4000 transitions hit max treedepth (10).

@@ -12,7 +12,7 @@
 05-poisson_regression-optimized roaches.data.json
 05-poisson_regression roaches.data.json
 06-robust_linear_regression duncan.data.json
-07-robust_beta_binomial_regression wells.data.json
+07-robust_beta_binomial_regression esoph_grouped.data.json
 08-robust_robit_regression wells.data.json
 09-robust_negative_binomial_regression-optimized roaches.data.json
 09-robust_negative_binomial_regression roaches.data.json
