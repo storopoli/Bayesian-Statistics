@@ -11,23 +11,24 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run of the previous one. Every
+# other run gets a group of its own, so that runs on main are neither
+# cancelled nor replaced while they wait: every commit there is tested.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-slides:
     name: Build Slides
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Cache Nix artifacts
-        uses: DeterminateSystems/magic-nix-cache-action@v15
 
       - name: Build Slides
         run: nix build -L
@@ -45,15 +46,13 @@ jobs:
   check:
     name: Check Formatting and Spelling
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Cache Nix artifacts
-        uses: DeterminateSystems/magic-nix-cache-action@v15
 
       - name: Run flake checks (treefmt, typos)
         run: nix flake check -L
