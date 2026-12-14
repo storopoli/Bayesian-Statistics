@@ -242,7 +242,7 @@ jobs:
             {
               model: "15-hierarchical_varying_intercept-non_centered",
               data: "cheese.data.json",
-              args: "adapt delta=0.99",
+              args: "adapt delta=0.9",
             },
             {
               model: "15-hierarchical_varying_intercept",
@@ -251,7 +251,6 @@ jobs:
             {
               model: "16-hierarchical_varying_intercept_slope",
               data: "cheese_intercept.data.json",
-              args: "adapt delta=0.99",
             },
             {
               model: "17-model_comparison-negative_binomial",
