@@ -137,7 +137,18 @@ julia turing/02-linear_regression-kidiq.jl  # run a Turing model
 
 Run these from the root of the repository: the Julia project and the data files are found relative to it.
 
-`nix fmt` formats the Nix, Typst, Markdown, YAML and JSON files (not the Stan and Julia code)
+The figures of the MCMC samplers in lecture 12 are drawn from [`slides/mcmc/traces.json`](slides/mcmc/traces.json),
+which four hand-written samplers in [`slides/mcmc/samplers.jl`](slides/mcmc/samplers.jl) write.
+After changing them, regenerate the traces and run their tests (CI checks that the traces are up to date):
+
+```shell
+julia --project=slides/mcmc -e 'using Pkg; Pkg.instantiate()'
+julia --project=slides/mcmc slides/mcmc/samplers.jl  # write slides/mcmc/traces.json
+julia --project=slides/mcmc slides/mcmc/test.jl
+```
+
+`nix fmt` formats the Nix, Typst, Markdown, YAML and JSON files
+(not the Stan and Julia code, nor the generated `slides/mcmc/traces.json`)
 and `nix flake check` checks that they are formatted and runs [`typos`](https://github.com/crate-ci/typos).
 The lighter `nix develop .#stan` and `nix develop .#turing` shells (used in CI)
 provide only CmdStan or only Julia.
