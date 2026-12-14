@@ -121,16 +121,16 @@
 ]
 
 #slide(title: [Cut Points])[
-  Each intercept implies in a log-cumulative-odds for each $k ∈ {1, dots, K-1}$; We need also
+  The $K - 1$ intercepts are the *cut points*: one log-cumulative-odds for each
+  $k ∈ {1, dots, K-1}$. We also need
   to *undo the cumulative nature of the $K - 1$ intercepts*. Firstly, we *convert
   the log-cumulative-odds back to a valid probability with the logistic
   function*:
 
   $ op("logit")^(-1)(x) = op("logistic")(x) = (1 / (1 + e^(-x))) $
 
-  Then, finally, we remove the cumulative nature of the CDF by *subtracting every
-  one of the $k$ cut points by the
-  $k - 1$ cut point*:
+  Then, finally, we remove the cumulative nature of the CDF by *subtracting from
+  every cumulative probability $P(Y <= k)$ the one before it, $P(Y <= k - 1)$*:
 
   $ P(Y = k) = P(Y <= k) - P(Y <= k - 1) $
 ]
@@ -266,28 +266,29 @@
   effects as weighted sums of the independent variables to our basal rates
   (intercepts).
 
-  For every $k ∈ {1, dots, K-1}$, we calculate:
+  For every observation $i$ and every $k ∈ {1, dots, K-1}$, we calculate:
 
-  $ φ_k = α_k - sum_i β_i x_i $
+  $ φ_(i k) = c_k - η_i, quad η_i = sum_j β_j x_(i j) $
 
-  where $α_k$ is the log-cumulative-odds for the $k ∈ {1, dots, K-1}$ intercepts,
-  $β_i$ is the coefficient for the $i$th independent variable $x_i$ (the minus
-  sign makes a positive $β_i$ shift probability towards higher categories).
+  where $c_k$ is the log-cumulative-odds for the $k ∈ {1, dots, K-1}$ cut points,
+  $β_j$ is the coefficient for the $j$th independent variable $x_(i j)$ (the minus
+  sign makes a positive $β_j$ shift probability towards higher categories) and
+  $η_i$ is the linear predictor of observation $i$.
 
-  Lastly, $φ_k$ represents the linear predictor for the $k$th intercept.
+  Lastly, $φ_(i k)$ represents the log-cumulative-odds of $y_i <= k$.
 ]
 
 #slide(title: [Matrix Notation])[
   This can become more elegant and computationally efficient if we use
   matrix/vector notation:
 
-  $ bold(φ)_k = α_k - bold(X) dot bold(β) $
+  $ bold(φ)_k = c_k - bold(η), quad bold(η) = bold(X) dot bold(β) $
 
   #v(2em)
 
-  where $bold(φ)_k$ is an $N$-vector (broadcasting the scalar cutpoint $α_k$),
-  $bold(α)$ and $bold(β)$ #footnote[
-    $e^(α_k)$ is the baseline cumulative odds of $y <= k$ (when $bold(X) = 0$);
+  where $bold(φ)_k$ and $bold(η)$ are $N$-vectors (broadcasting the scalar cutpoint $c_k$),
+  $bold(c)$ and $bold(β)$ #footnote[
+    $e^(c_k)$ is the baseline cumulative odds of $y <= k$ (when $bold(X) = 0$);
     because of the minus sign, $e^(β_j)$ is the cumulative odds ratio for $y > k$
     (equivalently, $e^(-β_j)$ for $y <= k$), assumed equal for all $k$ (proportional odds).
   ]
@@ -303,8 +304,8 @@
       p_(i k) &= "logistic"(η_i - c_(k-1)) - "logistic"(η_i - c_k) quad "for" 2 <= k <= K-1 \
       p_(i K) &= "logistic"(η_i - c_(K-1)) \
       η_i &= bold(X)_i dot bold(β) \
-      c_k &tilde "Normal"(μ_c, σ_c), quad c_1 < c_2 < dots < c_(K-1) \
-      bold(β) &tilde "Normal"(μ_bold(β), σ_bold(β))
+      c_k &tilde "Student"(ν = 3, 0, 5), quad c_1 < c_2 < dots < c_(K-1) \
+      β_j &tilde "Student"(ν = 3, 0, 2.5)
     $
   ]
   #text(size: 12pt)[
@@ -317,5 +318,6 @@
     - $η_i$: linear predictor (no separate intercept; it is absorbed by the cutpoints).
     - $bold(X)$: data matrix of the independent variables.
     - $bold(β)$: coefficient vector with size the same as the number of columns of $bold(X)$.
+    - $"Student"(ν, μ, σ)$: Student's $t$ priors with $ν$ degrees of freedom, location $μ$ and scale $σ$.
   ]
 ]
