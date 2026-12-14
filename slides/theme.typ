@@ -155,7 +155,10 @@
   polylux-slide(slide-body)
 }
 
-#let slide(title: none, body) = {
+// `level` is the level of the title's heading in the PDF's bookmarks: 2 for a
+// slide of a section (see `new-section-slide`), 1 for a slide that stands on
+// its own after the sections, such as the bibliography.
+#let slide(title: none, level: 2, body) = {
   let header = align(top, context {
     let color = clean-color.get()
     let logo = clean-logo.get()
@@ -231,7 +234,14 @@
 
   let content = {
     if title != none {
-      heading(level: 2, title)
+      if level == 2 {
+        heading(level: 2, title)
+      } else {
+        // Every title is drawn as a level-2 heading. For another level, an
+        // invisible heading that takes no space makes the bookmark.
+        place(hide(heading(level: level, title)))
+        heading(level: 2, bookmarked: false, title)
+      }
     }
     body
   }
@@ -256,8 +266,15 @@
     let color = clean-color.get()
     set align(center + horizon)
     show: block.with(stroke: (bottom: 1mm + color), inset: 1em)
-    set text(size: 1.5em)
-    strong(name)
+    let size = 1.5 * text.size
+    set text(size: size)
+    // A level-1 heading, so that the PDF's bookmarks list the sections with
+    // their slides (the level-2 headings of `slide`) nested under them. It is
+    // drawn as plain bold text: the absolute size and the regular weight undo
+    // the larger, bolder text that headings get by default.
+    show heading: set text(size: size, weight: "regular")
+    show heading: it => strong(it.body)
+    heading(level: 1, name)
     toolbox.register-section(name)
   }
   polylux-slide(content)
