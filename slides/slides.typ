@@ -71,7 +71,7 @@
 #include "13-model_comparison.typ"
 #include "backup_slides.typ"
 
-#slide(title: "Bibliography")[
+#slide(title: "Bibliography", level: 1)[
   #bibliography(title: none, "references.yml")
 ]
 
