@@ -95,6 +95,17 @@ You can find Turing models for all the content discussed in the slides at [`turi
   A group of 10 rural and 10 urban raters rated 4 types of different cheeses (A, B, C and D) in two samples.
   Source: the design is the cheese-tasting experiment of Oehlert (2000, Example 12.2), which does not list the ratings;
   the file is the `cheese.dat` that Meier (2022) distributes with his course on analysis of variance.
+- `faithful` (finite mixtures): the duration of 272 eruptions of the Old Faithful geyser in Yellowstone National Park
+  and the waiting time until the next eruption, both in minutes.
+  Source: Härdle (1991); it is the `faithful` data of R's `datasets` package
+  (Azzalini and Bowman (1990) describe a more complete version).
+- `oxen` (discrete missing data): simulated data of 51 children who drink tea when they have stabled their ox,
+  where some children without an ox drink tea anyway.
+  `s` tells whether a child has an ox and `s_obs` is the same variable with 21 of its values missing.
+  Source: simulated as in McElreath (2018).
+- `coal` (change points): the number of coal-mining disasters (explosions with 10 or more deaths)
+  in the United Kingdom in each year from 1851 to 1962 (1962 ends on March 22nd).
+  Source: Jarrett (1979); the dates of the disasters are the `coal` data of the R package `boot`, counted here per year.
 
 ## Author
 
@@ -374,6 +385,10 @@ The papers section of the references are divided into **required** and **complem
 - Tay JK, Narasimhan B, Hastie T (2023). Elastic Net Regularization Paths for All Generalized Linear Models. _Journal of Statistical Software_, 106(1), 1–31. doi:10.18637/jss.v106.i01.
 - Gelman, A., & Hill, J. (2007). **Data analysis using regression and
   multilevel/hierarchical models**. Cambridge university press.
+- Härdle, W. (1991). **Smoothing Techniques: With Implementation in S**. Springer.
+- Azzalini, A. & Bowman, A. W. (1990). A Look at Some Data on the Old Faithful Geyser. _Journal of the Royal Statistical Society: Series C (Applied Statistics)_, 39(3), 357–365. https://doi.org/10.2307/2347385
+- McElreath, R. (2018). Algebra and the Missing Oxen. https://elevanth.org/blog/2018/01/29/algebra-and-missingness/
+- Jarrett, R. G. (1979). A Note on the Intervals Between Coal-Mining Disasters. _Biometrika_, 66(1), 191–193. https://doi.org/10.1093/biomet/66.1.191
 
 ## How to cite
 
