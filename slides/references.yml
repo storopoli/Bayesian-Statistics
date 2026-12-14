@@ -2236,3 +2236,103 @@ glmnet:
     title: Journal of Statistical Software
     issue: 1
     volume: 106
+
+stanUsersGuide:
+  type: web
+  title: "Stan {User's Guide}, Version 2.40"
+  author:
+    - name: Stan Development Team
+  date: 2026
+  url: https://mc-stan.org/docs/stan-users-guide/
+
+mcelreathAlgebraMissingOxen2018:
+  type: web
+  title: Algebra and the {Missing Oxen}
+  author: McElreath, Richard
+  date: 2018-01-29
+  url: https://elevanth.org/blog/2018/01/29/algebra-and-missingness/
+
+josephStepbystepGuideMarginalizing2020:
+  type: web
+  title: A Step-by-Step Guide to Marginalizing over Discrete Parameters for Ecologists Using {Stan}
+  author: Joseph, Maxwell B.
+  date: 2020-04-28
+  url: https://mbjoseph.github.io/posts/2020-04-28-a-step-by-step-guide-to-marginalizing-over-discrete-parameters-for-ecologists-using-stan/
+
+pullinStatisticalModelsRepeated2023:
+  type: article
+  title: "Statistical Models for Repeated Categorical Ratings: The {R} Package rater"
+  author:
+    - Pullin, Jeffrey M.
+    - Gurrin, Lyle C.
+    - Vukcevic, Damjan
+  date: 2023
+  page-range: 93–118
+  url: https://doi.org/10.32614/RJ-2023-064
+  serial-number:
+    doi: 10.32614/RJ-2023-064
+  parent:
+    type: periodical
+    title: The R Journal
+    issue: 3
+    volume: 15
+
+hardle1991smoothing:
+  type: book
+  title: "Smoothing Techniques: With Implementation in {S}"
+  author: Härdle, Wolfgang
+  date: 1991
+  publisher: Springer
+
+azzaliniLookSomeData1990:
+  type: article
+  title: A Look at Some Data on the {Old Faithful Geyser}
+  author:
+    - Azzalini, Adelchi
+    - Bowman, Adrian W.
+  date: 1990
+  page-range: 357–365
+  url: https://doi.org/10.2307/2347385
+  serial-number:
+    doi: 10.2307/2347385
+  parent:
+    type: periodical
+    title: "Journal of the Royal Statistical Society: Series C (Applied Statistics)"
+    issue: 3
+    volume: 39
+
+jarrettNoteIntervalsCoalmining1979:
+  type: article
+  title: A Note on the Intervals Between Coal-Mining Disasters
+  author: Jarrett, R. G.
+  date: 1979
+  page-range: 191–193
+  url: https://doi.org/10.1093/biomet/66.1.191
+  serial-number:
+    doi: 10.1093/biomet/66.1.191
+  parent:
+    type: periodical
+    title: Biometrika
+    issue: 1
+    volume: 66
+
+mackenzieEstimatingSiteOccupancy2002:
+  type: article
+  title: Estimating Site Occupancy Rates When Detection Probabilities Are Less Than One
+  author:
+    - MacKenzie, Darryl I.
+    - Nichols, James D.
+    - Lachman, Gideon B.
+    - Droege, Sam
+    - Royle, J. Andrew
+    - Langtimm, Catherine A.
+  date: 2002
+  page-range: 2248–2255
+  url: https://doi.org/10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2
+  serial-number:
+    doi: 10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2
+  parent:
+    type: periodical
+    title: Ecology
+    issue: 8
+    volume: 83

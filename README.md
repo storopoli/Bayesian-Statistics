@@ -27,7 +27,7 @@ and the process of parameter value inference is a direct result of the **Bayes' 
 
 ## Content
 
-The whole content is a set of several slides found at [`the latest release`](https://github.com/storopoli/Bayesian-Statistics/releases/latest/download/slides.pdf) (about 380 slides).
+The whole content is a set of several slides found at [`the latest release`](https://github.com/storopoli/Bayesian-Statistics/releases/latest/download/slides.pdf) (about 420 slides).
 Here is a brief table of contents:
 
 1. **Tools**
@@ -43,6 +43,7 @@ Here is a brief table of contents:
 1. **Sparse Regression**
 1. **Hierarchical Models**
 1. **Markov Chain Monte Carlo (MCMC) and Model Metrics**
+1. **Latent Variables and Marginalization**
 1. **Model Comparison**
 
 ## Probabilistic Programming Languages (PPLs)

@@ -89,7 +89,11 @@
     file: "12-mcmc.typ",
     title: "Markov Chain Monte Carlo (MCMC) and Model Metrics",
   ),
-  (file: "13-model_comparison.typ", title: "Model Comparison"),
+  (
+    file: "13-latent_variables.typ",
+    title: "Latent Variables and Marginalization",
+  ),
+  (file: "14-model_comparison.typ", title: "Model Comparison"),
   (file: "backup_slides.typ", title: "Backup Slides"),
 ).map(lecture => (
   ..lecture,
