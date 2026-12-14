@@ -1,0 +1,224 @@
+/* Styles of the MCMC animations page (animations.typ), in the colors of the
+   slides (slides/utils.typ). */
+
+:root {
+  --purple: #9558b2;
+  --blue: #4063d8;
+  --green: #389826;
+  --red: #cb3c33;
+  --text: #1b1b1b;
+  --muted: #555;
+  --tint: #f4eef7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Fira Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: #fff;
+}
+
+a {
+  color: var(--blue);
+}
+
+.inner,
+main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+header.site {
+  background: var(--purple);
+  color: #fff;
+  padding: 1rem 0 1.25rem;
+}
+
+header.site a {
+  color: #fff;
+}
+
+header.site .course {
+  margin: 0;
+}
+
+h1 {
+  margin: 0.25rem 0 0;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 3px solid var(--purple);
+  color: var(--purple);
+  line-height: 1.25;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* The animation: every layer in the same grid cell, on top of each other. */
+.anim {
+  margin: 1rem 0 0.5rem;
+}
+
+.stage {
+  display: grid;
+  border: 1px solid #ddd;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.75rem 0.25rem 0.25rem;
+  background: #fff;
+}
+
+.stage > .layer {
+  grid-area: 1 / 1;
+}
+
+.stage svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* Overlays draw nothing outside the figure, whatever happens to their clip
+   (see below). */
+.stage > .layer:not(.bg) svg {
+  overflow: hidden !important;
+}
+
+/* Without JavaScript, the last frame; with it, the layers of the frame
+   shown. Typst gives the clip paths of all overlays the same id, and a
+   browser uses the first one in the page for all of them, so it must work
+   in a hidden layer: hidden layers keep their layout (`visibility`, not
+   `display: none`), and the shapes of clip paths stay visible, or they would
+   clip everything away. */
+.stage > .layer:not(.bg, .final),
+.anim.js .stage > .layer:not(.bg) {
+  visibility: hidden;
+}
+
+.anim.js .stage > .layer.on,
+.stage clipPath * {
+  visibility: visible;
+}
+
+.caption {
+  min-height: 3.2em;
+  margin: 0.5rem 0;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controls[hidden] {
+  display: none;
+}
+
+.controls button,
+.controls select {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--purple);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--purple);
+  font: inherit;
+  cursor: pointer;
+}
+
+.controls button:hover,
+.controls select:hover {
+  background: var(--tint);
+}
+
+.controls button[data-action="play"] {
+  min-width: 6.5rem;
+  background: var(--purple);
+  color: #fff;
+}
+
+.controls :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.controls input[type="range"] {
+  flex: 1 1 12rem;
+  min-height: 2.75rem;
+  accent-color: var(--purple);
+}
+
+.counter {
+  min-width: 6.5em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend p {
+  margin: 0;
+}
+
+.legend svg {
+  display: inline-block !important;
+}
+
+footer {
+  margin-top: 3rem;
+  padding: 1.25rem 0 2rem;
+  border-top: 3px solid var(--purple);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Projectors and large screens: bigger text and figures. */
+@media (min-width: 75rem) {
+  body {
+    font-size: 1.3rem;
+  }
+
+  .inner,
+  main {
+    max-width: 62rem;
+  }
+}

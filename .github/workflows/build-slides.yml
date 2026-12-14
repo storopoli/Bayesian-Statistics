@@ -34,13 +34,15 @@ jobs:
         run: nix build -L
 
       - name: Copy result out of nix store
-        run: cp -v result/slides.pdf slides.pdf
+        run: cp -v result/slides.pdf result/mcmc-animations.html .
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
           name: output
-          path: ./slides.pdf
+          path: |
+            ./slides.pdf
+            ./mcmc-animations.html
           if-no-files-found: error
 
   check:

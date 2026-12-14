@@ -147,7 +147,16 @@ julia --project=slides/mcmc slides/mcmc/samplers.jl  # write slides/mcmc/traces.
 julia --project=slides/mcmc slides/mcmc/test.jl
 ```
 
-`nix fmt` formats the Nix, Typst, Markdown, YAML and JSON files
+The same traces and drawing code make a web page that animates the four samplers step by step
+([`slides/mcmc/animations.typ`](slides/mcmc/animations.typ), with a small player in plain JavaScript and no dependencies):
+`nix build` puts it at `result/mcmc-animations.html`, next to the slides.
+To build it with Typst alone (its HTML export is experimental and prints a warning):
+
+```shell
+typst compile --root slides --features html --format html slides/mcmc/animations.typ mcmc-animations.html
+```
+
+`nix fmt` formats the Nix, Typst, Markdown, YAML, JSON, CSS and JavaScript files
 (not the Stan and Julia code, nor the generated `slides/mcmc/traces.json`)
 and `nix flake check` checks that they are formatted and runs [`typos`](https://github.com/crate-ci/typos).
 The lighter `nix develop .#stan` and `nix develop .#turing` shells (used in CI)

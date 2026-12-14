@@ -3,6 +3,8 @@ Manifest.toml
 
 ### Typst ###
 *.pdf
+# The MCMC animations page (slides/mcmc/animations.typ), a build output
+mcmc-animations.html
 
 ### Nix ###
 .direnv/

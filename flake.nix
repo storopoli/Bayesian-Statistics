@@ -127,13 +127,24 @@
                 --font-path ${typst-fonts}/share/fonts \
                 --ignore-system-fonts \
                 ./slides/slides.typ ./slides/slides.pdf
+              # The MCMC animations page. Typst's HTML export is experimental
+              # (it prints a warning) and the weekly flake.lock update may
+              # change how it behaves: building the page here makes the
+              # `Build Slides` check catch an update that breaks it.
+              typst compile \
+                --features html \
+                --format html \
+                --root ./slides \
+                --font-path ${typst-fonts}/share/fonts \
+                --ignore-system-fonts \
+                ./slides/mcmc/animations.typ ./slides/mcmc-animations.html
               runHook postBuild
             '';
 
             installPhase = ''
               runHook preInstall
               mkdir -p $out
-              cp ./slides/slides.pdf $out/
+              cp ./slides/slides.pdf ./slides/mcmc-animations.html $out/
               runHook postInstall
             '';
           };
