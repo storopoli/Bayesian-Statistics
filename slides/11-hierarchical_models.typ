@@ -61,9 +61,9 @@
   title: [What are hierarchical models? #footnote[figure adapted from #link("https://betanalpha.github.io/assets/case_studies/hierarchical_modeling.html")[Michael Betancourt (CC-BY-SA-4.0)]]],
 )[
   #text(size: 16pt)[
-    Hyperparameter $φ$ that parameterizes $θ_1, θ_2, dots, θ_K$, that are used to
-    infer the posterior density of some random variable
-    $bold(y) = y_1, y_2, dots, y_K$
+    Hyperparameter $φ$ parameterizes the distribution of $θ_1, θ_2, dots, θ_J$,
+    which parameterize the sampling distribution of the observed data
+    $bold(y) = y_1, y_2, dots, y_J$. The posterior is over the $θ$s and $φ$.
   ]
   #align(center)[
     #canvas(
@@ -88,7 +88,7 @@
 
         line((6, 1), (6, 2))
         circle((6, 3))
-        content((6, 3), [#align(center)[$θ_k$]])
+        content((6, 3), [#align(center)[$θ_j$]])
 
         line((6, 1), (9, 2))
         circle((9, 3))
@@ -96,7 +96,7 @@
 
         line((6, 1), (12, 2))
         circle((12, 3))
-        content((12, 3), [#align(center)[$θ_K$]])
+        content((12, 3), [#align(center)[$θ_J$]])
 
         line((0, 4), (0, 5))
         circle((0, 6), fill: julia-purple)
@@ -108,7 +108,7 @@
 
         line((6, 4), (6, 5))
         circle((6, 6), fill: julia-purple)
-        content((6, 6), [#align(center)[#text(fill: white)[$y_k$]]])
+        content((6, 6), [#align(center)[#text(fill: white)[$y_j$]]])
 
         line((9, 4), (9, 5))
         circle((9, 6), fill: julia-purple)
@@ -116,7 +116,7 @@
 
         line((12, 4), (12, 5))
         circle((12, 6), fill: julia-purple)
-        content((12, 6), [#align(center)[#text(fill: white)[$y_K$]]])
+        content((12, 6), [#align(center)[#text(fill: white)[$y_J$]]])
       },
     )
   ]
@@ -152,9 +152,9 @@
           circle((3, 3))
           content((3, 3), [#align(center)[$dots$]])
 
-          line((6, 1), (6, 2))
+          line((6, 2), (6, 1))
           circle((6, 3))
-          content((6, 3), [#align(center)[$θ_k$]])
+          content((6, 3), [#align(center)[$θ_j$]])
 
           line((6, 1), (9, 2))
           circle((9, 3))
@@ -162,7 +162,7 @@
 
           line((6, 1), (12, 2))
           circle((12, 3))
-          content((12, 3), [#align(center)[$θ_K$]])
+          content((12, 3), [#align(center)[$θ_J$]])
 
           circle((0, 6), fill: julia-purple.lighten(50%))
           content((0, 6), [#align(center)[#text(fill: white)[$y_1$]]])
@@ -172,13 +172,13 @@
 
           line((6, 5), (6, 4))
           circle((6, 6), fill: julia-purple)
-          content((6, 6), [#align(center)[#text(fill: white)[$y_k$]]])
+          content((6, 6), [#align(center)[#text(fill: white)[$y_j$]]])
 
           circle((9, 6), fill: julia-purple.lighten(50%))
           content((9, 6), [#align(center)[#text(fill: white)[$dots$]]])
 
           circle((12, 6), fill: julia-purple.lighten(50%))
-          content((12, 6), [#align(center)[#text(fill: white)[$y_K$]]])
+          content((12, 6), [#align(center)[#text(fill: white)[$y_J$]]])
         },
       )
     ][
@@ -194,25 +194,25 @@
           circle((6, 0))
           content((6, 0), [#align(center)[$φ$]])
 
-          line((6, 1), (0, 2))
+          line((0, 2), (5.11, 0.45))
           circle((0, 3))
           content((0, 3), [#align(center)[$θ_1$]])
 
-          line((6, 1), (3, 2))
+          line((3, 2), (5.29, 0.71))
           circle((3, 3))
           content((3, 3), [#align(center)[$dots$]])
 
           line((6, 1), (6, 2))
           circle((6, 3))
-          content((6, 3), [#align(center)[$θ_k$]])
+          content((6, 3), [#align(center)[$θ_j$]])
 
-          line((6, 1), (9, 2))
+          line((9, 2), (6.71, 0.71))
           circle((9, 3))
           content((9, 3), [#align(center)[$dots$]])
 
-          line((6, 1), (12, 2))
+          line((12, 2), (6.89, 0.45))
           circle((12, 3))
-          content((12, 3), [#align(center)[$θ_K$]])
+          content((12, 3), [#align(center)[$θ_J$]])
 
           line((0, 5), (0, 4))
           circle((0, 6), fill: julia-purple)
@@ -223,7 +223,7 @@
           content((3, 6), [#align(center)[#text(fill: white)[$dots$]]])
 
           circle((6, 6), fill: julia-purple.lighten(50%))
-          content((6, 6), [#align(center)[#text(fill: white)[$y_k$]]])
+          content((6, 6), [#align(center)[#text(fill: white)[$y_j$]]])
 
           line((9, 5), (9, 4))
           circle((9, 6), fill: julia-purple)
@@ -231,15 +231,15 @@
 
           line((12, 5), (12, 4))
           circle((12, 6), fill: julia-purple)
-          content((12, 6), [#align(center)[#text(fill: white)[$y_K$]]])
+          content((12, 6), [#align(center)[#text(fill: white)[$y_J$]]])
         },
       )
     ]
   ]
   #text(size: 13pt)[
-    For example, the observations from the $k$th group, $y_k$, informs directly the
-    parameters that quantify the $k$th group's behavior,
-    $θ_k$. These parameters, however, inform directly the population-level
+    For example, the observations from the $j$th group, $y_j$, informs directly the
+    parameters that quantify the $j$th group's behavior,
+    $θ_j$. These parameters, however, inform directly the population-level
     parameters,
     $φ$, that, in turn, informs other group-level parameters. In the same manner,
     observations that informs directly other group's parameters also provide
@@ -299,7 +299,9 @@
 
   #v(2em)
 
-  This assumption stems from the principle that *groups are _exchangeable_*.
+  *Groups are _exchangeable_* when the joint distribution of the group-level
+  parameters $θ_1, dots, θ_J$ does not change if we permute the group labels:
+  before seeing the data, nothing tells one group from another.
 ]
 
 #slide(title: [Hyperprior])[
@@ -378,24 +380,29 @@
   $
         y_i & tilde "Normal"(α_(j[i]) + bold(X)_i dot bold(β), σ) \
         α_j & tilde "Normal"(α, τ) \
-          α & tilde "Normal"(μ_α, σ_α) \
-    bold(β) & tilde "Normal"(μ_(bold(β)), σ_(bold(β))) \
+          α & tilde "Student"(ν_α, μ_α, σ_α) \
+    bold(β) & tilde "Student"(ν_(bold(β)), μ_(bold(β)), σ_(bold(β))) \
           τ & tilde "Cauchy"^+(0, ψ_(α)) \
           σ & tilde "Exponential"(λ_σ)
   $
+
+  #text(size: 16pt)[
+    The course code uses $"Student"(3, 0, 2.5)$ for $α$ and $bold(β)$,
+    $"Cauchy"^+(0, 2)$ for $τ$ and $"Exponential"(1)$ for $σ$.
+  ]
 ]
 
 #slide(title: [Mathematical Specification -- Varying-Intercept Model])[
 
   #text(size: 14pt)[
-    If you need to extend to more than one group, such as $J_1, J_2, dots$:
+    If you need more than one grouping factor, with $J_1, J_2, dots$ groups each:
 
     $
           y_i & tilde "Normal"(α + α_(j_1 [i]) + α_(j_2 [i]) + bold(X)_i bold(β), σ) \
       α_(j_1) & tilde "Normal"(0, τ_1) "for" j_1 ∈ {1, dots, J_1} \
       α_(j_2) & tilde "Normal"(0, τ_2) "for" j_2 ∈ {1, dots, J_2} \
-            α & tilde "Normal"(μ_α, σ_α) \
-      bold(β) & tilde "Normal"(μ_(bold(β)), σ_(bold(β))) \
+            α & tilde "Student"(ν_α, μ_α, σ_α) \
+      bold(β) & tilde "Student"(ν_(bold(β)), μ_(bold(β)), σ_(bold(β))) \
           τ_1 & tilde "Cauchy"^+(0, ψ_1) \
           τ_2 & tilde "Cauchy"^+(0, ψ_2) \
             σ & tilde "Exponential"(λ_σ)
@@ -459,7 +466,7 @@
 
 #slide(title: [Mathematical Specification -- Varying-(Intercept-)Slope Model])[
   #text(size: 16pt)[
-    If you need to extend to more than one group, such as $J_1, J_2, dots$:
+    If you need more than one grouping factor, with $J_1, J_2, dots$ groups each:
 
     $
       y_i & tilde "Normal"(bold(X)_i (bold(μ) + bold(β)_(j_1 [i]) + bold(β)_(j_2 [i])), σ) \
@@ -467,10 +474,10 @@
       "for" j_1 ∈ {1, dots, J_1} \
       bold(β)_(j_2) & tilde "Multivariate Normal"(bold(0), bold(Σ)_2)
       "for" j_2 ∈ {1, dots, J_2} \
-      bold(Σ)_k & = "diag"(bold(τ)_k) dot bold(Ω)_k dot "diag"(bold(τ)_k)
-      "for" k ∈ {1, 2} \
-      bold(Ω)_k & tilde "LKJ"(η_k) \
-      bold(τ)_k & tilde "Cauchy"^+(0, ψ_k) \
+      bold(Σ)_g & = "diag"(bold(τ)_g) dot bold(Ω)_g dot "diag"(bold(τ)_g)
+      "for" g ∈ {1, 2} \
+      bold(Ω)_g & tilde "LKJ"(η_g) \
+      bold(τ)_g & tilde "Cauchy"^+(0, ψ_g) \
       bold(μ) & tilde "Normal"(bold(0), σ_(bold(μ))) \
       σ & tilde "Exponential"(λ_σ)
     $
@@ -497,7 +504,7 @@
 ]
 
 #slide(title: [Priors for Covariance Matrices])[
-  #text(size: 15pt)[
+  #text(size: 13pt)[
     Additionally, the correlation matrix $bold(Ω)$
     can be decomposed once more for greater computational efficiency.
 
@@ -525,5 +532,9 @@
     #footnote[
       LKJ are the authors' last name initials -- Lewandowski, Kurowicka and Joe.
     ] as a prior for correlation matrices.
+
+    In $"LKJ"(η)$, $η = 1$ is uniform over correlation matrices and $η > 1$
+    concentrates mass near the identity (weaker correlations). The course code
+    uses $η = 2$.
   ]
 ]
