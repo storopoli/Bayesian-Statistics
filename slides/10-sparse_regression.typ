@@ -6,7 +6,7 @@
 #new-section-slide("Sparse Regression")
 
 #slide(title: "Recommended References")[
-  - #cite(<gelman2020regression>, form: "prose") - Chapter 12, Section 12.8: Models
+  - #cite(<gelman2020regression>, form: "prose") - Chapter 12, Section 12.7: Models
     for regression coefficients
 
   - Horseshoe Prior: #cite(<carvalho2009handling>, form: "prose")
@@ -40,19 +40,20 @@
 
 #slide(title: [Frequentist Approach])[
   The frequentist approach deals with sparse regression by staying in the
-  "optimization" context but adding *Lagrangian constraints* #footnote[
+  "optimization" context but adding a *constraint* on the size of the
+  coefficients #footnote[
     this is called *LASSO* (least absolute shrinkage and selection operator) from #cite(<tibshirani1996regression>, form: "prose")\; mixing $L_1$ and $L_2$ penalties gives the *elastic net* #cite(<zou2005regularization>, form: "prose").
   ]:
 
   $
     min_(α, bold(β)) {sum_(i=1)^N (y_i - α - bold(x)_i^T bold(β))^2}
+    quad "subject to" quad || bold(β) ||_1 <= t
   $
 
-  subject to $|| bold(β) ||_1 <= t$.
-
-  #v(1em)
-
-  Here $|| dot ||_1$ is the $L_1$-norm (replacing it with the $L_2$-norm $|| bold(β) ||_2^2 <= t$ gives ridge regression).
+  Here $|| dot ||_1$ is the $L_1$-norm (replacing it with the squared $L_2$-norm,
+  $|| bold(β) ||_2^2 <= t$, gives ridge regression). The equivalent *Lagrangian*
+  (penalized) form adds the penalty $λ || bold(β) ||_1$ to the sum of squares
+  instead.
 ]
 
 #slide(title: [Variable Selection Techniques])[
@@ -235,6 +236,13 @@
 ]
 
 #slide(title: [Shrinkage Priors -- Horseshoe Prior])[
+  #align(center)[
+    #text(size: 16pt)[
+      Marginal density of $β_i$ with $λ_i$ integrated out and $τ = 1$, next to a
+      $"Laplace"(0, 1)$ and a $"Cauchy"(0, 1)$.
+    ]
+  ]
+
   #side-by-side[
     #align(center)[
       #figure(
@@ -243,7 +251,7 @@
             length: 0.75cm,
             {
               plot.plot(
-                size: (16, 9),
+                size: (16, 7.5),
                 x-label: $β_i$,
                 y-label: "PDF",
                 x-tick-step: 1,
@@ -292,7 +300,7 @@
             length: 0.75cm,
             {
               plot.plot(
-                size: (16, 9),
+                size: (16, 7.5),
                 x-label: $β_i$,
                 y-label: "PDF",
                 x-tick-step: 1,
@@ -335,12 +343,6 @@
     ]
   ]
 
-  #align(center)[
-    #text(size: 16pt)[
-      Marginal density of $β_i$ with $λ_i$ integrated out and $τ = 1$, next to a
-      $"Laplace"(0, 1)$ and a $"Cauchy"(0, 1)$.
-    ]
-  ]
 ]
 
 #slide(title: [Discrete Mixtures versus Shrinkage Priors])[
@@ -409,8 +411,8 @@
             length: 0.75cm,
             {
               plot.plot(
-                size: (16, 9),
-                x-label: none,
+                size: (16, 8),
+                x-label: $κ_i$,
                 y-label: "PDF",
                 x-tick-step: 1,
                 y-tick-step: 0.5,
@@ -442,8 +444,8 @@
             length: 0.75cm,
             {
               plot.plot(
-                size: (16, 9),
-                x-label: none,
+                size: (16, 8),
+                x-label: $κ_i$,
                 y-label: "PDF",
                 x-tick-step: 1,
                 y-tick-step: 0.5,
@@ -520,8 +522,8 @@
 
     - $τ$: _global_ shrinkage parameter
     - $λ_i$: _local_ shrinkage parameter; $"Cauchy"^+$ is the half-Cauchy distribution for the standard deviation $λ_i$
-    - $c > 0$: regularization constant; $s$: slab scale, $ν$: slab degrees of freedom
-    - $τ_0$: (dimensionless) global scale; #cite(<piironen2017horseshoe>, form: "prose") suggest $τ_0 = p_0/((K - p_0) sqrt(N))$ with $p_0$ the prior guess of non-zero coefficients
+    - $c > 0$: regularization constant; $s$: slab scale, $ν$: slab degrees of freedom (the example models use $s = 2$ and $ν = 4$)
+    - $τ_0$: (dimensionless) global scale; #cite(<piironen2017horseshoe>, form: "prose") suggest $τ_0 = p_0/((K - p_0) sqrt(N))$ with $p_0$ the prior guess of the number of non-zero coefficients (the example models use $p_0 = 5$: with $K = 20$ and $N = 100$, $τ_0 ≈ 0.033$)
 
     Note that when $τ^2 λ_i^2 << c^2$ (coefficient $β_i ≈ 0$), then $tilde(λ_i)^2 → λ_i^2$;
     and when $τ^2 λ_i^2 >> c^2$ (coefficient $β_i$ far from $0$), then $tilde(λ_i)^2 → (c^2) / (τ^2)$ and $β_i$ prior
@@ -531,17 +533,23 @@
 
 #slide(
   title: [Shrinkage Priors -- R2-D2],
-)[ Still, we can do better. The *R2-D2* #footnote[
+)[
+  Still, we can do better. The *R2-D2* #footnote[
     $R^2$-induced Dirichlet Decomposition
   ] prior @zhang2022bayesian can achieve both heavy tails and high
-  concentration around zero (especially with a Laplace kernel or small
-  Dirichlet concentration $a_π$ and $b = (1 - μ_(R^2)) φ_(R^2) <= 1 / 2$).
+  concentration around zero:
 
-  #v(2em)
+  - tails at least as heavy as the Cauchy's, with
+    $b = (1 - μ_(R^2)) φ_(R^2) <= 1 / 2$
+  - an infinite spike at zero, with a small Dirichlet concentration
+    $a_π < 1 / 2$
+
+  #v(1em)
 
   The idea is, instead of specifying a prior on $bold(β)$, to construct a prior
-  on the coefficient of determination $R^2$#footnote[square of the correlation
-    coefficient between the dependent variable and its modeled expectation.]. Then
+  on the coefficient of determination#footnote[square of the correlation
+    coefficient between the dependent variable and its modeled expectation.]
+  $R^2$. Then
   using that prior to "distribute" throughout the $bold(β)$. ]
 
 #slide(title: [Shrinkage Priors -- R2-D2])[
@@ -559,9 +567,9 @@
     - $τ$: _global_ shrinkage parameter
     - $bold(φ)$: proportion of total explained variance allocated to each covariate,
       acting as the _local_ shrinkage parameter
-    - $a_π$: Dirichlet concentration (smaller values, e.g. $a_π < 1$, induce stronger sparsity; $1$ is uniform on the simplex)
+    - $a_π$: Dirichlet concentration (smaller values induce stronger sparsity; $1$ is uniform on the simplex), e.g. $0.2$
     - $μ_(R^2)$ is the prior mean of $R^2$, e.g. $1 / 2$
-    - $φ_(R^2)$ is the prior precision of $R^2$, e.g. $2$
+    - $φ_(R^2)$ is the prior precision of $R^2$, e.g. $1$ (so that $b = 1 / 2$)
     - $bold(z)$ is a vector of independent standard Gaussians
   ]
 ]
