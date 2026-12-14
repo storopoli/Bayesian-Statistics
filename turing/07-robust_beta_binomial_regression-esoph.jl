@@ -1,10 +1,11 @@
 # NOTE: the beta-binomial needs grouped data (n_i > 1 trials per row): with
 # n = 1 it is exactly Bernoulli(p) for every ϕ, so ϕ cannot be learned.
-# Here ϕ is learned, but read it with care: once age, alcohol and tobacco are
-# in the model these cells show almost no overdispersion (a plain binomial fits
-# as well, Pearson X² / df = 1.1), so the data only rule out small ϕ and the
-# Exponential(1) prior keeps it from growing (with ϕ ~ Exponential(10), which
-# has mean 10, the posterior mean goes from 7 to 23).
+# Age is left out of X on purpose: cells with the same alcohol and tobacco
+# group differ in age, the strongest risk factor, so the counts vary more than
+# a binomial allows (Pearson X² / df = 2.2 for the plain binomial fit). That
+# unexplained variation is the overdispersion that ϕ absorbs. Adding agegp as
+# a third predictor removes it (X² / df = 1.1), and then the data only rule
+# out small values of ϕ.
 using Turing
 using CSV
 using DataFrames
@@ -23,24 +24,20 @@ seed!(123)
 # load data: one row per age x alcohol x tobacco group (88 cells)
 esoph = CSV.read("datasets/esoph.csv", DataFrame)
 
-# define data matrix X: integer level codes of the ordered factors
-# (as in 04-ordinal_regression), converted to floats and standardized
+# define data matrix X: integer level codes of the ordered alcohol and tobacco
+# factors (as in 04-ordinal_regression), converted to floats and standardized
 # (as in the other regressions)
 transform!(
     esoph,
-    :agegp =>
-        x -> categorical(
-            x; levels=["25-34", "35-44", "45-54", "55-64", "65-74", "75+"], ordered=true
-        ),
     :alcgp =>
         x -> categorical(x; levels=["0-39g/day", "40-79", "80-119", "120+"], ordered=true),
     :tobgp =>
         x -> categorical(x; levels=["0-9g/day", "10-19", "20-29", "30+"], ordered=true);
     renamecols=false,
 )
-transform!(esoph, [:agegp, :alcgp, :tobgp] .=> ByRow(levelcode); renamecols=false)
+transform!(esoph, [:alcgp, :tobgp] .=> ByRow(levelcode); renamecols=false)
 
-X = float(Matrix(select(esoph, [:agegp, :alcgp, :tobgp])))
+X = float(Matrix(select(esoph, [:alcgp, :tobgp])))
 X = standardize(ZScoreTransform, X; dims=1)
 
 # define number of trials n (people in the cell) and dependent variable y (cancer cases)
@@ -80,14 +77,13 @@ chn = sample(model, NUTS(1_000, 0.8), MCMCThreads(), 1_000, 4)
 println(DataFrame(summarystats(chn)))
 
 # results (seed 123, 4 chains, 1000 warmup + 1000 sampling iterations, target acceptance 0.8):
-# 5×10 DataFrame
-#  Row │ param    mean       std       mcse        ess_bulk  ess_tail  rhat      q5         q50        q95
-#      │ VarName  Float64    Float64   Float64     Float64   Float64   Float64   Float64    Float64    Float64
-# ─────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────
-#    1 │ α        -0.924108  0.148049  0.0022124    4477.98   3151.01  0.999979  -1.17173   -0.92226   -0.684303
-#    2 │ β[1]      1.19206   0.180712  0.00266335   4595.05   2973.19  1.00042    0.904247   1.18869    1.49512
-#    3 │ β[2]      1.14702   0.156631  0.00228458   4706.17   3250.28  1.00112    0.890557   1.14724    1.40296
-#    4 │ β[3]      0.396267  0.15262   0.00227924   4486.11   2966.69  1.00007    0.142646   0.399092   0.639794
-#    5 │ ϕ         7.35191   1.98916   0.0294657    4713.8    3307.37  0.999991   4.49419    7.10883   10.911
+# 4×10 DataFrame
+#  Row │ param    mean       std       mcse        ess_bulk  ess_tail  rhat      q5          q50        q95
+#      │ VarName  Float64    Float64   Float64     Float64   Float64   Float64   Float64     Float64    Float64
+# ─────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────
+#    1 │ α        -0.803404  0.147423  0.00247651   3533.05   2986.83  0.999476  -1.0445     -0.804558  -0.559897
+#    2 │ β[1]      0.988587  0.164715  0.00263482   3905.03   3077.84  1.00018    0.713925    0.989841   1.25887
+#    3 │ β[2]      0.22764   0.150903  0.00239741   3972.08   2929.89  1.0003    -0.0265543   0.22875    0.474963
+#    4 │ ϕ         4.28414   1.24906   0.0209406    3570.36   2585.95  1.0005     2.60248     4.10814    6.65475
 #
 # divergent transitions (all 4 chains): 0

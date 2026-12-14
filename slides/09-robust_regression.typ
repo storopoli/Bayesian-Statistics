@@ -204,7 +204,8 @@
     data ($n = 1$) the variance is #box($p (1 - p)$) for every $φ$, the
     beta-binomial is exactly a Bernoulli, and $φ$ cannot be learned. Our example
     counts the cancer cases among the $n$ people of each age, alcohol and tobacco
-    group of the _esoph_ data.
+    group of the _esoph_ data, with alcohol and tobacco as predictors: age is
+    left out, and shows up as overdispersion.
   ]
 ]
 

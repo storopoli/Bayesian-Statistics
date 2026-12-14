@@ -2,29 +2,27 @@
 // esoph data, grouped: one row per age x alcohol x tobacco group (88 cells),
 // y = ncases (cancer cases) out of n = ncases + ncontrols people in the cell.
 // No cell has n = 0, so none is dropped.
-// X is the integer level codes of the ordered factors (as in 04-ordinal_regression),
-// scaled to mean 0 and std 1 (as in the other regressions):
-// esoph$agegp <- ordered( # 6 levels
-//    esoph$agegp,
-//    levels=c("25-34", "35-44", "45-54", "55-64", "65-74", "75+"))
+// X is the integer level codes of the ordered alcohol and tobacco factors
+// (as in 04-ordinal_regression), scaled to mean 0 and std 1 (as in the other
+// regressions):
 // esoph$alcgp <- ordered( # 4 levels
 //    esoph$alcgp,
 //    levels=c("0-39g/day", "40-79", "80-119", "120+"))
 // esoph$tobgp <- ordered( # 4 levels
 //    esoph$tobgp,
 //    levels=c("0-9g/day", "10-19", "20-29", "30+"))
-// X <- scale(data.matrix(esoph[1:3]))
+// X <- scale(data.matrix(esoph[2:3]))
 // beta[K] is:
-// 1. agegp
-// 2. alcgp
-// 3. tobgp
+// 1. alcgp
+// 2. tobgp
 // NOTE: the beta-binomial needs grouped data (n_i > 1 trials per row): with
 // n = 1 it is exactly Bernoulli(p) for every phi, so phi cannot be learned.
-// Here phi is learned, but read it with care: once age, alcohol and tobacco are
-// in the model these cells show almost no overdispersion (a plain binomial fits
-// as well, Pearson X^2 / df = 1.1), so the data only rule out small phi and the
-// exponential(1) prior keeps it from growing (with phi ~ exponential(0.1) the
-// posterior mean goes from 7 to 23).
+// Age is left out of X on purpose: cells with the same alcohol and tobacco
+// group differ in age, the strongest risk factor, so the counts vary more than
+// a binomial allows (Pearson X^2 / df = 2.2 for the plain binomial fit). That
+// unexplained variation is the overdispersion that phi absorbs. Adding agegp
+// as a third predictor removes it (X^2 / df = 1.1), and then the data only
+// rule out small values of phi.
 data {
   int<lower=1> N;                     // number of observations (cells)
   int<lower=1> K;                     // number of independent variables
@@ -55,21 +53,20 @@ model {
 // Inference for Stan model: _07_robust_beta_binomial_regression_model
 // 4 chains: each with iter=1000; warmup=1000; thin=1; 1000 iterations saved.
 //
-//                      Mean      MCSE    StdDev       MAD     5%        50%        95%  ESS_bulk  ESS_tail  R_hat
+//                      Mean      MCSE    StdDev       MAD         5%        50%        95%  ESS_bulk  ESS_tail  R_hat
 //
-// lp__            -3.77e+02  3.49e-02      1.63      1.43   -380  -3.76e+02  -3.75e+02      2172      2708   1.00
-// accept_stat__       0.907  4.76e-03  1.08e-01  7.49e-02  0.681      0.945       1.00      5320      4072   1.01
-// stepsize__          0.664       nan  5.94e-02  6.74e-02  0.577      0.670      0.737       nan       nan    nan
-// treedepth__          2.60       nan  4.98e-01  0.00e+00   2.00       3.00       3.00       245       261   1.02
-// n_leapfrog__         6.00  1.48e-01  1.78e+00  0.00e+00   3.00       7.00       7.00       293       221   1.02
-// divergent__         0.000       nan  0.00e+00  0.00e+00  0.000      0.000      0.000       nan       nan    nan
-// energy__              379  5.37e-02  2.29e+00  2.18e+00    376        379        383      1825      2579   1.00
+// lp__            -4.01e+02  3.19e-02      1.48      1.22  -4.04e+02  -4.01e+02  -3.99e+02      2095      2792   1.00
+// accept_stat__       0.910  1.37e-03  1.02e-01  7.33e-02      0.693      0.946       1.00      5759      4256   1.00
+// stepsize__          0.702       nan  1.23e-02  7.42e-03      0.689      0.698      0.722       nan       nan    nan
+// treedepth__          2.43       nan  5.24e-01  0.00e+00       2.00       2.00       3.00      3831      3887   1.00
+// n_leapfrog__         5.47  3.33e-02  2.00e+00  0.00e+00       3.00       7.00       7.00      3650      3646  1.000
+// divergent__         0.000       nan  0.00e+00  0.00e+00      0.000      0.000      0.000       nan       nan    nan
+// energy__              403  4.84e-02  2.03e+00  1.88e+00        400        403        407      1784      2809   1.00
 //
-// alpha           -9.25e-01  2.31e-03     0.150     0.150  -1.17  -9.22e-01  -6.77e-01      4301      2791   1.00
-// beta[1]          1.19e+00  2.75e-03     0.175     0.174  0.911   1.19e+00   1.48e+00      4097      3262   1.00
-// beta[2]          1.14e+00  2.53e-03     0.159     0.154  0.877   1.15e+00   1.41e+00      4000      3238   1.00
-// beta[3]          3.94e-01  2.21e-03     0.151     0.153  0.147   3.93e-01   6.44e-01      4668      3193   1.00
-// phi              7.31e+00  3.07e-02      2.02      1.98   4.40   7.06e+00   1.10e+01      4465      3191   1.00
+// alpha           -8.04e-01  2.38e-03     0.147     0.146  -1.04e+00  -8.05e-01  -5.60e-01      3873      3096  1.000
+// beta[1]          9.86e-01  2.59e-03     0.163     0.157   7.27e-01   9.81e-01   1.26e+00      3971      2892   1.00
+// beta[2]          2.27e-01  2.47e-03     0.150     0.151  -1.92e-02   2.29e-01   4.70e-01      3730      2960  1.000
+// phi              4.26e+00  2.00e-02      1.20      1.14   2.59e+00   4.09e+00   6.51e+00      3493      3089   1.00
 //
 // Samples were drawn using hmc with nuts.
 // diagnostics: 0 of 4000 divergent transitions; 0 of 4000 transitions hit max treedepth (10).
