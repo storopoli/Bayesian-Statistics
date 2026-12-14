@@ -5,9 +5,15 @@
 #import "@preview/algo:0.3.6": algo, code, comment, d, i
 #import "mcmc/mcmc.typ": mcmc-after, mcmc-legend, mcmc-panels
 
+// The page that animates the chains of the figures below (mcmc/animations.typ),
+// as .github/workflows/pages.yml publishes it. Its sections have the ids of
+// the chains: "mh", "gibbs", "hmc" and "nuts".
+#let animations = "https://storopoli.github.io/Bayesian-Statistics/mcmc/"
+
 // A sampler on the banana target of chi-feng/mcmc-demo: three panels of its
-// chain (see mcmc/mcmc.typ), a legend, a note on the settings and a link to
-// the demo, whose target and settings the figures reproduce.
+// chain (see mcmc/mcmc.typ), a legend, a note on the settings, a link to the
+// animation of the same chain and a link to the demo, whose target and
+// settings the figures reproduce.
 #let sampler-figure(
   name,
   panels,
@@ -22,6 +28,10 @@
   v(0.1em)
   align(center, text(size: 14pt)[
     #note \
+    The same chain, animated step by step:
+    #box(link(
+      animations + "#" + name,
+    )[storopoli.github.io/Bayesian-Statistics/mcmc]) \
     #demo:
     #box(link(
       "https://chi-feng.github.io/mcmc-demo/app.html?algorithm="
