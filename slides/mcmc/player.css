@@ -1,0 +1,131 @@
+/* Styles of the MCMC animations (animation.typ) and their player
+   (player.js), shared by the MCMC animations page (animations.typ) and the
+   HTML deck (html-deck.typ), each of which defines the colors (--purple,
+   --blue, --muted and --tint) and may restyle them in its own layout. */
+
+/* The animation: every layer in the same grid cell, on top of each other. */
+.anim {
+  margin: 1rem 0 0.5rem;
+}
+
+.stage {
+  display: grid;
+  border: 1px solid #ddd;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.75rem 0.25rem 0.25rem;
+  background: #fff;
+}
+
+.stage > .layer {
+  grid-area: 1 / 1;
+}
+
+.stage svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* Overlays draw nothing outside the figure, whatever happens to their clip
+   (see below). */
+.stage > .layer:not(.bg) svg {
+  overflow: hidden !important;
+}
+
+/* Without JavaScript, the last frame; with it, the layers of the frame
+   shown. Typst gives the clip paths of all overlays the same id, and a
+   browser uses the first one in the page for all of them, so it must work
+   in a hidden layer: hidden layers keep their layout (`visibility`, not
+   `display: none`), and the shapes of clip paths stay visible, or they would
+   clip everything away. (A page that hides whole animations, like the HTML
+   deck, draws their clip paths first: see `clip-defs` in animation.typ.) */
+.stage > .layer:not(.bg, .final),
+.anim.js .stage > .layer:not(.bg) {
+  visibility: hidden;
+}
+
+.anim.js .stage > .layer.on,
+.stage clipPath * {
+  visibility: visible;
+}
+
+.anim .caption {
+  min-height: 3.2em;
+  margin: 0.5rem 0;
+  font-weight: 600;
+}
+
+.anim .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.anim .controls[hidden] {
+  display: none;
+}
+
+.anim .controls button,
+.anim .controls select {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--purple);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--purple);
+  font: inherit;
+  cursor: pointer;
+}
+
+.anim .controls button:hover,
+.anim .controls select:hover {
+  background: var(--tint);
+}
+
+.anim .controls button[data-action="play"] {
+  min-width: 6.5rem;
+  background: var(--purple);
+  color: #fff;
+}
+
+.anim .controls :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.anim .controls input[type="range"] {
+  flex: 1 1 12rem;
+  min-height: 2.75rem;
+  accent-color: var(--purple);
+}
+
+.anim .counter {
+  min-width: 6.5em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend p {
+  margin: 0;
+}
+
+.legend svg {
+  display: inline-block !important;
+}

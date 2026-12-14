@@ -103,5 +103,6 @@
   title: "Bibliography",
   level: 1,
   html-body: references,
+  html-flow: true,
   references,
 )
