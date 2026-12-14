@@ -3,6 +3,34 @@
 #import "utils.typ": *
 #import "@preview/cetz:0.5.2": *; #import "@preview/cetz-plot:0.1.4": plot
 #import "@preview/algo:0.3.6": algo, code, comment, d, i
+#import "mcmc/mcmc.typ": mcmc-after, mcmc-legend, mcmc-panels
+
+// A sampler on the banana target of chi-feng/mcmc-demo: three panels of its
+// chain (see mcmc/mcmc.typ), a legend, a note on the settings and a link to
+// the demo, whose target and settings the figures reproduce.
+#let sampler-figure(
+  name,
+  panels,
+  legend,
+  note,
+  algorithm,
+  demo: [Interactive version, with the same target and settings],
+) = {
+  mcmc-panels(name, panels)
+  v(0.3em)
+  align(center, text(size: 14pt, mcmc-legend(..legend)))
+  v(0.1em)
+  align(center, text(size: 14pt)[
+    #note \
+    #demo:
+    #box(link(
+      "https://chi-feng.github.io/mcmc-demo/app.html?algorithm="
+        + algorithm
+        + "&target=banana",
+    )[chi-feng/mcmc-demo])
+    by Chi Feng (MIT License).
+  ])
+}
 
 #new-section-slide("Markov Chain Monte Carlo (MCMC) and Model Metrics")
 
@@ -489,14 +517,18 @@
   ]
 ]
 
-#slide(title: [Metropolis-Hastings Animation])[
-  #v(4em)
-
-  #align(center)[
-    See Metropolis-Hastings in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=RandomWalkMH&target=banana")[
-      `chi-feng/mcmc-demo`
-    ].
-  ]
+#slide(title: [Metropolis-Hastings in Action])[
+  #sampler-figure(
+    "mh",
+    (
+      (at: mcmc-after("mh", 8), trail: 7, caption: [Transitions 1 to 8]),
+      (at: mcmc-after("mh", 100), path: true, caption: [First 100 samples]),
+      (at: mcmc-after("mh", 1000), caption: [All 1000 samples]),
+    ),
+    ("current", "accepted", "rejected", "density"),
+    [Proposals $bold(θ)^* tilde "Normal"(bold(θ)^(t - 1), bold(I))$.],
+    "RandomWalkMH",
+  )
 ]
 
 #slide(title: [Limitations of the Metropolis Algorithms])[
@@ -569,14 +601,18 @@
   ]
 ]
 
-#slide(title: [Gibbs Animation])[
-  #v(4em)
-
-  #align(center)[
-    See Gibbs in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=GibbsSampling&target=banana")[
-      `chi-feng/mcmc-demo`
-    ].
-  ]
+#slide(title: [Gibbs in Action])[
+  #sampler-figure(
+    "gibbs",
+    (
+      (at: mcmc-after("gibbs", 6), trail: 5, caption: [Transitions 1 to 6]),
+      (at: mcmc-after("gibbs", 100), path: true, caption: [First 100 samples]),
+      (at: mcmc-after("gibbs", 1000), caption: [All 1000 samples]),
+    ),
+    ("current", "update", "sample", "density"),
+    [Each transition draws $θ_1 tilde P(θ_1 | θ_2)$, then $θ_2 tilde P(θ_2 | θ_1)$.],
+    "GibbsSampling",
+  )
 ]
 
 #slide(title: [Limitations of the Gibbs Algorithm])[
@@ -732,14 +768,23 @@
   ]
 ]
 
-#slide(title: [HMC Animation])[
-  #v(4em)
-
-  #align(center)[
-    See HMC in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=HamiltonianMC&target=banana")[
-      `chi-feng/mcmc-demo`
-    ].
-  ]
+#slide(title: [HMC in Action])[
+  #sampler-figure(
+    "hmc",
+    (
+      (at: mcmc-after("hmc", 2), trail: 1, caption: [Transitions 1 and 2]),
+      (
+        at: mcmc-after("hmc", 30),
+        trail: 29,
+        fade-trail: true,
+        caption: [First 30 transitions],
+      ),
+      (at: mcmc-after("hmc", 1000), caption: [All 1000 samples]),
+    ),
+    ("start", "momentum", "trajectory", "current"),
+    [$L = 37$ leapfrog steps of size $ε = 0.1$, $bold(M) = bold(I)$.],
+    "HamiltonianMC",
+  )
 ]
 
 #slide(title: [An Interlude into Numerical Integration])[
@@ -960,14 +1005,24 @@
   ]
 ]
 
-#slide(title: [NUTS Animation])[
-  #v(4em)
-
-  #align(center)[
-    See NUTS in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=EfficientNUTS&target=banana")[
-      `chi-feng/mcmc-demo`
-    ].
-  ]
+#slide(title: [NUTS in Action])[
+  #sampler-figure(
+    "nuts",
+    (
+      (at: mcmc-after("nuts", 9), caption: [Transition 9: one tree]),
+      (
+        at: mcmc-after("nuts", 30),
+        trail: 29,
+        fade-trail: true,
+        caption: [First 30 transitions],
+      ),
+      (at: mcmc-after("nuts", 1000), caption: [All 1000 samples]),
+    ),
+    ("start", "momentum", "doubling", "discarded", "current"),
+    [The algorithm of the previous slide, with $ε = 0.1$ and $bold(M) = bold(I)$.],
+    "EfficientNUTS",
+    demo: [Interactive version (with the original slice sampling)],
+  )
 ]
 
 #slide(

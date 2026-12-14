@@ -27,9 +27,10 @@ env:
   JULIA_CPU_TARGET: "generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1)"
 
 jobs:
-  # Decide whether the models have to run. A pull request that touches
-  # nothing the models depend on (slides, README, other workflows) skips them;
-  # pushes to main and manual runs always run everything.
+  # Decide whether the models and the MCMC samplers of the slides have to
+  # run. A pull request that touches nothing they depend on (slides, README,
+  # other workflows) skips them; pushes to main and manual runs always run
+  # everything.
   #
   # This is a job and not an `on.<event>.paths` filter because "Models" is a
   # required status check: a workflow that is filtered out never reports it
@@ -40,6 +41,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       models: ${{ steps.filter.outputs.models }}
+      samplers: ${{ steps.filter.outputs.samplers }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -47,12 +49,13 @@ jobs:
           # The pull request's merge commit and its two parents.
           fetch-depth: 2
 
-      - name: Check whether the models are affected
+      - name: Check whether the models and the samplers are affected
         id: filter
         run: |
-          # Run the models unless the list of changed files is known and none
-          # of them matters.
+          # Run the models (and the samplers) unless the list of changed files
+          # is known and none of them matters.
           models=true
+          samplers=true
           # HEAD is the merge of the pull request into its base, so the
           # difference to its first parent is what the pull request changes.
           if [ "${{ github.event_name }}" = "pull_request" ] &&
@@ -60,8 +63,11 @@ jobs:
             cat "$RUNNER_TEMP/changed-files.txt"
             grep -Eq '^(stan/|turing/|datasets/|Project\.toml$|flake\.(nix|lock)$|\.github/scripts/|\.github/workflows/models\.yml$)' \
               "$RUNNER_TEMP/changed-files.txt" || models=false
+            grep -Eq '^(slides/mcmc/|flake\.(nix|lock)$|\.github/workflows/models\.yml$)' \
+              "$RUNNER_TEMP/changed-files.txt" || samplers=false
           fi
           echo "models=$models" | tee -a "$GITHUB_OUTPUT"
+          echo "samplers=$samplers" | tee -a "$GITHUB_OUTPUT"
 
   # Resolve and precompile the Turing environment once per run. The matrix
   # below restores the result instead of each job precompiling it and
@@ -193,13 +199,37 @@ jobs:
           STAN_OUTPUT_DIR: ${{ runner.temp }}/stan-output
         run: nix develop -L .#stan --command .github/scripts/test-stan.sh
 
-  # Single status check for branch protection: fails if any model job failed.
-  # When the pull request does not touch the models, the jobs above are
+  # The hand-written samplers that write the traces drawn by the MCMC slides
+  # (slides/mcmc/): their tests, which also check that the committed
+  # traces.json is what the samplers write. Only JSON and StableRNGs are
+  # needed, so there is no depot cache.
+  test-samplers:
+    name: Test MCMC Samplers
+    needs: changes
+    if: needs.changes.outputs.samplers == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Test the samplers
+        run: |
+          nix develop -L .#turing --command bash -euo pipefail -c '
+            julia --project=slides/mcmc -e "using Pkg; Pkg.instantiate()"
+            julia --project=slides/mcmc slides/mcmc/test.jl
+          '
+
+  # Single status check for branch protection: fails if any model or sampler
+  # job failed. When the pull request touches neither, the jobs above are
   # skipped and this check passes.
   models:
     name: Models
     runs-on: ubuntu-latest
-    needs: [changes, turing-env, test-turing, test-stan]
+    needs: [changes, turing-env, test-turing, test-stan, test-samplers]
     if: always()
     timeout-minutes: 5
     steps:
@@ -209,6 +239,7 @@ jobs:
           echo "Turing environment: ${{ needs.turing-env.result }}"
           echo "Turing: ${{ needs.test-turing.result }}"
           echo "Stan: ${{ needs.test-stan.result }}"
+          echo "Samplers: ${{ needs.test-samplers.result }} (affected: ${{ needs.changes.outputs.samplers }})"
           test "${{ needs.changes.result }}" = "success"
           expected=success
           if [ "${{ needs.changes.outputs.models }}" = "false" ]; then
@@ -217,3 +248,8 @@ jobs:
           test "${{ needs.turing-env.result }}" = "$expected"
           test "${{ needs.test-turing.result }}" = "$expected"
           test "${{ needs.test-stan.result }}" = "$expected"
+          expected=success
+          if [ "${{ needs.changes.outputs.samplers }}" = "false" ]; then
+            expected=skipped
+          fi
+          test "${{ needs.test-samplers.result }}" = "$expected"
