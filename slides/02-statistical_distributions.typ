@@ -501,7 +501,7 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 9) {
+          let data = for i in range(0, 16) {
             ((i, negativebinomial(i, 1, 0.5)),)
           }
           canvas(
@@ -511,12 +511,12 @@
                 size: (16, 9),
                 x-label: none,
                 y-label: "PMF",
-                x-tick-step: 1,
+                x-tick-step: 2,
                 y-tick-step: 0.1,
                 x-min: -0.75,
-                x-max: 8.75,
+                x-max: 15.75,
                 y-min: 0,
-                y-max: 0.5,
+                y-max: 0.55,
                 {
                   plot.add-bar(
                     data,
@@ -536,7 +536,7 @@
     #align(center)[
       #figure(
         {
-          let data = for i in range(0, 9) {
+          let data = for i in range(0, 16) {
             ((i, negativebinomial(i, 5, 0.5)),)
           }
           canvas(
@@ -546,12 +546,12 @@
                 size: (16, 9),
                 x-label: none,
                 y-label: "PMF",
-                x-tick-step: 1,
+                x-tick-step: 2,
                 y-tick-step: 0.1,
                 x-min: -0.75,
-                x-max: 8.75,
+                x-max: 15.75,
                 y-min: 0,
-                y-max: 0.5,
+                y-max: 0.55,
                 {
                   plot.add-bar(
                     data,

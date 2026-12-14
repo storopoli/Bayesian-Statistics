@@ -91,9 +91,9 @@
 
       - #link("https://www.julialang.org")[Julia] is a fast dynamically-typed language that
         just-in-time (JIT) compiles into native code using LLVM:
-        #link("https://www.nature.com/articles/d41586-019-02310-3")[
-          #quote[runs like C but reads like Python]
-        ]\;
+        #link(
+          "https://www.nature.com/articles/d41586-019-02310-3",
+        )[#quote[runs like C but reads like Python]]\;
         meaning that it is _blazing_ fast, easy to prototype and read/write code
 
       - Julia has Financial support from

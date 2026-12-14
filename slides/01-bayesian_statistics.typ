@@ -446,7 +446,8 @@
             The distance is less than five centimeters
           ]]
           content((0, -6))[#text(size: 18pt)[
-            The distance is between three and seven centimeters
+            The distance is between three \
+            and seven centimeters
           ]]
           content((0, -10))[#text(size: 18pt)[
             The distance is less than five centimeters \
