@@ -19,6 +19,8 @@ esoph = CSV.read("datasets/esoph.csv", DataFrame)
 # The model needs one observation per person, so we repeat row `i` of the
 # table `n[i]` times: 88 cells become 975 people (200 cases + 775 controls).
 # Every cell in the table has at least one person, so no row is lost.
+# This is a case-control sample, in which cases are over-represented, so the
+# fitted association describes the people in the study, not the population.
 n = esoph.ncases .+ esoph.ncontrols
 esoph = esoph[[i for i in 1:nrow(esoph) for _ in 1:n[i]], :]
 

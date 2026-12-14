@@ -5,6 +5,8 @@
 // (ncontrols). The model needs one observation per person, so every row is
 // repeated by its cell count: 88 cells become N = 975 people (200 cases + 775
 // controls). Every cell has at least one person, so no row is lost.
+// This is a case-control sample, in which cases are over-represented, so the
+// fitted association describes the people in the study, not the population.
 // esoph <- esoph[rep(seq_len(nrow(esoph)), esoph$ncases + esoph$ncontrols), ]
 // esoph$agegp <- ordered( # 6 levels
 //    esoph$agegp,
