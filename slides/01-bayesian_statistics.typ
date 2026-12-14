@@ -75,7 +75,7 @@
       - We don't use _"if we sampled infinite times from a population that we do not observe..."_
 
     - No *$p$-values*:
-      - All statistical intuitions makes *sense*
+      - All statistical intuitions make *sense*
       - 95\% certainty that $θ$'s parameter value is between $a$ and $b$
       - No $p$-values to hack
   ]
@@ -218,7 +218,7 @@
 
     - $P("rain") = "days that rained" / "total days"$
 
-    - $P("me being elected president") = 0$ (never occurred)
+    - $P("me being elected president")$ is undefined (not a repeatable event)
 
   #v(2em)
 
@@ -230,9 +230,9 @@
 ]
 
 #slide(title: [What is Probability?])[
-  We define $A$ is an event and $P(A)$ the probability of event $A$.
+  We define $A$ as an event and $P(A)$ as the probability of event $A$.
 
-  $P(A)$ has to be between $0$ and $1$, where higher values defines higher
+  $P(A)$ has to be between $0$ and $1$, where higher values mean a higher
   probability of $A$ happening.
 
   $
@@ -270,11 +270,11 @@
 #slide(title: [Sample Space])[
   #v(3em)
 
-  - Discrete: $Θ = {1, 2, dots}$
+  - Discrete: $Ω = {1, 2, dots}$
 
     #v(3em)
 
-  - Continuous: $Θ = (-oo, oo)$
+  - Continuous: $Ω = (-oo, oo)$
 ]
 
 #slide(title: [Discrete Sample Space])[
@@ -334,7 +334,7 @@
             radius: 1,
           )
 
-          content((0, 0))[#text(size: 18pt)[$θ ∈ E_1$]]
+          content((0, 0))[#text(size: 18pt)[$ω ∈ E_1$]]
           circle((-7, -2), fill: julia-purple)
           content((-7, -2))[#text(size: 18pt, fill: white)[☿]]
           circle((-5, -2))
@@ -352,7 +352,7 @@
           circle((7, -2), fill: julia-purple)
           content((7, -2))[#text(size: 18pt, fill: white)[♆]]
 
-          content((0, -4))[#text(size: 18pt)[$θ ∈ E_2$]]
+          content((0, -4))[#text(size: 18pt)[$ω ∈ E_2$]]
           circle((-7, -6))
           content((-7, -6))[#text(size: 18pt)[☿]]
           circle((-5, -6))
@@ -370,7 +370,7 @@
           circle((7, -6), fill: julia-purple)
           content((7, -6))[#text(size: 18pt, fill: white)[♆]]
 
-          content((0, -8))[#text(size: 18pt)[$θ ∈ E_1 inter E_2$]]
+          content((0, -8))[#text(size: 18pt)[$ω ∈ E_1 inter E_2$]]
           circle((-7, -10))
           content((-7, -10))[#text(size: 18pt)[☿]]
           circle((-5, -10))
@@ -388,7 +388,7 @@
           circle((7, -10), fill: julia-purple)
           content((7, -10))[#text(size: 18pt, fill: white)[♆]]
 
-          content((0, -12))[#text(size: 18pt)[$θ ∈ E_1 union E_2$]]
+          content((0, -12))[#text(size: 18pt)[$ω ∈ E_1 union E_2$]]
           circle((-7, -14), fill: julia-purple)
           content((-7, -14))[#text(size: 18pt, fill: white)[☿]]
           circle((-5, -14))
@@ -406,7 +406,7 @@
           circle((7, -14), fill: julia-purple)
           content((7, -14))[#text(size: 18pt, fill: white)[♆]]
 
-          content((0, -16))[#text(size: 18pt)[$θ ∈ not E_1$]]
+          content((0, -16))[#text(size: 18pt)[$ω ∈ not E_1$]]
           circle((-7, -18))
           content((-7, -18))[#text(size: 18pt)[☿]]
           circle((-5, -18), fill: julia-purple)
@@ -474,23 +474,23 @@
             stroke: (thickness: 4pt),
           )
 
-          content((0, 0))[#text(size: 18pt)[$θ ∈ E_1$]]
+          content((0, 0))[#text(size: 18pt)[$ω ∈ E_1$]]
           line((-7, -2), (7, -2))
           line((-7, -2), (-1, -2), stroke: julia-purple + 6pt)
 
-          content((0, -4))[#text(size: 18pt)[$θ ∈ E_2$]]
+          content((0, -4))[#text(size: 18pt)[$ω ∈ E_2$]]
           line((-7, -6), (7, -6))
           line((-3, -6), (1, -6), stroke: julia-purple + 6pt)
 
-          content((0, -8))[#text(size: 18pt)[$θ ∈ E_1 inter E_2$]]
+          content((0, -8))[#text(size: 18pt)[$ω ∈ E_1 inter E_2$]]
           line((-7, -10), (7, -10))
           line((-3, -10), (-1, -10), stroke: julia-purple + 6pt)
 
-          content((0, -12))[#text(size: 18pt)[$θ ∈ E_1 union E_2$]]
+          content((0, -12))[#text(size: 18pt)[$ω ∈ E_1 union E_2$]]
           line((-7, -14), (7, -14))
           line((-7, -14), (1, -14), stroke: julia-purple + 6pt)
 
-          content((0, -16))[#text(size: 18pt)[$θ ∈ not E_1$]]
+          content((0, -16))[#text(size: 18pt)[$ω ∈ not E_1$]]
           line((-7, -18), (7, -18))
           line((-1, -18), (7, -18), stroke: julia-purple + 6pt)
         },
@@ -499,17 +499,18 @@
   ]
 ]
 
-#slide(title: [Discrete versus Continuous Parameters])[
+#slide(title: [Discrete versus Continuous Random Variables])[
   #text(size: 18pt)[
-    Everything that has been exposed here was in the discrete case.
+    Most of what has been exposed here used discrete examples, where we can
+    count the outcomes.
 
-    This was done with the intent to provide an intuition what is probability.
+    This was done with the intent to provide an intuition of what probability is.
 
-    Not always we work with discrete parameters.
+    We do not always work with discrete random variables.
 
-    Parameters can be continuous, such as: age, height, weight etc. But don't
-    despair! All probability rules and axioms are valid also for continuous
-    parameters.
+    Random variables can be continuous, such as: age, height, weight etc. But
+    don't despair! All probability rules and axioms are valid also for continuous
+    random variables.
 
     The only thing we have to do is to change all sums $sum$ for integrals $∫$. For
     example, the third axiom of *Normalization* for _continuous_
@@ -524,7 +525,7 @@
 #slide(title: [Conditional Probability])[
   Probability of an event occurring given that another event has occurred.
 
-  The notation we use is $P(A | B)$, that read as "the probability of observing $A$ given
+  The notation we use is $P(A | B)$, which reads as "the probability of observing $A$ given
   that we already observed $B$".
 
   $
@@ -581,7 +582,7 @@
 #slide(title: [Joint Probability])[
   Probability of two or more events occurring.
 
-  The notation we use is $P(A, B)$, that read as
+  The notation we use is $P(A, B)$, which reads as
   "the probability of observing $A$ and also observing $B$".
 
   $
@@ -759,7 +760,8 @@
 
     - *$p$-value is not the probability of data being generated at random*
       - #text(fill: julia-red)[No again!]
-      - We haven't stated anything about randomness.
+      - The $p$-value is computed _assuming_ that $H_0$ (chance alone) is true, so
+        it cannot be the probability that chance alone produced the data.
 
     - *$p$-value is not a measure of the effect size of a statistical test*
       - Also #text(fill: julia-red)[no]... $p$-value does not say anything about effect
@@ -789,12 +791,14 @@
     #quote(
       block: true,
       attribution: [
-        #cite(<neyman1937outline>, form: "prose") the "father" of confidence intervals
+        after #cite(<neyman1937outline>, form: "prose"), the "father" of confidence
+        intervals
       ],
     )[
       A confidence interval of X% for a parameter is an interval $(a, b)$
-      generated by a repeated sampling procedure has probability X% of containing the
-      true value of the parameter, for all possible values of the parameter.
+      generated by a procedure that, in repeated sampling, has probability X% of
+      containing the true value of the parameter, for all possible values of the
+      parameter.
     ]
   ][
     #image("images/persons/neyman.jpg")
@@ -813,12 +817,13 @@
     sampling of data, that an interval computed by this procedure contains the true
     parameter*.
 
-    The interval that we got in this particular instance is irrelevant and might as
-    well be thrown away.
+    The interval that we got in this particular instance either contains the true
+    parameter or it does not, and we cannot tell which.
 
     #text(fill: julia-red)[
-      Doesn't say anything about your *target population*, but about your *sample* in an
-      insane process of *infinite sampling* ...
+      The 95% describes the *long-run coverage of the procedure* over an imaginary
+      process of *infinite sampling*, not the probability that *this* interval
+      contains the parameter. That probability statement needs a posterior.
     ]
   ]
 ]
@@ -830,7 +835,7 @@
       {
         plot.plot(
           name: "plot",
-          size: (16, 6.5),
+          size: (16, 6),
           x-label: $θ$,
           y-label: none,
           x-tick-step: 1,
@@ -847,7 +852,7 @@
               samples: 200,
               style: plot.palette.blue,
               hypograph: true,
-              label: [50% posterior interval],
+              label: [50% equal-tailed posterior interval],
               x => lognormal(x, 0, 2),
             )
             // the density is sampled more densely around its mode exp(-σ²)
@@ -881,7 +886,7 @@
         draw.content(
           "plot.ci-label",
           anchor: "west",
-          text(fill: julia-red)[50% confidence interval],
+          text(fill: julia-red)[50% Wald confidence interval],
         )
       },
     )
@@ -889,9 +894,11 @@
 
   #text(size: 16pt)[
     The posterior is $"Log-Normal"(0, 2)$ under a flat prior, so the MLE is the
-    posterior mode. The 50% confidence interval ($"MLE" plus.minus 0.67 "SE"$)
-    sits at the mode and holds less than 6% of the posterior probability, whereas
-    the 50% posterior interval holds half of it.
+    posterior mode. The 50% Wald (normal-approximation) confidence interval
+    ($"MLE" plus.minus 0.67 "SE"$) holds less than 6% of the posterior
+    probability; the 50% posterior interval holds half of it. They answer
+    different questions, and disagree this much here because the likelihood is
+    skewed and a prior that is flat on $θ$ is informative on $log θ$.
   ]
 ]
 
@@ -908,10 +915,10 @@
       null hypothesis @fisher1925statistical.
 
       - To quantify the strength of the evidence against the null hypothesis, Fisher
-        defended "$p<0.05$ as the standard level to conclude that there is evidence
-        against the tested hypothesis"
+        defended $p<0.05$ as the standard level to conclude that there is evidence
+        against the tested hypothesis
 
-      - "We should not be off-track if we draw a conventional line at 0.05"
+      - "We shall not often be astray if we draw a conventional line at .05"
     ]
   ][
     #image("images/persons/fisher.jpg")
@@ -1065,7 +1072,7 @@
   *Main disadvantage*: Slow model fitting procedure
 ]
 
-#slide(title: [The beginning of the end of Frequentist Statistics])[
+#slide(title: [The beginning of the end of $p < 0.05$])[
   #text(size: 18pt)[
     - Know that you are in a very special moment in history of great changes in statistics
 
@@ -1074,9 +1081,10 @@
 
     - In 2016, the _American Statistical Association_ (ASA) published a declaration about
       $p$-values @Wasserstein2016.
-      It states exactly what we exposed here:
-      The main concepts of the null hypothesis significance testing and,
-      in particular $p$-values, cannot provide what researchers demand of them.
+      It warns against exactly the misreadings we exposed here:
+      a $p$-value measures neither the probability that a hypothesis is true nor
+      the size of an effect, and conclusions should not rest only on whether it
+      passes a threshold.
       Despite what several textbooks, learning materials and published content say,
       $p$-values below $0.05$ don't "prove" anything.
       Nor do $p$-values higher than $0.05$ refute anything.
@@ -1085,7 +1093,7 @@
   ]
 ]
 
-#slide(title: [The beginning of the end of Frequentist Statistics])[
+#slide(title: [The beginning of the end of $p < 0.05$])[
   #text(size: 17pt)[
     - An international symposium was promoted in 2017 which originated
       an open-access special edition of _The American Statistician_ dedicated to
@@ -1102,11 +1110,11 @@
       @Ioannidis2019.
 
     - Furthermore,
-      many went a step ahead and suggested that science banish
-      once and for all $p$-values
+      many went a step ahead and suggested that science retire
+      once and for all "statistical significance" (the $p < 0.05$ dichotomy)
       @amrheinScientistsRiseStatistical2019 @ItTimeTalk2019.
       Many suggest (including myself) that the main tool of statistical inference
-      be Bayesian statistics @amrheinScientistsRiseStatistical2019 @Goodman1180
+      be Bayesian statistics @Goodman1180
       @vandeschootBayesianStatisticsModelling2021.
   ]
 ]

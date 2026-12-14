@@ -235,6 +235,22 @@ boatwright1999account:
     issue: 448
     volume: 94
 
+boxRobustnessStrategy1979:
+  type: anthos
+  title: Robustness in the Strategy of Scientific Model Building
+  author: Box, George E. P.
+  date: 1979
+  editor:
+    - Launer, Robert L.
+    - Wilkinson, Graham N.
+  page-range: 201–236
+  serial-number:
+    doi: 10.1016/B978-0-12-438150-6.50018-2
+  parent:
+    type: anthology
+    title: Robustness in Statistics
+    publisher: Academic Press
+
 boxScienceStatistics1976:
   type: article
   title: Science and {Statistics}
@@ -1542,6 +1558,34 @@ postcards:
   author: Kross, Sean
   date: 2021
   url: https://cran.r-project.org/package=postcards
+
+pymc2023:
+  type: article
+  title: "{PyMC}: A Modern, and Comprehensive Probabilistic Programming Framework in {Python}"
+  author:
+    - Abril-Pla, Oriol
+    - Andreani, Virgile
+    - Carroll, Colin
+    - Dong, Larry
+    - Fonnesbeck, Christopher J.
+    - Kochurov, Maxim
+    - Kumar, Ravin
+    - Lao, Junpeng
+    - Luhmann, Christian C.
+    - Martin, Osvaldo A.
+    - Osthege, Michael
+    - Vieira, Ricardo
+    - Wiecki, Thomas
+    - Zinkov, Robert
+  date: 2023
+  page-range: e1516
+  serial-number:
+    doi: 10.7717/peerj-cs.1516
+  parent:
+    type: periodical
+    title: PeerJ Computer Science
+    publisher: PeerJ Inc.
+    volume: 9
 
 pymc3:
   type: article

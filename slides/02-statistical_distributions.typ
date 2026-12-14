@@ -36,10 +36,10 @@
   relationships.
 ]
 
-#slide(title: [Probability Distribution Function])[
-  A probability distribution function is a mathematical function that outputs the
+#slide(title: [Probability Distribution])[
+  A probability distribution is a mathematical function that outputs the
   probabilities for different results of an experiment. It is a mathematical
-  description of a random phenomena in terms of its sample space and the event
+  description of a random phenomenon in terms of its sample space and the event
   probabilities (subsets of the sample space).
 
   $ p: X → [0, 1] "(mass)" quad f: X → [0, oo) "(density)" $
@@ -64,7 +64,7 @@
   that allow to control certain distribution aspects for a specific goal.
 ]
 
-#slide(title: [Probability Distribution Function])[
+#slide(title: [Probability Density Function])[
   #align(center)[
     #canvas(
       length: 0.9cm,
@@ -486,7 +486,7 @@
 ]
 
 #slide(title: [Negative Binomial])[
-  #v(4em)
+  #v(2em)
   $
     "Negative Binomial"(k, p) & = f(x, k, p) & = binom(x + k - 1, k - 1) p^(k) (
                                                  1 - p
@@ -494,6 +494,13 @@
                               \
                               &              & "for" x ∈ {0, 1, 2, dots}
   $
+
+  #v(2em)
+
+  In regression models we use its mean and overdispersion form,
+  $"Negative Binomial"(μ, φ)$, with $k = φ$ and $p = φ \/ (φ + μ)$: mean $μ$ and
+  variance $μ + μ^2 \/ φ$. Since $φ$ is real-valued, the binomial coefficient
+  becomes $Γ(x + k) \/ (Γ(k) x!)$.
 ]
 
 #slide(title: [Negative Binomial])[
@@ -579,12 +586,12 @@
     In continuous probability distributions we call the probability of a
     distribution taking values as "density".
 
-    Since we are referring to real numbers we cannot obtain the probability of a
-    random variable $X$ taking exactly the value $x$.
+    Since we are referring to real numbers, the probability of a random variable
+    $X$ taking exactly the value $x$ is always $0$: a single point has zero width,
+    so there is no area under the density above it.
 
-    This will always be $0$, since we cannot specify the exact value of $x$. $x$ lies
-    in the real number line, hence, we need to specify the probability of $X$ taking
-    values in an interval $[a,b]$.
+    $x$ lies in the real number line, hence, we need to specify the probability
+    of $X$ taking values in an interval $[a,b]$.
 
     The probability of $X$ taking values in $[a, b]$ is:
 
@@ -875,7 +882,10 @@
   The exponential distribution has one parameter and its notation is
   $"Exponential"(λ)$:
 
-  - $λ$ -- rate
+  - $λ$ -- rate #footnote[
+      Stan's exponential takes the rate $λ$, whereas Julia's takes the scale
+      $1 \/ λ$, which is the mean.
+    ]
 
   #v(1em)
 
@@ -969,7 +979,10 @@
   $"Gamma"(α, θ)$:
 
   - $α$ -- shape parameter
-  - $θ$ -- scale parameter (the rate is $β = 1 / θ$)
+  - $θ$ -- scale parameter (the rate is $β = 1 / θ$) #footnote[
+      Julia's gamma takes the scale $θ$, whereas Stan's takes the rate $β$. Later
+      lectures write the gamma in the shape and rate form that Stan uses.
+    ]
 
   #v(1em)
 
@@ -1079,10 +1092,14 @@
 ]
 
 #slide(title: [Student's $t$])[
-  Student's $t$ distribution has one parameter and its notation is
-  $"Student"(ν)$:
+  Student's $t$ distribution has three parameters and its notation is
+  $"Student"(ν, μ, σ)$:
 
   - $ν$ -- degrees of freedom, controls how much it resembles a normal distribution
+  - $μ$ -- location parameter
+  - $σ$ -- scale parameter
+
+  The standard form, with $μ = 0$ and $σ = 1$, is written $"Student"(ν)$.
 
   #v(1em)
 
@@ -1093,9 +1110,9 @@
   #v(4em)
 
   $
-    "Student"(ν) = f(x, ν) = (Γ ((ν + 1) / 2) ) / (sqrt(ν π) Γ (ν / 2)) (
-      1+ x^2 / ν
-    )^(-(ν+1) / 2) "for" ν > 0
+    "Student"(ν, μ, σ) = f(x, ν, μ, σ) = (Γ ((ν + 1) / 2) ) / (sqrt(ν π) σ Γ (ν / 2)) (
+      1+ 1 / ν ((x - μ) / σ)^2
+    )^(-(ν+1) / 2) "for" ν, σ > 0
   $
 ]
 
@@ -1170,13 +1187,12 @@
 ]
 
 #slide(title: [Cauchy])[
-  The Cauchy distribution is bell-shaped distribution and a special case for
-  Student's $t$ with $ν = 1$.
+  The Cauchy distribution is a bell-shaped distribution and a special case of
+  Student's $t$ with $ν = 1$: $"Cauchy"(μ, σ) = "Student"(1, μ, σ)$.
 
   #v(1em)
 
-  But, differently than Student's $t$, the Cauchy distribution has two parameters
-  and its notation is
+  The Cauchy distribution has two parameters and its notation is
   $"Cauchy"(μ, σ)$:
 
   - $μ$ -- location parameter
@@ -1282,9 +1298,9 @@
     #v(1em)
 
     Example: Starting from a uniform $"Beta"(1, 1)$ prior, a basketball player who
-    scores 5 free throws and misses 3 has posterior $"Beta"(6, 4)$ (or
-    $"Beta"(5, 3)$ as a prior representing 5 prior pseudo-successes and 3
-    pseudo-misses).
+    scores 5 free throws and misses 3 has posterior $"Beta"(6, 4)$. In the same
+    way, a $"Beta"(α, β)$ prior carries the information of $α - 1$ prior
+    successes and $β - 1$ prior misses.
   ]
 ]
 

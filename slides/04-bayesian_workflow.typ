@@ -25,7 +25,7 @@
   #side-by-side(columns: (4fr, 1fr))[
     #align(center + horizon)[#quote(
       block: true,
-      attribution: [George Box @boxScienceStatistics1976],
+      attribution: [George Box @boxRobustnessStrategy1979],
     )[
       All models are wrong but some are useful
     ]]
@@ -100,9 +100,10 @@
 
   #v(1em)
 
-  Independent of the level of information specified in the priors, it is always
-  important to perform a prior sensitivity analysis in order to have a deep
-  understanding of the prior influence onto the posterior.
+  A prior predictive check does not tell us how much the priors influence the
+  posterior. That is a separate step, done after fitting: a *prior sensitivity
+  analysis* refits the model under alternative priors and compares the
+  posteriors.
 ]
 
 #slide(title: "Posterior Predictive Check")[
@@ -111,7 +112,7 @@
     can capture all the nuances of the real distribution density/mass of $bold(y)$.
 
     This procedure is called *posterior predictive check*, and it is generally
-    carried on by a visual inspection #footnote[
+    carried out by a visual inspection #footnote[
       we also perform mathematical/exact inspections, see the section on _Model Comparison_.
     ]
     of the real density/mass of $bold(y)$ against generated samples of $bold(y)$ by
