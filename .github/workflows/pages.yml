@@ -1,8 +1,9 @@
 name: Deploy Site
 # The course's site on GitHub Pages (https://storopoli.github.io/Bayesian-Statistics/):
 # the landing page and other static files of slides/site/ at the root, and
-# the MCMC animations page that `nix build` makes at mcmc/. The slides' PDF
-# is not copied: the landing page links to the one of the latest release.
+# what `nix build` makes: the HTML slides at slides/, the PDF they link to
+# (../slides.pdf) at slides.pdf, and the MCMC animations page at mcmc/. The
+# landing page links to the PDF of the latest release.
 #
 # Not on pull requests: only main is published, and this is not a required
 # check.
@@ -83,9 +84,11 @@ jobs:
       # the repository's path (/Bayesian-Statistics/).
       - name: Assemble the site
         run: |
-          mkdir -p _site/mcmc
+          mkdir -p _site/mcmc _site/slides
           cp -rv slides/site/. _site/
           cp -v result/mcmc-animations.html _site/mcmc/index.html
+          cp -r --no-preserve=mode result/html/. _site/slides/
+          cp -v result/slides.pdf _site/slides.pdf
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6

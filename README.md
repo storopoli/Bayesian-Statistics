@@ -159,6 +159,29 @@ To build it with Typst alone (its HTML export is experimental and prints a warni
 typst compile --root slides --features html --format html slides/mcmc/animations.typ mcmc-animations.html
 ```
 
+### HTML slides
+
+The same lectures are also [web pages](https://storopoli.github.io/Bayesian-Statistics/slides/),
+made from the same Typst sources as the PDF ([`slides/html-deck.typ`](slides/html-deck.typ)):
+an index, one page per lecture and the bibliography.
+Every slide is drawn by Typst as an SVG of its PDF page, with the same slide number,
+and has its own link (`…/slides/05-linear_regression.html#slide-150`).
+A page opens as a column of slides to scroll through, which also works on a phone and without JavaScript;
+**Present** (or <kbd>P</kbd>) shows one slide at a time, scaled to the screen:
+<kbd>→</kbd>, <kbd>Space</kbd> or a swipe for the next slide, <kbd>←</kbd> for the previous one,
+<kbd>F</kbd> for full screen and <kbd>Esc</kbd> to go back to the column.
+`nix build` puts the pages in `result/html/`, next to the PDF they link to.
+To build them with Typst alone (its HTML and bundle exports are experimental and print warnings):
+
+```shell
+typst compile --root slides --features bundle,html --format bundle slides/html-deck.typ slides-html
+```
+
+The slides' text is drawn as shapes in the SVGs:
+it cannot be selected, copied or found with the browser's search,
+and screen readers get only each slide's title.
+The PDF has the text.
+
 `nix fmt` formats the Nix, Typst, Markdown, YAML, JSON, CSS and JavaScript files
 (not the Stan and Julia code, nor the generated `slides/mcmc/traces.json`)
 and `nix flake check` checks that they are formatted and runs [`typos`](https://github.com/crate-ci/typos).
