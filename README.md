@@ -149,7 +149,10 @@ julia --project=slides/mcmc slides/mcmc/test.jl
 
 The same traces and drawing code make a web page that animates the four samplers step by step,
 [published on GitHub Pages](https://storopoli.github.io/Bayesian-Statistics/mcmc/)
-([`slides/mcmc/animations.typ`](slides/mcmc/animations.typ), with a small player in plain JavaScript and no dependencies):
+([`slides/mcmc/animations.typ`](slides/mcmc/animations.typ), with a small player in plain JavaScript and no dependencies).
+The animations themselves come from [`slides/mcmc/animation.typ`](slides/mcmc/animation.typ),
+with the player's script and styles in [`slides/mcmc/player.js`](slides/mcmc/player.js) and [`slides/mcmc/player.css`](slides/mcmc/player.css),
+which the HTML slides of lecture 12 share (see below).
 `nix build` puts it at `result/mcmc-animations.html`, next to the slides.
 Every push to `main` deploys it, with the landing page in [`slides/site/`](slides/site/),
 through the [`Deploy Site`](.github/workflows/pages.yml) workflow.
@@ -170,6 +173,29 @@ A page opens as a column of slides to scroll through, which also works on a phon
 **Present** (or <kbd>P</kbd>) shows one slide at a time, scaled to the screen:
 <kbd>→</kbd>, <kbd>Space</kbd> or a swipe for the next slide, <kbd>←</kbd> for the previous one,
 <kbd>F</kbd> for full screen and <kbd>Esc</kbd> to go back to the column.
+
+In the HTML slides, the four "… in Action" slides of lecture 12 show the animation of their sampler,
+with its player, in place of the PDF's static figure.
+An animation never starts by itself, pauses when its slide is left or scrolled out of view,
+plays at half speed with `prefers-reduced-motion`, and without JavaScript shows its last frame.
+While presenting, these keys play the animation of the slide shown:
+
+| Key                                 | Animation                  |
+| ----------------------------------- | -------------------------- |
+| <kbd>K</kbd>                        | play or pause              |
+| <kbd>,</kbd> and <kbd>.</kbd>       | one frame back and forward |
+| <kbd>0</kbd>                        | back to the start          |
+| <kbd>&lt;</kbd> and <kbd>&gt;</kbd> | slower and faster          |
+
+The slide keys (<kbd>→</kbd>, <kbd>←</kbd>, <kbd>Space</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> and swipes)
+always change slides, with one exception: a player control that has the keyboard focus (reached with <kbd>Tab</kbd>)
+keeps the keys it uses itself.
+<kbd>Space</kbd> and <kbd>Enter</kbd> press a focused button;
+the arrows, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move the focused slider or change the focused speed list.
+Any other key goes to the slides, and <kbd>Esc</kbd> takes the focus out of the controls (a second <kbd>Esc</kbd> goes back to the column).
+A control used with the mouse or by touch does not keep the focus,
+and a swipe that starts on the controls does not change slides.
+
 `nix build` puts the pages in `result/html/`, next to the PDF they link to.
 To build them with Typst alone (its HTML and bundle exports are experimental and print warnings):
 
@@ -177,7 +203,7 @@ To build them with Typst alone (its HTML and bundle exports are experimental and
 typst compile --root slides --features bundle,html --format bundle slides/html-deck.typ slides-html
 ```
 
-The slides' text is drawn as shapes in the SVGs:
+The slides' text is drawn as shapes in the SVGs (except the captions, notes and controls of the animations, which are HTML):
 it cannot be selected, copied or found with the browser's search,
 and screen readers get only each slide's title.
 The PDF has the text.

@@ -10,6 +10,16 @@
 //   Escape: back to reading at the same slide (in full screen, the browser
 //   takes the first Escape to leave it). Going past the last or the first
 //   slide opens the next or the previous page of the deck.
+// - The MCMC animations of lecture 12 (mcmc/player.js), on slides of their
+//   own: in presenting mode, K plays or pauses the animation of the slide,
+//   "," and "." step back and forward, 0 goes back to its start, and "<" and
+//   ">" make it slower or faster. Its controls take the keys they use when
+//   they have the focus (Tab): Space and Enter for a button; the arrows, Page
+//   Up, Page Down, Home and End for the slider and the speed list. Any other
+//   key goes to the deck, Escape takes the focus out of the controls, and a
+//   control used with the mouse or by touch does not keep the focus, so the
+//   deck's keys keep moving between slides. A swipe that starts on the
+//   controls does not change slides.
 (() => {
   "use strict";
 
@@ -49,7 +59,7 @@
 
   // Presenting controls.
   const controls = document.createElement("div");
-  controls.className = "controls";
+  controls.className = "deck-controls";
   controls.setAttribute("role", "toolbar");
   controls.setAttribute("aria-label", "Slide controls");
   // Icons: the paths of 24 x 24 SVGs, drawn with the current color.
@@ -88,7 +98,14 @@
   document.body.append(controls);
 
   const show = (index) => {
-    slides[current].classList.remove("current");
+    // A control of the slide that goes away gives up the focus.
+    if (slides[current].contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    // Reading moves `current` without moving the class.
+    document
+      .querySelector("section.slide.current")
+      ?.classList.remove("current");
     current = Math.max(0, Math.min(slides.length - 1, index));
     slides[current].classList.add("current");
     counter.textContent = current + 1 + " / " + slides.length;
@@ -185,6 +202,87 @@
     presentButton.addEventListener("click", () => present(current));
   }
 
+  // The controls of the animations' players (mcmc/player.js), and the keys
+  // that a control with the focus uses itself.
+  const player = "figure.anim .controls";
+  const playerControl = (target) =>
+    target.closest?.(`${player} :is(button, select, input)`) ?? null;
+  const moveKeys = [
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "PageUp",
+    "PageDown",
+    "Home",
+    "End",
+  ];
+  const usesKey = (control, key) =>
+    control.matches("input")
+      ? moveKeys.includes(key)
+      : key === " " ||
+        key === "Enter" ||
+        (control.matches("select") && moveKeys.includes(key));
+
+  // The keys of the animation of the slide shown, as player actions: the
+  // `data-action` of a button, or a change of speed.
+  const animationKeys = {
+    k: "play",
+    K: "play",
+    ",": "back",
+    ".": "forward",
+    0: "restart",
+    "<": "slower",
+    ">": "faster",
+  };
+  const animate = (action) => {
+    const panel = slides[current].querySelector(player);
+    if (!panel || panel.hidden) {
+      return false;
+    }
+    if (action === "slower" || action === "faster") {
+      const speed = panel.querySelector('[data-action="speed"]');
+      const index = speed.selectedIndex + (action === "faster" ? 1 : -1);
+      if (index >= 0 && index < speed.options.length) {
+        speed.selectedIndex = index;
+        speed.dispatchEvent(new Event("change"));
+      }
+    } else {
+      panel.querySelector(`[data-action="${action}"]`).click();
+    }
+    return true;
+  };
+
+  // In presenting mode, a control used with the mouse or by touch gives the
+  // focus back, so that the deck's keys keep moving between slides.
+  let pointerSelect = null;
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      const control = playerControl(event.target);
+      pointerSelect = control?.matches("select") ? control : null;
+    },
+    { passive: true },
+  );
+  document.addEventListener("click", (event) => {
+    const control = playerControl(event.target);
+    if (presenting && event.detail > 0 && control?.matches("button")) {
+      control.blur();
+    }
+  });
+  document.addEventListener("pointerup", (event) => {
+    const control = playerControl(event.target);
+    if (presenting && control?.matches("input")) {
+      control.blur();
+    }
+  });
+  document.addEventListener("change", (event) => {
+    if (presenting && event.target === pointerSelect) {
+      event.target.blur();
+    }
+    pointerSelect = null;
+  });
+
   controls.addEventListener("click", (event) => {
     const action = event.target.closest("button")?.dataset.action;
     if (action === "prev") previous();
@@ -197,10 +295,22 @@
     if (event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
-    if (event.target.closest("input, select, textarea, [contenteditable]")) {
+    const key = event.key;
+    const control = playerControl(event.target);
+    if (control) {
+      if (usesKey(control, key)) {
+        return;
+      }
+      if (key === "Escape") {
+        control.blur();
+        event.preventDefault();
+        return;
+      }
+    } else if (
+      event.target.closest("input, select, textarea, [contenteditable]")
+    ) {
       return;
     }
-    const key = event.key;
     if (key === "p" || key === "P") {
       if (presenting) read();
       else present(current);
@@ -222,7 +332,9 @@
       show(slides.length - 1);
     } else if (key === "Escape") {
       read();
-    } else {
+    } else if (!(
+      Object.hasOwn(animationKeys, key) && animate(animationKeys[key])
+    )) {
       return;
     }
     event.preventDefault();
@@ -237,7 +349,11 @@
   document.addEventListener(
     "touchstart",
     (event) => {
-      touch = event.touches.length === 1 ? event.touches[0] : null;
+      // Not a swipe on an animation's controls (its slider).
+      touch =
+        event.touches.length === 1 && !event.target.closest(player)
+          ? event.touches[0]
+          : null;
     },
     { passive: true },
   );
@@ -282,7 +398,7 @@
     // slide's drawing may not be laid out yet (see `content-visibility` in
     // deck.css): show its slide.
     const target = document.getElementById(location.hash.slice(1));
-    if (target.closest(".frame")) {
+    if (target.closest("section.slide > .frame")) {
       slides[start].scrollIntoView();
     }
   }

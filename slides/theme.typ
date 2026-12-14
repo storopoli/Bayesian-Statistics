@@ -67,7 +67,11 @@
 // so the content of the slides lays out as in the PDF.
 //
 // A slide can give `html-body`, content that the HTML deck shows as real HTML
-// in place of the frame (the bibliography does).
+// in place of the slide's body: the frame is then two bands, one with the
+// header and the title and one with the footer, drawn as in the PDF, with
+// the HTML between them (the MCMC animations of lecture 12 do), or, with
+// `html-flow`, no frame at all but the title and the body as HTML (the
+// bibliography does).
 
 // The size of a page ("presentation-16-9" paper).
 #let slide-width = 841.89pt
@@ -227,24 +231,117 @@
   })
 }
 
+// Marks a part that the page of the HTML deck with this slide must have once,
+// whatever number of its slides need it, such as the styles and the script of
+// the MCMC animations: html-deck.typ adds the parts that a page's slides mark
+// (see `page-parts` there). Nothing in the PDF.
+#let html-page-part(name) = [#metadata(name) <html-page-part>]
+
+// The two bands of the frame of a slide whose body is HTML (see
+// `html-slide`): `top`, as wide as the page, with the header in the top
+// margin and then `body` (the title), and `bottom` with the footer, after the
+// space `gap` that ends the body. The other arguments are those of
+// `page-frame`. The bands draw no footnotes: an HTML body has its own.
+#let page-bands(
+  margin: 0pt,
+  header: none,
+  footer: none,
+  header-ascent: 30%,
+  footer-descent: 30%,
+  fill: white,
+  gap: 0pt,
+  body,
+) = {
+  let width = slide-width - 2 * margin.x
+  let upper = block(width: slide-width, fill: fill, {
+    if header != none {
+      let ascent = relative-to(header-ascent, margin.top)
+      place(top + left, dx: margin.x, block(
+        width: width,
+        height: margin.top - ascent,
+        align(bottom, header),
+      ))
+    }
+    pad(top: margin.top, x: margin.x, block(width: width, body))
+  })
+  let descent = relative-to(footer-descent, margin.bottom)
+  let lower = block(
+    width: slide-width,
+    height: gap + margin.bottom,
+    fill: fill,
+    if footer != none {
+      place(top + left, dx: margin.x, dy: gap + descent, block(
+        width: width,
+        height: margin.bottom - descent,
+        align(top, footer),
+      ))
+    },
+  )
+  (top: upper, bottom: lower)
+}
+
+#let percent-of(length, whole) = (
+  str(calc.round(length / whole * 100, digits: 4)) + "%"
+)
+
 // Slide `kind` in the HTML deck: a `section` with the slide's number as its
 // id, an `h2` with its title (only for screen readers and the document's
-// outline when the frame shows it) and the frame that `frame(n)` draws, or
-// `html-body` as real HTML. `overlay` is an image to draw over the frame:
-// (src: its URL, x: and y: the position of its top left corner, width: and
-// height: its size).
-#let html-slide(kind, title: none, html-body: none, overlay: none, frame) = {
+// outline when the frame shows it) and the frame that `frame(n)` draws.
+// `overlay` is an image to draw over the frame: (src: its URL, x: and y: the
+// position of its top left corner, width: and height: its size).
+//
+// With `html-body`, the slide's body is that content as real HTML: between
+// the `bands` (from `page-bands`), with `margin-x` on its sides and 1em as
+// large as `em` on the slide, or, without `bands`, under the title as HTML.
+#let html-slide(
+  kind,
+  title: none,
+  html-body: none,
+  bands: none,
+  margin-x: 0pt,
+  em: 1em,
+  overlay: none,
+  frame,
+) = {
   logical-slide.step()
+  let framed = html-body != none and bands != none
+  let flow = html-body != none and bands == none
   context {
     let n = logical-slide.get().first()
     let id = "slide-" + str(n)
     let name = plain-text(title).trim()
     let heading-text = if name == "" { "Slide " + str(n) } else { name }
+    // A `div` with the image as its background: Typst would wrap an `img` in
+    // a paragraph. In a frame of bands, whose height varies, its top is a
+    // margin, which is relative to the width like the rest.
+    let overlay-div = if overlay != none {
+      html.elem("div", attrs: (
+        class: "overlay",
+        style: "left: "
+          + percent-of(overlay.x, slide-width)
+          + if framed {
+            "; top: 0; margin-top: " + percent-of(overlay.y, slide-width)
+          } else {
+            "; top: " + percent-of(overlay.y, slide-height)
+          }
+          + "; width: "
+          + percent-of(overlay.width, slide-width)
+          + "; aspect-ratio: "
+          + str(overlay.width.pt())
+          + " / "
+          + str(overlay.height.pt())
+          + "; background-image: url(\""
+          + overlay.src
+          + "\")",
+      ))
+    }
     html.elem(
       "section",
       attrs: (
         id: id,
-        class: "slide " + kind + if html-body != none { " html" },
+        class: "slide "
+          + kind
+          + if flow { " html" } else if framed { " html-body" },
         aria-labelledby: id + "-title",
         data-number: str(n),
       ),
@@ -253,9 +350,7 @@
           "h2",
           attrs: (
             id: id + "-title",
-            class: if html-body == none { "visually-hidden" } else {
-              "slide-title"
-            },
+            class: if flow { "slide-title" } else { "visually-hidden" },
           ),
           heading-text,
         )
@@ -268,8 +363,36 @@
           ),
           "#" + str(n),
         )
-        if html-body != none {
+        if flow {
           html.elem("div", attrs: (class: "slide-body"), html-body)
+        } else if framed {
+          // The slide's text size as a length relative to the frame's width
+          // (`cqw`: the frame is a container), for the deck's styles.
+          let em-cqw = str(calc.round(
+            em.to-absolute() / slide-width * 100,
+            digits: 4,
+          ))
+          html.elem("div", attrs: (class: "frame"), {
+            let band(body) = html.elem(
+              "div",
+              attrs: (class: "band", aria-hidden: "true"),
+              html.frame(body),
+            )
+            band(bands.top)
+            overlay-div
+            html.elem(
+              "div",
+              attrs: (
+                class: "frame-body",
+                style: "--slide-em: "
+                  + em-cqw
+                  + "cqw; padding-inline: "
+                  + percent-of(margin-x, slide-width),
+              ),
+              html-body,
+            )
+            band(bands.bottom)
+          })
         } else {
           html.elem(
             "div",
@@ -280,29 +403,7 @@
             ),
             {
               html.frame(frame(n))
-              if overlay != none {
-                let percent(length, whole) = (
-                  str(calc.round(length / whole * 100, digits: 4)) + "%"
-                )
-                // A `div` with the image as its background: Typst would wrap
-                // an `img` in a paragraph.
-                html.elem("div", attrs: (
-                  class: "overlay",
-                  style: "left: "
-                    + percent(overlay.x, slide-width)
-                    + "; top: "
-                    + percent(overlay.y, slide-height)
-                    + "; width: "
-                    + percent(overlay.width, slide-width)
-                    + "; aspect-ratio: "
-                    + str(overlay.width.pt())
-                    + " / "
-                    + str(overlay.height.pt())
-                    + "; background-image: url(\""
-                    + overlay.src
-                    + "\")",
-                ))
-              }
+              overlay-div
             },
           )
         }
@@ -423,8 +524,11 @@
 // its own after the sections, such as the bibliography.
 //
 // `html-body`, if given, is content that the HTML deck shows as real HTML in
-// place of the slide's frame; the PDF ignores it.
-#let slide(title: none, level: 2, html-body: none, body) = {
+// place of the slide's body, between its header and title and its footer
+// (drawn as in the PDF), in the slide's box; with `html-flow: true`, the deck
+// shows the title and `html-body` as HTML instead, which grows with its
+// content. The PDF ignores both.
+#let slide(title: none, level: 2, html-body: none, html-flow: false, body) = {
   // In the HTML deck with `html-logo`, the logo's place is left empty for
   // the image that `html-slide` draws there.
   let header-with(logo-slot: false) = align(top, context {
@@ -547,17 +651,39 @@
       })
       (src: src, x: 1 * em, y: .3 * em, width: size.width, height: size.height)
     }
+    let margin = (top: 4 * em, bottom: 2 * em, x: 1 * em)
+    let page-header = if overlay == none { header } else {
+      header-with(logo-slot: true)
+    }
     html-slide(
       "content",
       title: title,
       html-body: html-body,
+      // The title and the body's padding (see `html-content`) around the
+      // HTML.
+      bands: if html-body != none and not html-flow {
+        page-bands(
+          margin: margin,
+          header: page-header,
+          footer: footer,
+          header-ascent: 1.5 * em,
+          footer-descent: 1 * em,
+          gap: .5em,
+          {
+            if title != none {
+              heading(level: 2, title)
+            }
+            pad(top: .5em, block(width: 100%, height: 0pt))
+          },
+        )
+      },
+      margin-x: margin.x,
+      em: em,
       overlay: overlay,
       n => page-frame(
         n,
-        margin: (top: 4 * em, bottom: 2 * em, x: 1 * em),
-        header: if overlay == none { header } else {
-          header-with(logo-slot: true)
-        },
+        margin: margin,
+        header: page-header,
         footer: footer,
         header-ascent: 1.5 * em,
         footer-descent: 1 * em,

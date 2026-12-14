@@ -1,4 +1,6 @@
-// The player of the MCMC animations page (animations.typ), inlined in it.
+// The player of the MCMC animations (animation.typ): inlined in the MCMC
+// animations page (animations.typ), and a file of the HTML deck
+// (html-deck.typ) for the slides that show them.
 //
 // Every animation (`figure.anim`) is a stack of layers, each shown on frames
 // `data-from` to `data-until` - 1 (to the end without `data-until`). Frame k
@@ -6,7 +8,10 @@
 // at normal speed). Without this script, the page shows the last frame.
 //
 // Animations start paused, at their first frame, and never play by
-// themselves; with `prefers-reduced-motion`, they play at half speed.
+// themselves; with `prefers-reduced-motion`, they play at half speed. An
+// animation pauses when it leaves the screen: scrolled away, or on a slide
+// that the HTML deck stops showing. The deck's keys use the buttons and the
+// speed list (`data-action`) of the animation on the slide shown.
 (() => {
   "use strict";
 
@@ -113,6 +118,11 @@
         schedule();
       }
     });
+
+    // An animation off the screen pauses (and must be started again).
+    new IntersectionObserver((entries) => {
+      if (!entries[entries.length - 1].isIntersecting) stop();
+    }).observe(figure);
 
     if (reducedMotion) speed.value = "0.5";
     figure.classList.add("js");

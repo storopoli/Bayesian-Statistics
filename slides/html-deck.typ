@@ -19,6 +19,7 @@
 // `nix build` (result/) and the site (.github/workflows/pages.yml) put it.
 
 #import "deck.typ": *
+#import "mcmc/animation.typ": clip-defs
 
 #show: deck-setup
 
@@ -36,6 +37,37 @@
     nav: lecture.title,
   )),
   (page: "bibliography.html", title: "Bibliography", nav: "Bibliography"),
+)
+
+// The parts that a page has if its slides mark them (`html-page-part` in
+// theme.typ): `head` before the slides, `foot` after them.
+#let page-parts = (
+  // The MCMC animations of lecture 12 (mcmc/animation.typ): their styles,
+  // their clip paths where they are always rendered (see `clip-defs`) and
+  // their player.
+  mcmc-animation: (
+    head: {
+      html.elem("link", attrs: (rel: "stylesheet", href: "assets/player.css"))
+      html.elem(
+        "div",
+        attrs: (class: "clip-defs", aria-hidden: "true"),
+        clip-defs(),
+      )
+    },
+    foot: html.elem("script", attrs: (src: "assets/player.js")),
+  ),
+)
+
+// The parts that the slides of `page` mark, each once (in context).
+#let parts-of(page) = (
+  query(<html-page-part>)
+    .filter(it => {
+      let starts = query(selector(<deck-page>).before(it.location()))
+      starts.len() > 0 and starts.last().value == page
+    })
+    .map(it => it.value)
+    .dedup()
+    .map(name => page-parts.at(name))
 )
 
 // The first and the last slide of page `i` (in context): each page marks its
@@ -109,6 +141,7 @@
     description: description,
     {
       html.elem("link", attrs: (rel: "stylesheet", href: "assets/deck.css"))
+      context parts-of(this.page).map(part => part.head).join()
       html.elem("header", attrs: (class: "bar"), {
         html.elem("div", attrs: (class: "inner"), {
           html.elem("p", attrs: (class: "course"), {
@@ -162,6 +195,7 @@
           ]
         },
       ))
+      context parts-of(this.page).map(part => part.foot).join()
       html.elem("script", attrs: (src: "assets/deck.js"))
     },
   )
@@ -225,6 +259,8 @@
 
 #asset("assets/deck.css", read("html/deck.css"))
 #asset("assets/deck.js", read("html/deck.js"))
+#asset("assets/player.css", read("mcmc/player.css"))
+#asset("assets/player.js", read("mcmc/player.js"))
 #asset(
   "assets/juliadatascience_white.png",
   read("images/logos/juliadatascience_white.png", encoding: none),

@@ -3,7 +3,8 @@
 #import "utils.typ": *
 #import "@preview/cetz:0.5.2": *; #import "@preview/cetz-plot:0.1.4": plot
 #import "@preview/algo:0.3.6": algo, code, comment, d, i
-#import "mcmc/mcmc.typ": mcmc-after, mcmc-legend, mcmc-panels
+#import "mcmc/mcmc.typ": mcmc-after, mcmc-legend, mcmc-panels, traces
+#import "mcmc/animation.typ": animation, legend
 
 // The page that animates the chains of the figures below (mcmc/animations.typ),
 // as .github/workflows/pages.yml publishes it. Its sections have the ids of
@@ -40,6 +41,34 @@
     )[chi-feng/mcmc-demo])
     by Chi Feng (MIT License).
   ])
+}
+
+// The same sampler in the HTML deck, in place of the figure: its animation
+// (mcmc/animation.typ, the same as on the animations page) and its legend,
+// the note on the settings, a link to the animations page and the credit to
+// the demo. `context` makes it only where the deck shows it, not in the PDF.
+#let sampler-animation(
+  name,
+  note,
+  algorithm,
+  demo: [Interactive version, with the same target and settings],
+) = context {
+  html-page-part("mcmc-animation")
+  animation(name, aside: {
+    legend(name)
+    html.elem("p", attrs: (class: "note"), note)
+    html.elem("p", attrs: (class: "links"), {
+      [Also on the ]
+      link(animations + "#" + name)[MCMC animations page]
+      [. #demo: ]
+      link(
+        "https://chi-feng.github.io/mcmc-demo/app.html?algorithm="
+          + algorithm
+          + "&target=banana",
+      )[chi-feng/mcmc-demo]
+      [ by Chi Feng (MIT License).]
+    })
+  })
 }
 
 #new-section-slide("Markov Chain Monte Carlo (MCMC) and Model Metrics")
@@ -527,7 +556,14 @@
   ]
 ]
 
-#slide(title: [Metropolis-Hastings in Action])[
+#slide(
+  title: [Metropolis-Hastings in Action],
+  html-body: sampler-animation(
+    "mh",
+    [Proposals #strong[θ]\* \~ Normal(#strong[θ]#super[t−1], #strong[I]).],
+    "RandomWalkMH",
+  ),
+)[
   #sampler-figure(
     "mh",
     (
@@ -611,7 +647,15 @@
   ]
 ]
 
-#slide(title: [Gibbs in Action])[
+#slide(
+  title: [Gibbs in Action],
+  html-body: sampler-animation(
+    "gibbs",
+    [Each transition draws θ#sub[1] \~ P(θ#sub[1] | θ#sub[2]), then
+      θ#sub[2] \~ P(θ#sub[2] | θ#sub[1]).],
+    "GibbsSampling",
+  ),
+)[
   #sampler-figure(
     "gibbs",
     (
@@ -778,7 +822,15 @@
   ]
 ]
 
-#slide(title: [HMC in Action])[
+#slide(
+  title: [HMC in Action],
+  html-body: sampler-animation(
+    "hmc",
+    [_L_ = #traces.hmc.settings.leapfrog_steps leapfrog steps of size _ε_ =
+      #traces.hmc.settings.step_size, #strong[M] = #strong[I].],
+    "HamiltonianMC",
+  ),
+)[
   #sampler-figure(
     "hmc",
     (
@@ -1015,7 +1067,16 @@
   ]
 ]
 
-#slide(title: [NUTS in Action])[
+#slide(
+  title: [NUTS in Action],
+  html-body: sampler-animation(
+    "nuts",
+    [The algorithm of the previous slide, with _ε_ =
+      #traces.nuts.settings.step_size and #strong[M] = #strong[I].],
+    "EfficientNUTS",
+    demo: [Interactive version (with the original slice sampling)],
+  ),
+)[
   #sampler-figure(
     "nuts",
     (

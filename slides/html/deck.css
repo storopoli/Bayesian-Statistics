@@ -165,7 +165,8 @@ section.slide {
   scroll-margin-top: 1rem;
 }
 
-.frame {
+/* `.slide > .frame`: the layers of an MCMC animation are `.frame`s too. */
+.slide > .frame {
   aspect-ratio: var(--ratio);
   background: #fff;
   border-radius: 0.3rem;
@@ -176,7 +177,7 @@ section.slide {
   contain-intrinsic-size: auto 36rem;
 }
 
-.frame > svg {
+.slide > .frame > svg {
   display: block;
   width: 100% !important;
   height: auto !important;
@@ -184,11 +185,11 @@ section.slide {
 
 /* The logo of the header, drawn once for all slides (see `html-slide` in
    theme.typ). */
-.frame {
+.slide > .frame {
   position: relative;
 }
 
-.frame > .overlay {
+.slide > .frame > .overlay {
   position: absolute;
   background: center / contain no-repeat;
 }
@@ -254,6 +255,168 @@ section.slide {
   text-indent: -1.5em;
 }
 
+/* A slide whose body is HTML between two bands of its drawing, one with the
+   header and the title and one with the footer (see `html-slide` in
+   theme.typ): in the slide's box, with text that scales with the slide
+   (--slide-em, its 1em), like the drawing. */
+.slide.html-body > .frame {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.slide > .frame > .band > svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.frame-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  font-size: var(--slide-em);
+  line-height: 1.3;
+}
+
+/* The parts of the page that are always rendered but never seen: the clip
+   paths of the MCMC animations (see `clip-defs` in mcmc/animation.typ). */
+.clip-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* An MCMC animation (mcmc/animation.typ, styled by mcmc/player.css) in a
+   slide: the figure, as high as the slide's body, and on its right the
+   controls, the caption under them (so that a longer caption does not move
+   them) and the legend and the notes at the bottom. Sizes in em, so that it
+   scales with the slide. */
+.frame-body .anim {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  /* Rows that never grow the figure, whatever their content. */
+  grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
+  column-gap: 1em;
+  height: 100%;
+  margin: 0;
+  /* Room for the subscript of the axis label, below the figure's box. */
+  padding-bottom: 0.35em;
+}
+
+/* The buttons in a row, and under them the speed, the slider and the
+   counter. */
+.frame-body .anim .controls {
+  display: grid;
+  grid-row: 1;
+  grid-column: 2;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  align-items: center;
+}
+
+.frame-body .anim .controls input[type="range"] {
+  grid-column: span 2;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.frame-body .stage {
+  grid-row: 1 / -1;
+  height: 100%;
+  /* The figures' size: 340.16pt by 234.17pt. */
+  aspect-ratio: 340.16 / 234.17;
+  padding: 0;
+  border: 0;
+}
+
+.frame-body .anim .caption {
+  grid-row: 2;
+  grid-column: 2;
+  min-height: 0;
+  margin: 0.35em 0;
+  font-size: 0.7em;
+}
+
+.frame-body .anim .controls {
+  gap: 0.35em;
+  font-size: 0.7em;
+}
+
+.frame-body .anim .controls button,
+.frame-body .anim .controls select {
+  min-height: 2.2em;
+  padding: 0.15em 0.6em;
+  border-width: 0.12em;
+  white-space: nowrap;
+}
+
+/* The speed list's arrow, drawn to scale (the browser's has a fixed size). */
+.frame-body .anim .controls select {
+  appearance: none;
+  padding-right: 1.5em;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239558b2' stroke-width='1.5'/%3E%3C/svg%3E")
+    right 0.45em center / 0.65em auto no-repeat;
+}
+
+.frame-body .anim .controls select:hover {
+  background-color: var(--tint);
+}
+
+.frame-body .anim .speed {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.frame-body .anim .controls button[data-action="play"] {
+  min-width: 5.2em;
+}
+
+.frame-body .anim .controls input[type="range"] {
+  min-height: 2.2em;
+}
+
+.frame-body .anim .counter {
+  min-width: 5.5em;
+}
+
+.frame-body .aside {
+  grid-row: 3;
+  grid-column: 2;
+  align-self: end;
+  font-size: 0.55em;
+}
+
+.frame-body .legend {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.1em 1em;
+  margin: 0;
+  font-size: 1em;
+}
+
+/* The keys, as high as a line. */
+.frame-body .legend svg {
+  width: auto !important;
+  height: 1.3em !important;
+}
+
+.frame-body .aside p {
+  margin: 0.4em 0 0;
+}
+
+/* A slide presented on a small screen (a phone held upright): its smallest
+   text would be smaller than browsers draw text, and then not fit. */
+@container (max-width: 35rem) {
+  .presenting .frame-body .legend {
+    display: none;
+  }
+}
+
 footer.site {
   padding: 1.25rem 0 2rem;
   border-top: 3px solid var(--purple);
@@ -316,10 +479,56 @@ section[role="doc-endnotes"] {
   }
 }
 
+/* A narrow column: the HTML body of a slide grows with its content, at a
+   size to read. An animation shows its figure above the rest, and controls
+   large enough to touch. */
+@media (max-width: 59.99rem) {
+  :root:not(.presenting) .slide.html-body > .frame {
+    aspect-ratio: auto;
+  }
+
+  :root:not(.presenting) .frame-body {
+    flex: none;
+    padding-block: 0.25rem;
+    font-size: 1.25rem;
+  }
+
+  :root:not(.presenting) .frame-body .anim {
+    display: block;
+    height: auto;
+    padding-bottom: 0;
+  }
+
+  :root:not(.presenting) .frame-body .stage {
+    max-width: 36rem;
+    height: auto;
+    margin: 0 auto 0.5em;
+  }
+
+  :root:not(.presenting) .frame-body .anim .controls {
+    font-size: 0.75em;
+  }
+
+  :root:not(.presenting) .frame-body .anim .controls button,
+  :root:not(.presenting) .frame-body .anim .controls select,
+  :root:not(.presenting) .frame-body .anim .controls input[type="range"] {
+    min-height: 2.75rem;
+  }
+
+  :root:not(.presenting) .frame-body .aside {
+    margin-top: 0.75em;
+    font-size: 0.7em;
+  }
+
+  :root:not(.presenting) .frame-body .legend {
+    grid-template-columns: auto;
+  }
+}
+
 /* Presenting mode: the current slide, as large as the screen allows, on
    black. */
 
-.controls {
+.deck-controls {
   display: none;
 }
 
@@ -355,7 +564,7 @@ section[role="doc-endnotes"] {
   container-type: inline-size;
 }
 
-.presenting .frame {
+.presenting .slide > .frame {
   border-radius: 0;
   box-shadow: none;
   content-visibility: visible;
@@ -393,7 +602,7 @@ section[role="doc-endnotes"] {
 
 /* At the bottom, in the middle: the footers of the slides have text at
    their left and right ends. */
-.presenting .controls {
+.presenting .deck-controls {
   position: fixed;
   left: 50%;
   bottom: 1rem;
@@ -409,7 +618,7 @@ section[role="doc-endnotes"] {
   transition: opacity 0.3s;
 }
 
-.controls button {
+.deck-controls button {
   min-width: 2.5rem;
   height: 2.5rem;
   padding: 0 0.5rem;
@@ -419,7 +628,7 @@ section[role="doc-endnotes"] {
   color: #fff;
 }
 
-.controls svg {
+.deck-controls svg {
   display: block;
   width: 1.25rem;
   height: 1.25rem;
@@ -431,15 +640,15 @@ section[role="doc-endnotes"] {
   stroke-linejoin: round;
 }
 
-.controls button:hover {
+.deck-controls button:hover {
   background: var(--purple);
 }
 
-.controls button[hidden] {
+.deck-controls button[hidden] {
   display: none;
 }
 
-.controls .counter {
+.deck-controls .counter {
   min-width: 4.5rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -452,13 +661,13 @@ section[role="doc-endnotes"] {
   cursor: none !important;
 }
 
-.presenting.idle .controls {
+.presenting.idle .deck-controls {
   opacity: 0;
   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .presenting .controls {
+  .presenting .deck-controls {
     transition: none;
   }
 }
@@ -467,7 +676,7 @@ section[role="doc-endnotes"] {
   header.bar,
   footer.site,
   .permalink,
-  .controls {
+  .deck-controls {
     display: none;
   }
 
@@ -475,7 +684,7 @@ section[role="doc-endnotes"] {
     background: #fff;
   }
 
-  .frame {
+  .slide > .frame {
     box-shadow: none;
     break-inside: avoid;
   }
