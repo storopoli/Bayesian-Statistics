@@ -92,7 +92,8 @@ You can find Turing models for all the content discussed in the slides at [`turi
   Source: Tay, Narasimhan and Hastie (2023).
 - `cheese` (hierarchical models): data from cheese ratings.
   A group of 10 rural and 10 urban raters rated 4 types of different cheeses (A, B, C and D) in two samples.
-  Source: Boatwright, McCulloch and Rossi (1999).
+  Source: the design is the cheese-tasting experiment of Oehlert (2000, Example 12.2), which does not list the ratings;
+  the file is the `cheese.dat` that Meier (2022) distributes with his course on analysis of variance.
 
 ## Author
 
@@ -289,7 +290,8 @@ The papers section of the references are divided into **required** and **complem
 
 ### Datasets
 
-- Boatwright, P., McCulloch, R., & Rossi, P. (1999). Account-level modeling for trade promotion: An application of a constrained parameter hierarchical model. _Journal of the American Statistical Association_, 94(448), 1063–1073.
+- Oehlert, G. W. (2000). **A First Course in Design and Analysis of Experiments**. W. H. Freeman. http://users.stat.umn.edu/~gary/book/fcdae.pdf
+- Meier, L. (2022). **ANOVA and Mixed Models: A Short Introduction Using R**. Chapman and Hall/CRC. https://people.math.ethz.ch/~meier/teaching/anova/ (data file: http://stat.ethz.ch/~meier/teaching/data/cheese.dat)
 - Breslow, N. E. & Day, N. E. (1980). **Statistical Methods in Cancer Research. Volume 1: The Analysis of Case-Control Studies**. IARC Lyon / Oxford University Press.
 - Duncan, O. D. (1961). A socioeconomic index for all occupations. Class: Critical Concepts, 1, 388–426.
 - Tay JK, Narasimhan B, Hastie T (2023). Elastic Net Regularization Paths for All Generalized Linear Models. _Journal of Statistical Software_, 106(1), 1–31. doi:10.18637/jss.v106.i01.
