@@ -655,7 +655,7 @@
 
     $
       P_"change" = min(
-        (P(bold(θ)_"proposed" | bold(y)) dot P(bold(φ)_"proposed")) / (P(bold(θ)_"current" | bold(y)) dot P(bold(φ)_"current")), 1,
+        (P(bold(θ)_"proposed" | bold(y)) dot P(bold(φ)_"proposed")) / (P(bold(θ)_"current" | bold(y)) dot P(bold(φ)_"current")), 1
       )
     $
   ]
@@ -712,7 +712,7 @@
   #v(4em)
 
   #align(center)[
-    See HMC in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=HamiltonianHMC&target=banana")[
+    See HMC in action at #link("https://chi-feng.github.io/mcmc-demo/app.html?algorithm=HamiltonianMC&target=banana")[
       `chi-feng/mcmc-demo`
     ].
   ]

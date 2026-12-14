@@ -1,12 +1,12 @@
 akaike1998information:
   type: anthos
   title: Information theory and an extension of the maximum likelihood principle
-  author: Akaike, Hirotogu
+  author: Akaike, Hirotugu
   date: 1973
   editor:
     - Petrov, B. N.
     - Csaki, F
-  page-range: 266–281
+  page-range: 267–281
   parent:
     type: anthology
     title: Second International Symposium on Information Theory
@@ -148,14 +148,14 @@ benjaminRedefineStatisticalSignificance2018:
 
 bertsekasIntroductionProbability2nd2008:
   type: book
-  title: Introduction to Probability, 2nd Edition
+  title: Introduction to Probability
   author:
     - Bertsekas, Dimitri P.
     - Tsitsiklis, John N.
   date: 2008-07-15
   publisher: Athena Scientific
   location: Belmont, Massachusetts
-  edition: 2nd edition
+  edition: 2
   page-total: 544
   serial-number:
     isbn: 978-1-886529-23-6
@@ -441,11 +441,13 @@ cumming2009inference:
 definettiTheoryProbability1974:
   type: book
   title: Theory of {Probability}
-  author: de Finetti, Bruno
+  author:
+    - name: de Finetti
+      given-name: Bruno
   date: 1974
   publisher: "{John Wiley & Sons}"
   location: "{New York}"
-  edition: Volume1
+  volume: 1
   serial-number:
     isbn: 978-1-119-28637-0
 
@@ -621,7 +623,7 @@ fisher1925statistical:
   title: Statistical methods for research workers
   author: Fisher, Ronald Aylmer
   date: 1925
-  publisher: Oliver, Boyd
+  publisher: Oliver and Boyd
 
 fisherExamplesBayesMethod1962:
   type: article
@@ -819,16 +821,14 @@ gelmanIterativeNonIterativeSimulation1992:
   title: Iterative and {Non}-{Iterative Simulation Algorithms}
   author: Gelman, Andrew
   date: 1992
-  page-range: 457–511
   parent:
     type: proceedings
     title: Computing {Science} and {Statistics} ({Interface Proceedings})
-    publisher: "{PROCEEDINGS PUBLISHED BY VARIOUS PUBLISHERS}"
     volume: 24
 
 gemanStochasticRelaxationGibbs1984:
   type: article
-  title: Stochastic {Relaxation}, {Gibbs Distributions}, and the { Bayesian Restoration} of {Images}
+  title: Stochastic {Relaxation}, {Gibbs Distributions}, and the {Bayesian Restoration} of {Images}
   author:
     - Geman, S.
     - Geman, D.
@@ -841,6 +841,7 @@ gemanStochasticRelaxationGibbs1984:
     type: periodical
     title: IEEE Transactions on Pattern Analysis and Machine Intelligence
     issue: 6
+    volume: PAMI-6
 
 geTuringLanguageFlexible2018:
   type: article
@@ -964,7 +965,7 @@ hoffman2014no:
   author:
     - Hoffman, Matthew D
     - Gelman, Andrew
-  date: 2011-11-17
+  date: 2014
   page-range: 1593–1623
   url: http://arxiv.org/abs/1111.4246
   parent:
@@ -988,7 +989,7 @@ ioannidis2005most:
 
 Ioannidis2019:
   type: article
-  title: "{What Have We (Not) Learnt from Millions of Scientific Papers with <i>P</i> Values?}"
+  title: "{What Have We (Not) Learnt from Millions of Scientific Papers with P Values?}"
   author: Ioannidis, John P. A.
   date: 2019
   page-range: 20–25
@@ -1469,7 +1470,7 @@ nealSliceSampling2003:
   title: Slice {Sampling}
   author: Neal, Radford M.
   date: 2003
-  page-range: 705–741
+  page-range: 705–767
   serial-number:
     issn: 0090-5364
   parent:
@@ -1639,7 +1640,8 @@ schootGentleIntroductionBayesian2014:
   type: article
   title: "A {Gentle Introduction} to {Bayesian Analysis}: {Applications } to {Developmental Research}"
   author:
-    - van de Schoot, Rens
+    - name: van de Schoot
+      given-name: Rens
     - Kaplan, David
     - Denissen, Jaap
     - Asendorpf, Jens B.
@@ -1772,7 +1774,8 @@ vandeschootBayesianStatisticsModelling2021:
   type: article
   title: Bayesian Statistics and Modelling
   author:
-    - van de Schoot, Rens
+    - name: van de Schoot
+      given-name: Rens
     - Depaoli, Sarah
     - King, Ruth
     - Kramer, Bianca
@@ -1836,19 +1839,22 @@ vehtari2024pareto:
     issue: 72
 
 vehtariPracticalBayesianModel2015:
-  type: web
+  type: article
   title: Practical {Bayesian} Model Evaluation Using Leave-One-out Cross-Validation and {WAIC}
   author:
     - Vehtari, Aki
     - Gelman, Andrew
     - Gabry, Jonah
-  date: 2015-07-16
-  url:
-    value: http://arxiv.org/abs/1507.04544
-    date: 2019-11-06
+  date: 2017
+  page-range: 1413–1432
+  url: http://arxiv.org/abs/1507.04544
   serial-number:
     doi: 10.1007/s11222-016-9696-4
-  note: 1221 citations (Semantic Scholar/DOI) [2021-02-13] 1221 citations (Semantic Scholar/arXiv) [2021-02-13]
+  parent:
+    type: periodical
+    title: Statistics and Computing
+    issue: 5
+    volume: 27
 
 vitae:
   type: reference
@@ -1899,7 +1905,7 @@ Wasserstein2016:
 
 wassersteinMovingWorld052019:
   type: article
-  title: Moving to a {World Beyond} “p {}$<${} 0.05”
+  title: Moving to a {World Beyond} ‘p < 0.05’
   author:
     - Wasserstein, Ronald L.
     - Schirm, Allen L.
@@ -1957,7 +1963,7 @@ Burkner_Vuorre_2019:
     - Bürkner, Paul-Christian
     - Vuorre, Matti
   date: 2019
-  page-range: 77
+  page-range: 77–101
   url: http://journals.sagepub.com/doi/10.1177/2515245918823199
   serial-number:
     doi: 10.1177/2515245918823199
@@ -1977,14 +1983,14 @@ Semenova_2019:
 
 grimmettProbabilityRandomProcesses2020:
   type: book
-  title: "Probability and {Random Processes}: {Fourth Edition}"
+  title: Probability and {Random Processes}
   author:
     - Grimmett, G
     - Stirzaker, D
   date: 2020-09
   publisher: "{Oxford University Press}"
   location: "{Oxford, New York}"
-  edition: "Fourth Edition, New to this Edition:"
+  edition: 4
   serial-number:
     isbn: 978-0-19-884760-1
 

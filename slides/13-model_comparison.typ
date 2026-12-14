@@ -160,16 +160,16 @@
   each one of the $N$ sample observations:
 
   $
-    op("elpd") = sum_(i=1)^N ∫ p_t(tilde(y)_i) log p(
+    op("elpd") = sum_(i=1)^N ∫ p_t (tilde(y)_i) log p(
       tilde(y)_i | y
     ) dif tilde(y)_i
   $
 
-  where $op("elpd")$ is the expected log pointwise predictive density, and $p_t(tilde(y)_i)$ is
+  where $op("elpd")$ is the expected log pointwise predictive density, and $p_t (tilde(y)_i)$ is
   the distribution that represents the
   $tilde(y)_i$'s true underlying data generating process.
 
-  The $p_t(tilde(y)_i)$ are unknown and we generally use cross-validation or
+  The $p_t (tilde(y)_i)$ are unknown and we generally use cross-validation or
   approximations to estimate $op("elpd")$.
 ]
 
@@ -220,7 +220,7 @@
     where $V^S_(s=1)$ is the sample's variance:
 
     $
-      V^S_(s = 1) a_s = 1 / (S-1) sum^S_(s = 1) (a_s - bar(a))^2
+      V^S_(s = 1) a_s = 1 / (S-1) sum^S_(s = 1) (a_s - overline(a))^2
     $
   ]
 ]
@@ -329,7 +329,7 @@
 
     #v(1em)
 
-    In practice, $hat(k) < min(1 - 1 / log_(10) S, 0.7)$ is good;
+    In practice, $hat(k) < min(1 - 1 / (log_(10) S), 0.7)$ is good;
     $0.7 <= hat(k) < 1$ is unreliable and $hat(k) >= 1$ very bad
     @vehtari2024pareto.
   ]
