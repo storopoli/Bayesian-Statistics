@@ -12,6 +12,7 @@
 #let clean-short-title = state("clean-short-title", none)
 #let clean-color = state("clean-color", teal)
 #let clean-logo = state("clean-logo", none)
+#let clean-html-logo = state("clean-html-logo", none)
 
 // Re-exported helpers that used to live in polylux' `utils` module.
 #let side-by-side = toolbox.side-by-side
@@ -57,11 +58,268 @@
   }))
 }
 
+// HTML DECK
+//
+// In HTML export (`target()` is "html", see html-deck.typ), every slide is a
+// `section` with an `h2` title and, in place of a page, an `html.frame` that
+// draws the page as the PDF has it: an SVG of the same size, with the same
+// margins, header, footer and footnotes. Inside a frame `target()` is "paged",
+// so the content of the slides lays out as in the PDF.
+//
+// A slide can give `html-body`, content that the HTML deck shows as real HTML
+// in place of the frame (the bibliography does).
+
+// The size of a page ("presentation-16-9" paper).
+#let slide-width = 841.89pt
+#let slide-height = 473.56pt
+
+// polylux' slide counter, which `toolbox.slide-number` shows.
+#let logical-slide = counter("logical-slide")
+
+// The text of `body` without its footnotes, for the HTML title of a slide.
+#let plain-text(body) = {
+  if body == none {
+    ""
+  } else if type(body) == str {
+    body
+  } else if type(body) == symbol {
+    str(body)
+  } else if type(body) != content {
+    ""
+  } else if body.func() == footnote {
+    ""
+  } else if body.func() in (linebreak, [ ].func()) {
+    " "
+  } else if body.func() == smartquote {
+    if body.double { "\"" } else { "'" }
+  } else if body.has("text") {
+    plain-text(body.text)
+  } else if body.has("children") {
+    body.children.map(plain-text).join()
+  } else if body.has("body") {
+    plain-text(body.body)
+  } else {
+    ""
+  }
+}
+
+// A footnote's number, without the link to its entry that the PDF has: the
+// HTML deck has no endnotes for it to lead to (`frame-footnotes` draws the
+// entries in the frame instead).
+#let frame-footnote-marker(it) = context {
+  let at = if type(it.body) == label {
+    query(it.body).first().location()
+  } else {
+    here()
+  }
+  h(0pt, weak: true)
+  super(numbering(it.numbering, ..counter(footnote).at(at)))
+}
+
+// The entries of the footnotes `notes`, laid out as Typst lays them out at
+// the bottom of a page.
+#let frame-footnotes(notes) = {
+  set par(spacing: 0pt)
+  footnote.entry.separator
+  for note in notes {
+    v(footnote.entry.gap)
+    footnote.entry(note)
+  }
+}
+
+// `size` (a length, a ratio or both) relative to `whole`.
+#let relative-to(size, whole) = if type(size) == ratio {
+  size * whole
+} else if type(size) == relative {
+  size.ratio * whole + size.length
+} else {
+  size
+}
+
+// A page of the PDF as the frame of slide `n`: `body` in the page's content
+// area, the header and the footer in its margins and the footnotes of the
+// slide at the bottom of the content area, all placed as Typst places them
+// on a page.
+//
+// On a page, footnotes take their space from what fractions of the remaining
+// space (`1fr`) get, but not from the height that percentages are relative
+// to. Here a spacer as high as the footnotes ends the body: `body` can be a
+// function that puts the spacer it is given where its fractions are.
+#let page-frame(
+  n,
+  margin: 0pt,
+  header: none,
+  footer: none,
+  header-ascent: 30%,
+  footer-descent: 30%,
+  fill: white,
+  body,
+) = {
+  let margin = if type(margin) == dictionary {
+    (top: margin.top, bottom: margin.bottom, x: margin.x)
+  } else {
+    (top: margin, bottom: margin, x: margin)
+  }
+  let width = slide-width - 2 * margin.x
+  let height = slide-height - margin.top - margin.bottom
+  block(width: slide-width, height: slide-height, fill: fill, clip: true, {
+    if header != none {
+      let ascent = relative-to(header-ascent, margin.top)
+      place(top + left, dx: margin.x, block(
+        width: width,
+        height: margin.top - ascent,
+        align(bottom, header),
+      ))
+    }
+    if footer != none {
+      let descent = relative-to(footer-descent, margin.bottom)
+      place(
+        top + left,
+        dx: margin.x,
+        dy: slide-height - margin.bottom + descent,
+        block(
+          width: width,
+          height: margin.bottom - descent,
+          align(top, footer),
+        ),
+      )
+    }
+    context {
+      // The slide's own footnotes; one that repeats another (its body is a
+      // label) has no entry.
+      let notes = query(footnote).filter(note => (
+        type(note.body) != label
+          and logical-slide.at(note.location()).first() == n
+      ))
+      let notes-height = if notes.len() > 0 {
+        let entries = block(width: width, frame-footnotes(notes))
+        measure(entries).height + footnote.entry.clearance.to-absolute()
+      } else {
+        0pt
+      }
+      // A block, which unlike `v` is not dropped at the end of a flow.
+      let spacer = if notes.len() > 0 {
+        block(height: notes-height, above: 0pt)
+      }
+      place(top + left, dx: margin.x, dy: margin.top, block(
+        width: width,
+        height: height,
+        {
+          show footnote: frame-footnote-marker
+          if type(body) == function {
+            body(spacer)
+          } else {
+            body
+            spacer
+          }
+        },
+      ))
+      if notes.len() > 0 {
+        let entries = block(width: width, frame-footnotes(notes))
+        place(
+          top + left,
+          dx: margin.x,
+          dy: slide-height - margin.bottom - measure(entries).height,
+          entries,
+        )
+      }
+    }
+  })
+}
+
+// Slide `kind` in the HTML deck: a `section` with the slide's number as its
+// id, an `h2` with its title (only for screen readers and the document's
+// outline when the frame shows it) and the frame that `frame(n)` draws, or
+// `html-body` as real HTML. `overlay` is an image to draw over the frame:
+// (src: its URL, x: and y: the position of its top left corner, width: and
+// height: its size).
+#let html-slide(kind, title: none, html-body: none, overlay: none, frame) = {
+  logical-slide.step()
+  context {
+    let n = logical-slide.get().first()
+    let id = "slide-" + str(n)
+    let name = plain-text(title).trim()
+    let heading-text = if name == "" { "Slide " + str(n) } else { name }
+    html.elem(
+      "section",
+      attrs: (
+        id: id,
+        class: "slide " + kind + if html-body != none { " html" },
+        aria-labelledby: id + "-title",
+        data-number: str(n),
+      ),
+      {
+        html.elem(
+          "h2",
+          attrs: (
+            id: id + "-title",
+            class: if html-body == none { "visually-hidden" } else {
+              "slide-title"
+            },
+          ),
+          heading-text,
+        )
+        html.elem(
+          "a",
+          attrs: (
+            class: "permalink",
+            href: "#" + id,
+            aria-label: "Link to slide " + str(n),
+          ),
+          "#" + str(n),
+        )
+        if html-body != none {
+          html.elem("div", attrs: (class: "slide-body"), html-body)
+        } else {
+          html.elem(
+            "div",
+            attrs: (
+              class: "frame",
+              role: "img",
+              aria-label: "Slide " + str(n) + if name != "" { ": " + name },
+            ),
+            {
+              html.frame(frame(n))
+              if overlay != none {
+                let percent(length, whole) = (
+                  str(calc.round(length / whole * 100, digits: 4)) + "%"
+                )
+                // A `div` with the image as its background: Typst would wrap
+                // an `img` in a paragraph.
+                html.elem("div", attrs: (
+                  class: "overlay",
+                  style: "left: "
+                    + percent(overlay.x, slide-width)
+                    + "; top: "
+                    + percent(overlay.y, slide-height)
+                    + "; width: "
+                    + percent(overlay.width, slide-width)
+                    + "; aspect-ratio: "
+                    + str(overlay.width.pt())
+                    + " / "
+                    + str(overlay.height.pt())
+                    + "; background-image: url(\""
+                    + overlay.src
+                    + "\")",
+                ))
+              }
+            },
+          )
+        }
+      },
+    )
+  }
+}
+
 #let clean-theme(
   aspect-ratio: "16-9",
   footer: [],
   short-title: none,
   logo: none,
+  // The URL of the logo's file in the HTML deck, which then draws the logo
+  // over the frames (see `html-slide`) instead of in each of them: a single
+  // file instead of a copy in every slide's SVG.
+  html-logo: none,
   color: teal,
   body,
 ) = {
@@ -78,6 +336,7 @@
   clean-color.update(color)
   clean-short-title.update(short-title)
   clean-logo.update(logo)
+  clean-html-logo.update(html-logo)
 
   body
 }
@@ -152,14 +411,23 @@
       #date
     ]
   }
-  polylux-slide(slide-body)
+  context if target() == "html" {
+    html-slide("title", title: title, n => page-frame(n, slide-body))
+  } else {
+    polylux-slide(slide-body)
+  }
 }
 
 // `level` is the level of the title's heading in the PDF's bookmarks: 2 for a
 // slide of a section (see `new-section-slide`), 1 for a slide that stands on
 // its own after the sections, such as the bibliography.
-#let slide(title: none, level: 2, body) = {
-  let header = align(top, context {
+//
+// `html-body`, if given, is content that the HTML deck shows as real HTML in
+// place of the slide's frame; the PDF ignores it.
+#let slide(title: none, level: 2, html-body: none, body) = {
+  // In the HTML deck with `html-logo`, the logo's place is left empty for
+  // the image that `html-slide` draws there.
+  let header-with(logo-slot: false) = align(top, context {
     let color = clean-color.get()
     let logo = clean-logo.get()
     let short-title = clean-short-title.get()
@@ -189,7 +457,12 @@
       if logo != none {
         set align(left)
         set image(height: 4em)
-        logo
+        if logo-slot {
+          let size = measure(logo)
+          box(width: size.width, height: size.height)
+        } else {
+          logo
+        }
       } else {
         []
       },
@@ -206,6 +479,7 @@
       },
     )
   })
+  let header = header-with()
 
   let footer = context {
     let color = clean-color.get()
@@ -222,6 +496,7 @@
     )
   }
 
+  // Ignored in HTML export, where `page-frame` draws the page.
   set page(
     margin: (top: 4em, bottom: 2em, x: 1em),
     header: header,
@@ -229,6 +504,18 @@
     footer-descent: 1em,
     header-ascent: 1.5em,
   )
+
+  // The slide's content in the HTML deck, where `spacer` (see `page-frame`)
+  // follows the body.
+  let html-content(spacer) = {
+    if title != none {
+      heading(level: 2, title)
+    }
+    pad(x: .0em, y: .5em, {
+      body
+      spacer
+    })
+  }
 
   let body = pad(x: .0em, y: .5em, body)
 
@@ -246,18 +533,63 @@
     body
   }
 
-  polylux-slide(content)
+  context if target() == "html" {
+    let em = text.size
+    let logo = clean-logo.get()
+    let src = clean-html-logo.get()
+    let overlay = if logo != none and src != none {
+      // Where the header draws the logo: at the left margin, below the
+      // header's inset, 4em high in the header's text of .5em.
+      let size = measure({
+        set text(size: .5em)
+        set image(height: 4em)
+        logo
+      })
+      (src: src, x: 1 * em, y: .3 * em, width: size.width, height: size.height)
+    }
+    html-slide(
+      "content",
+      title: title,
+      html-body: html-body,
+      overlay: overlay,
+      n => page-frame(
+        n,
+        margin: (top: 4 * em, bottom: 2 * em, x: 1 * em),
+        header: if overlay == none { header } else {
+          header-with(logo-slot: true)
+        },
+        footer: footer,
+        header-ascent: 1.5 * em,
+        footer-descent: 1 * em,
+        html-content,
+      ),
+    )
+  } else {
+    polylux-slide(content)
+  }
 }
 
 #let focus-slide(background: teal, foreground: white, body) = {
   set page(fill: background, margin: 2em)
-  set text(fill: foreground, size: 1.5em)
   let content = {
+    set text(fill: foreground, size: 1.5em)
     v(.1fr)
     body
     v(.1fr)
   }
-  polylux-slide(content)
+  context if target() == "html" {
+    // The PDF resolves the page's margin of 2em in the text of the slide,
+    // 1.5 times larger.
+    let margin = 2 * 1.5 * text.size
+    html-slide("focus", n => page-frame(
+      n,
+      margin: margin,
+      fill: background,
+      content,
+    ))
+  } else {
+    polylux-slide(content)
+  }
 }
 
 #let new-section-slide(name) = {
@@ -277,5 +609,14 @@
     heading(level: 1, name)
     toolbox.register-section(name)
   }
-  polylux-slide(content)
+  context if target() == "html" {
+    let margin = 2 * text.size
+    html-slide("section", title: name, n => page-frame(
+      n,
+      margin: margin,
+      content,
+    ))
+  } else {
+    polylux-slide(content)
+  }
 }

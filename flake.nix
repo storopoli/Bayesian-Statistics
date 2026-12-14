@@ -138,6 +138,18 @@
                 --font-path ${typst-fonts}/share/fonts \
                 --ignore-system-fonts \
                 ./slides/mcmc/animations.typ ./slides/mcmc-animations.html
+              # The HTML deck (slides/html-deck.typ): one page per lecture, an
+              # index and the bibliography, written to a directory by Typst's
+              # bundle export, which is experimental like its HTML export (both
+              # print warnings) and may change with the same updates, which
+              # this build catches in the same way.
+              typst compile \
+                --features bundle,html \
+                --format bundle \
+                --root ./slides \
+                --font-path ${typst-fonts}/share/fonts \
+                --ignore-system-fonts \
+                ./slides/html-deck.typ ./slides-html
               runHook postBuild
             '';
 
@@ -145,6 +157,8 @@
               runHook preInstall
               mkdir -p $out
               cp ./slides/slides.pdf ./slides/mcmc-animations.html $out/
+              # The deck links to the PDF as ../slides.pdf.
+              cp -r ./slides-html $out/html
               runHook postInstall
             '';
           };

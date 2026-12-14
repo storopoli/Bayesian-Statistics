@@ -33,8 +33,12 @@ jobs:
       - name: Build Slides
         run: nix build -L
 
+      # The HTML deck (html/) links to the PDF as ../slides.pdf, so it
+      # keeps working where the artifact is unpacked.
       - name: Copy result out of nix store
-        run: cp -v result/slides.pdf result/mcmc-animations.html .
+        run: |
+          cp -v result/slides.pdf result/mcmc-animations.html .
+          cp -r --no-preserve=mode result/html ./html
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
@@ -43,6 +47,7 @@ jobs:
           path: |
             ./slides.pdf
             ./mcmc-animations.html
+            ./html/
           if-no-files-found: error
 
   check:
