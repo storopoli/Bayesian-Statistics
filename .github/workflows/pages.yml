@@ -1,0 +1,114 @@
+name: Deploy Site
+# The course's site on GitHub Pages (https://storopoli.github.io/Bayesian-Statistics/):
+# the landing page and other static files of slides/site/ at the root, and
+# the MCMC animations page that `nix build` makes at mcmc/. The slides' PDF
+# is not copied: the landing page links to the one of the latest release.
+#
+# Not on pull requests: only main is published, and this is not a required
+# check.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time, and none cut short: a run that starts while
+# another one deploys waits for it. GitHub keeps only the newest waiting run,
+# which publishes the latest commit.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  # GitHub Pages must be enabled in the repository's settings, with "GitHub
+  # Actions" as its source, before anything can be deployed, and the
+  # workflow's token cannot do that. Until it is, the jobs below are skipped
+  # with a warning instead of failing on every push to main.
+  pages:
+    name: Check GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Check that GitHub Pages deploys from GitHub Actions
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=false
+          settings="Settings > Pages > Build and deployment > Source: GitHub Actions, then run this workflow again"
+          if build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2> "$RUNNER_TEMP/error.txt"); then
+            if [ "$build_type" = workflow ]; then
+              enabled=true
+            else
+              echo "::warning title=GitHub Pages deploys from a branch::Its source is '$build_type', so the site was not deployed. To deploy it, set $settings."
+            fi
+          elif grep -q "HTTP 404" "$RUNNER_TEMP/error.txt"; then
+            echo "::warning title=GitHub Pages is not enabled::The site was not deployed. To deploy it, set $settings."
+          else
+            cat "$RUNNER_TEMP/error.txt" >&2
+            exit 1
+          fi
+          echo "enabled=$enabled" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    name: Build Site
+    needs: pages
+    if: needs.pages.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # configure-pages reads the site's settings.
+      pages: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      # The same build as the `Build Slides` check, so the page published is
+      # the one that check tested.
+      - name: Build Slides
+        run: nix build -L
+
+      # Every link between the pages is relative, so the site works under
+      # the repository's path (/Bayesian-Statistics/).
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/mcmc
+          cp -rv slides/site/. _site/
+          cp -v result/mcmc-animations.html _site/mcmc/index.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy Site
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # To deploy to Pages, and to prove with an OIDC token that the
+      # deployment comes from this workflow.
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

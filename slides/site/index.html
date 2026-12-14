@@ -1,0 +1,150 @@
+<!doctype html>
+<!--
+  The landing page of the course's site on GitHub Pages
+  (https://storopoli.github.io/Bayesian-Statistics/), which
+  .github/workflows/pages.yml publishes with the rest of slides/site/ and the
+  pages built by `nix build` (mcmc/: the MCMC animations of lecture 12).
+  Links are relative, so that they work under the repository's path.
+
+  The styles are a subset of slides/mcmc/animations.css, inlined like that
+  page's, so that the site keeps one look without a shared stylesheet to
+  serve and keep in step.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bayesian Statistics: a graduate course</title>
+    <meta
+      name="description"
+      content="Slides, code and animations of a Bayesian statistics graduate course."
+    />
+    <style>
+      :root {
+        --purple: #9558b2;
+        --blue: #4063d8;
+        --text: #1b1b1b;
+        --muted: #555;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          "Fira Sans",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        font-size: 1.125rem;
+        line-height: 1.55;
+        color: var(--text);
+        background: #fff;
+      }
+
+      a {
+        color: var(--blue);
+      }
+
+      .inner,
+      main {
+        max-width: 52rem;
+        margin: 0 auto;
+        padding: 0 1rem;
+      }
+
+      header.site {
+        background: var(--purple);
+        color: #fff;
+        padding: 1rem 0 1.25rem;
+      }
+
+      header.site .course {
+        margin: 0;
+      }
+
+      h1 {
+        margin: 0.25rem 0 0;
+        font-size: 2rem;
+        line-height: 1.2;
+      }
+
+      .pages {
+        margin: 1.5rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .pages li {
+        margin: 0 0 1rem;
+        padding: 0.75rem 1rem;
+        border-left: 4px solid var(--purple);
+        background: #f4eef7;
+        border-radius: 0 0.4rem 0.4rem 0;
+      }
+
+      .pages a {
+        font-weight: 600;
+        font-size: 1.2rem;
+      }
+
+      .pages p {
+        margin: 0.25rem 0 0;
+      }
+
+      footer {
+        margin-top: 3rem;
+        padding: 1.25rem 0 2rem;
+        border-top: 3px solid var(--purple);
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site">
+      <div class="inner">
+        <p class="course">A graduate course by Jose Storopoli</p>
+        <h1>Bayesian Statistics</h1>
+      </div>
+    </header>
+    <main>
+      <ul class="pages">
+        <li>
+          <a href="mcmc/">MCMC samplers, step by step</a>
+          <p>
+            Animations of Metropolis-Hastings, Gibbs, HMC and NUTS on a
+            banana-shaped density, from lecture 12 (Markov Chain Monte Carlo).
+          </p>
+        </li>
+        <li>
+          <a
+            href="https://github.com/storopoli/Bayesian-Statistics/releases/latest/download/slides.pdf"
+            >Slides (PDF)</a
+          >
+          <p>All the lectures, from the latest release (about 380 slides).</p>
+        </li>
+        <li>
+          <a href="https://github.com/storopoli/Bayesian-Statistics"
+            >Source on GitHub</a
+          >
+          <p>
+            The slides' Typst source, and Stan and Turing code for every model.
+          </p>
+        </li>
+      </ul>
+    </main>
+    <footer>
+      <div class="inner">
+        Licensed under
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/"
+          >CC BY-SA 4.0</a
+        >.
+      </div>
+    </footer>
+  </body>
+</html>
