@@ -49,6 +49,9 @@ jobs:
           # The pull request's merge commit and its two parents.
           fetch-depth: 2
 
+      - name: Check Stan and Turing target acceptances
+        run: python3 .github/scripts/check_sampler_targets.py
+
       - name: Check whether the models and the samplers are affected
         id: filter
         run: |
