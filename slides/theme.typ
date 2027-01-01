@@ -652,7 +652,9 @@
       (src: src, x: 1 * em, y: .3 * em, width: size.width, height: size.height)
     }
     let margin = (top: 4 * em, bottom: 2 * em, x: 1 * em)
-    let page-header = if overlay == none { header } else {
+    let page-header = if overlay == none {
+      header
+    } else {
       header-with(logo-slot: true)
     }
     html-slide(

@@ -73,11 +73,15 @@
   if name == "mh" {
     if stage == "propose" {
       "propose a point θ* around the current state"
-    } else if tr.accepted { "proposal accepted" } else {
+    } else if tr.accepted {
+      "proposal accepted"
+    } else {
       "proposal rejected, the chain stays where it is"
     }
   } else if name == "gibbs" {
-    if stage == "update-1" { "draw θ₁ from P(θ₁ | θ₂)" } else {
+    if stage == "update-1" {
+      "draw θ₁ from P(θ₁ | θ₂)"
+    } else {
       "draw θ₂ from P(θ₂ | θ₁)"
     }
   } else if stage == "momentum" {
@@ -86,7 +90,9 @@
     let steps = tr.path.len() - 1
     if stage == "trajectory" {
       str(steps) + " leapfrog steps"
-    } else if tr.accepted { "end of the trajectory accepted" } else {
+    } else if tr.accepted {
+      "end of the trajectory accepted"
+    } else {
       "end of the trajectory rejected, the chain stays where it is"
     }
   } else if stage == "doubling" {
@@ -104,7 +110,9 @@
           "; the new subtree makes a U-turn: discard it and stop"
         } else if d.outcome == "divergence" {
           "; divergence: discard the new subtree and stop"
-        } else { "" }
+        } else {
+          ""
+        }
     )
   } else {
     // The tree's valid states: the start and every doubling kept.
@@ -116,9 +124,15 @@
 
 #let duration(event) = {
   let stage = event.stage
-  if stage.starts-with("update") { durations.update } else if (
+  if stage.starts-with("update") {
+    durations.update
+  } else if (
     stage == "trajectory" and "step" in event
-  ) { durations.step } else { durations.at(stage) }
+  ) {
+    durations.step
+  } else {
+    durations.at(stage)
+  }
 }
 
 // The frames of chain `name`: the start, every event of the detailed

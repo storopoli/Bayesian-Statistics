@@ -195,7 +195,9 @@
     mark: if head and not faded { arrow-of(color, faded) },
   )
   if not faded {
-    if compact { compact-dots(points.slice(1), color) } else {
+    if compact {
+      compact-dots(points.slice(1), color)
+    } else {
       for p in points.slice(1) { dot(p, color, radius: 0.06) }
     }
   }
@@ -276,16 +278,22 @@
   let from = chain.samples.at(t - 1)
   let order = stages(name, tr)
   // Index of the last stage to draw; NUTS doubling j is stage j + 1.
-  let upto = if stage == none { order.len() - 1 } else if stage == "doubling" {
+  let upto = if stage == none {
+    order.len() - 1
+  } else if stage == "doubling" {
     doubling + 1
-  } else { order.position(s => s == stage) }
+  } else {
+    order.position(s => s == stage)
+  }
 
   if name == "mh" {
     if upto == 0 {
       mark-proposal(from, tr.proposal, faded: faded)
     } else if tr.accepted {
       mark-accepted(from, tr.proposal, faded: faded)
-    } else { mark-rejected(from, tr.proposal, faded: faded) }
+    } else {
+      mark-rejected(from, tr.proposal, faded: faded)
+    }
   } else if name == "gibbs" {
     let points = (from,) + tr.updates.slice(0, upto + 1)
     for i in range(points.len() - 1) {
@@ -401,7 +409,9 @@
     )
   } else if event.stage == "doubling" {
     nuts-doubling(tr, from, event.doubling, compact: true)
-  } else { panic("not a non-final HMC or NUTS event: " + repr(event)) }
+  } else {
+    panic("not a non-final HMC or NUTS event: " + repr(event))
+  }
   // `above`: stack it above the leapfrog steps, as `mechanics` draws it.
   (samples: (), drawing: drawing, above: event.stage == "momentum")
 }
@@ -470,7 +480,9 @@
         let i = groups.position(g => g.all(((u, v)) => (
           calc.pow(u - x, 2) + calc.pow(v - y, 2) >= calc.pow(2 * 0.08, 2)
         )))
-        if i == none { groups.push(((x, y),)) } else {
+        if i == none {
+          groups.push(((x, y),))
+        } else {
           groups.at(i).push((x, y))
         }
       }
@@ -602,17 +614,25 @@
 #let mcmc-key(kind) = box(baseline: 20%, cetz.canvas(length: 0.5cm, {
   import cetz.draw: *
   let (a, b) = ((0, 0), (1.6, 0))
-  if kind == "current" { mark-current((0.8, 0)) } else if kind == "sample" {
+  if kind == "current" {
+    mark-current((0.8, 0))
+  } else if kind == "sample" {
     for x in (0.3, 0.8, 1.3) { mark-sample((x, 0)) }
-  } else if kind == "proposal" { mark-proposal(a, b) } else if (
+  } else if kind == "proposal" {
+    mark-proposal(a, b)
+  } else if (
     kind == "accepted"
   ) {
     mark-accepted(a, b)
-  } else if kind == "rejected" { mark-rejected(a, b) } else if (
+  } else if kind == "rejected" {
+    mark-rejected(a, b)
+  } else if (
     kind == "update"
   ) {
     mark-arrow(a, b, accept-color)
-  } else if kind == "momentum" { mark-momentum(a, b) } else if (
+  } else if kind == "momentum" {
+    mark-momentum(a, b)
+  } else if (
     kind == "trajectory"
   ) {
     mark-leapfrog(range(5).map(i => (0.4 * i, 0)), sample-color)
@@ -625,7 +645,9 @@
       dash: "dashed",
       head: true,
     )
-  } else if kind == "start" { mark-start((0.8, 0)) } else if kind == "density" {
+  } else if kind == "start" {
+    mark-start((0.8, 0))
+  } else if kind == "density" {
     rect(
       (0, -0.35),
       (1.6, 0.35),
